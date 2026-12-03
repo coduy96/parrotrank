@@ -1,0 +1,26 @@
+{
+  "name": "parrotrank",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source, agent-first AI Search Visibility & SEO Growth Engine",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter @parrotrank/db db:generate",
+    "db:migrate": "pnpm --filter @parrotrank/db db:migrate",
+    "db:studio": "pnpm --filter @parrotrank/db db:studio",
+    "docker:up": "docker compose -f docker/docker-compose.yml up -d --build",
+    "docker:down": "docker compose -f docker/docker-compose.yml down"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "turbo": "^2.11.13",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-teal-canvas: #041e1d;
+  --color-teal-deep: #021413;
+  --color-teal-surface: #072b2a;
+  --color-teal-elevated: #0a3634;
+  --color-teal-border: #124846;
+
+  --color-ivory: #f7f6ee;
+  --color-ivory-muted: #9eb9b6;
+  --color-ivory-subtle: #668885;
+
+  --color-lime-bright: #c6ff4d;
+  --color-lime-core: #86ef24;
+  --color-lime-deep: #2ec928;
+  --color-beak-amber: #f59e0b;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-teal-canvas);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.text-lime-gradient {
+  background-image: linear-gradient(180deg, #c6ff4d 0%, #86ef24 52%, #2ec928 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-lime-gradient {
+  background-image: linear-gradient(135deg, #c6ff4d 0%, #86ef24 55%, #34cc29 100%);
+}
+
+.bg-teal-radial {
+  background-image:
+    radial-gradient(60% 45% at 15% 0%, rgba(134, 239, 36, 0.11) 0%, rgba(4, 30, 29, 0) 70%),
+    radial-gradient(50% 40% at 85% 10%, rgba(20, 184, 166, 0.14) 0%, rgba(4, 30, 29, 0) 72%);
+}

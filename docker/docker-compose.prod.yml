@@ -1,0 +1,75 @@
+# ==============================================================================
+# ParrotRank Cloud / Production Split Topology (Web + API + Worker + Postgres)
+# Scale workers horizontally: docker compose -f docker/docker-compose.prod.yml up -d --scale worker=3
+# ==============================================================================
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-parrotrank}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-parrotrank}
+    volumes:
+      - parrotrank_prod_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-parrotrank} -d ${POSTGRES_DB:-parrotrank}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-4000}:4000"
+    env_file:
+      - ../.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-parrotrank}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-parrotrank}
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    env_file:
+      - ../.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-parrotrank}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-parrotrank}
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.parrotrank.com}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://parrotrank.com}
+        NEXT_PUBLIC_PARROTRANK_MODE: ${PARROTRANK_MODE:-cloud}
+        NEXT_PUBLIC_DATAFAST_WEBSITE_ID: ${NEXT_PUBLIC_DATAFAST_WEBSITE_ID:-}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.parrotrank.com}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://parrotrank.com}
+      NEXT_PUBLIC_PARROTRANK_MODE: ${PARROTRANK_MODE:-cloud}
+
+volumes:
+  parrotrank_prod_pgdata:

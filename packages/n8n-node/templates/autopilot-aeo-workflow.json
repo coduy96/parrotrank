@@ -1,0 +1,36 @@
+{
+  "name": "ParrotRank Autopilot AI Search & Citation Gap Alert",
+  "nodes": [
+    {
+      "id": "trigger-1",
+      "name": "On High-Score Citation Gap",
+      "type": "n8n-nodes-parrotrank.parrotRankTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "parameters": {
+        "event": "citation_gap",
+        "projectId": "{{$env.PARROTRANK_PROJECT_ID}}",
+        "minScore": 75
+      }
+    },
+    {
+      "id": "action-1",
+      "name": "Draft Comparison Page in Approval Queue",
+      "type": "n8n-nodes-parrotrank.parrotRank",
+      "typeVersion": 1,
+      "position": [520, 300],
+      "parameters": {
+        "resource": "content",
+        "operation": "generatePage",
+        "projectId": "{{$env.PARROTRANK_PROJECT_ID}}",
+        "competitorName": "={{$json.citesCompetitors[0] || 'Competitor'}}",
+        "pageType": "comparison"
+      }
+    }
+  ],
+  "connections": {
+    "On High-Score Citation Gap": {
+      "main": [[{ "node": "Draft Comparison Page in Approval Queue", "type": "main", "index": 0 }]]
+    }
+  }
+}

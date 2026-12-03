@@ -1,0 +1,25 @@
+{
+  "name": "@parrotrank/edge",
+  "version": "0.1.0",
+  "description": "Zero-latency Edge middleware for hosted /llms.txt and real-time AI Bot Analytics (Next.js & Cloudflare Workers)",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.3"
+  }
+}

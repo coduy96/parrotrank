@@ -1,0 +1,21 @@
+{
+  "name": "parrotrank",
+  "version": "0.1.0",
+  "description": "Official ParrotRank CLI for AI agents (OpenClaw, Claude Code, Cursor, Hermes) and developers",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "parrotrank": "./dist/index.js"
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.3"
+  }
+}

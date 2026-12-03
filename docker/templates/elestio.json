@@ -1,0 +1,28 @@
+{
+  "name": "ParrotRank",
+  "slug": "parrotrank",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "category": "Analytics & Marketing",
+  "description": "Open-source, agent-first AI Search Visibility (AEO) & SEO Growth Engine. Monitor ChatGPT, Perplexity, Claude & Google AI Overviews, host dynamic /llms.txt, and automate fixes via MCP, CLI, and n8n.",
+  "website": "https://parrotrank.com",
+  "documentation": "https://parrotrank.com/docs/self-host-docker",
+  "dockerComposePath": "docker/docker-compose.yml",
+  "ports": [
+    { "name": "Web Dashboard", "port": 3000, "protocol": "http" },
+    { "name": "API & Remote MCP", "port": 4000, "protocol": "http" }
+  ],
+  "healthcheck": {
+    "url": "http://127.0.0.1:4000/health",
+    "expectedStatus": 200
+  },
+  "environment": [
+    { "key": "PARROTRANK_MODE", "default": "self_hosted", "required": true },
+    { "key": "POSTGRES_PASSWORD", "generate": "password:32", "required": true },
+    { "key": "BETTER_AUTH_SECRET", "generate": "hex:64", "required": true },
+    { "key": "ENCRYPTION_KEY", "generate": "hex:64", "required": true },
+    { "key": "OPENAI_API_KEY", "required": false },
+    { "key": "PERPLEXITY_API_KEY", "required": false },
+    { "key": "ANTHROPIC_API_KEY", "required": false }
+  ]
+}

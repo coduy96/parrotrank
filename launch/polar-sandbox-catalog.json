@@ -1,0 +1,86 @@
+{
+  "environment": "sandbox",
+  "organization": {
+    "id": "02768657-da3a-4d8e-83f9-ea8e8d633975",
+    "slug": "parrotrank",
+    "name": "parrotrank"
+  },
+  "products": {
+    "POLAR_PRODUCT_STARTER_MONTHLY": {
+      "id": "4852711b-cec2-4c81-84ed-af40c465f25e",
+      "name": "ParrotRank Starter (Monthly)",
+      "priceUsd": 39,
+      "interval": "month",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_STARTER_YEARLY": {
+      "id": "4173bd28-5ca6-4342-8efc-99f9a7d58949",
+      "name": "ParrotRank Starter (Annual)",
+      "priceUsd": 348,
+      "interval": "year",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_GROWTH_MONTHLY": {
+      "id": "10c05249-329b-4cac-b6f5-3f1680feff0b",
+      "name": "ParrotRank Growth (Monthly)",
+      "priceUsd": 99,
+      "interval": "month",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_GROWTH_YEARLY": {
+      "id": "2769494b-e16c-4646-bf71-bbce0f3dd511",
+      "name": "ParrotRank Growth (Annual)",
+      "priceUsd": 948,
+      "interval": "year",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_AGENCY_MONTHLY": {
+      "id": "ebed8827-71bf-4186-8103-f4129aff5ddd",
+      "name": "ParrotRank Agency (Monthly)",
+      "priceUsd": 249,
+      "interval": "month",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_AGENCY_YEARLY": {
+      "id": "a13a0f2f-a5aa-40f6-b286-788bc9ca6f50",
+      "name": "ParrotRank Agency (Annual)",
+      "priceUsd": 2388,
+      "interval": "year",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_BURST_25": {
+      "id": "f3f4a528-6a32-4191-85a3-a5934ac2302f",
+      "name": "ParrotRank Burst Pack (25 Credits)",
+      "priceUsd": 25,
+      "interval": null,
+      "trialDays": 0
+    },
+    "POLAR_PRODUCT_BURST_75": {
+      "id": "4136d0fd-3b57-4099-9c93-4f81e669b7b7",
+      "name": "ParrotRank Burst Pack (90 Credits)",
+      "priceUsd": 75,
+      "interval": null,
+      "trialDays": 0
+    }
+  },
+  "discounts": {
+    "POLAR_DISCOUNT_LAUNCH_20": {
+      "id": "aa7ce269-2646-42fe-9f8f-5a4a248b0532",
+      "code": "LAUNCH20",
+      "percentOff": 20,
+      "duration": "once"
+    },
+    "POLAR_DISCOUNT_SAVE_50": {
+      "id": "86635504-b758-4a28-bbf0-5fdbbadb0ee7",
+      "code": null,
+      "percentOff": 50,
+      "duration": "repeating",
+      "durationMonths": 3
+    }
+  },
+  "checkoutLink": {
+    "id": "4984a25b-3b89-4bef-bd5d-dbd2ed7d69e9",
+    "label": "ParrotRank Cloud Launch (LAUNCH20)",
+    "url": "https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_lFPQarqHHuRyrbv5UFBA0uAeVxUmUJDyRenlh23Hba2/redirect"
+  }
+}

@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-parrotrank}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-parrotrank}
+      POSTGRES_DB: ${POSTGRES_DB:-parrotrank}
+    volumes:
+      - parrotrank_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-parrotrank} -d ${POSTGRES_DB:-parrotrank}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  parrotrank:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.all-in-one
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+        NEXT_PUBLIC_PARROTRANK_MODE: ${PARROTRANK_MODE:-self_hosted}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+      - "${API_PORT:-4000}:4000"
+    environment:
+      NODE_ENV: production
+      PARROTRANK_MODE: ${PARROTRANK_MODE:-self_hosted}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-parrotrank}:${POSTGRES_PASSWORD:-parrotrank}@postgres:5432/${POSTGRES_DB:-parrotrank}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-change-me-to-a-64-char-random-secret-before-production}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:4000}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      PERPLEXITY_API_KEY: ${PERPLEXITY_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DATAFORSEO_LOGIN: ${DATAFORSEO_LOGIN:-}
+      DATAFORSEO_PASSWORD: ${DATAFORSEO_PASSWORD:-}
+      SERPER_API_KEY: ${SERPER_API_KEY:-}
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
+
+volumes:
+  parrotrank_pgdata:
