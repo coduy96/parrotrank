@@ -1,0 +1,82 @@
+{
+  "environment": "production",
+  "organization": {
+    "id": "f966e0c6-780e-45e4-a821-b8ca9b5f815b",
+    "slug": "parrotrank",
+    "name": "ParrotRank",
+    "dashboardUrl": "https://polar.sh/dashboard/parrotrank"
+  },
+  "products": {
+    "POLAR_PRODUCT_STARTER_MONTHLY": {
+      "id": "982cf340-3f60-4319-8cbf-2d4db2181311",
+      "name": "ParrotRank Starter (Monthly)",
+      "priceUsd": 39,
+      "interval": "month",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_STARTER_YEARLY": {
+      "id": "d99079ed-e229-4e8a-ae67-477a02945478",
+      "name": "ParrotRank Starter (Annual)",
+      "priceUsd": 348,
+      "interval": "year",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_GROWTH_MONTHLY": {
+      "id": "ba12ac75-69fa-4b88-9f15-042f946112b0",
+      "name": "ParrotRank Growth (Monthly)",
+      "priceUsd": 99,
+      "interval": "month",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_GROWTH_YEARLY": {
+      "id": "2f8756ff-031b-4987-a678-3dde8ac7bb72",
+      "name": "ParrotRank Growth (Annual)",
+      "priceUsd": 948,
+      "interval": "year",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_AGENCY_MONTHLY": {
+      "id": "e88ae2b4-7b02-4ff0-902c-a9f9c7f40ac7",
+      "name": "ParrotRank Agency (Monthly)",
+      "priceUsd": 249,
+      "interval": "month",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_AGENCY_YEARLY": {
+      "id": "eb6060a3-91e4-4333-b831-fc2cf8025205",
+      "name": "ParrotRank Agency (Annual)",
+      "priceUsd": 2388,
+      "interval": "year",
+      "trialDays": 7
+    },
+    "POLAR_PRODUCT_BURST_25": {
+      "id": "7556961a-e120-4ad9-af9a-ca1b2043867e",
+      "name": "ParrotRank Burst Pack (25 Credits)",
+      "priceUsd": 25,
+      "interval": null,
+      "trialDays": 0
+    },
+    "POLAR_PRODUCT_BURST_75": {
+      "id": "86328ea5-d285-42a5-a69c-71063a325bf4",
+      "name": "ParrotRank Burst Pack (90 Credits)",
+      "priceUsd": 75,
+      "interval": null,
+      "trialDays": 0
+    }
+  },
+  "discounts": {
+    "POLAR_DISCOUNT_LAUNCH_20": {
+      "id": "7b027114-7fb8-4deb-9b92-705e81fba858",
+      "code": "LAUNCH20",
+      "percentOff": 20,
+      "duration": "once"
+    },
+    "POLAR_DISCOUNT_SAVE_50": {
+      "id": "fe849c6a-db4f-476d-882d-c0fa4278f5cc",
+      "code": null,
+      "percentOff": 50,
+      "duration": "repeating",
+      "durationMonths": 3
+    }
+  }
+}
