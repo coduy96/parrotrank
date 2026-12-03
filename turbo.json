@@ -3,6 +3,7 @@
   "ui": "tui",
   "globalEnv": [
     "NODE_ENV",
+    "BUILD_STANDALONE",
     "PARROTRANK_MODE",
     "DATABASE_URL",
     "BETTER_AUTH_SECRET",
