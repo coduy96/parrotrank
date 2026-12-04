@@ -1,15 +1,23 @@
-import { eq, getDb, workflowRuns, workflowSteps } from "@parrotrank/db";
+import { sanitizeUpstreamError } from "@parrotrank/core";
+import {
+  eq,
+  getDb,
+  workflowRuns,
+  workflowSteps,
+  type ParrotRankDb,
+} from "@parrotrank/db";
 
 export async function runDurableStep<T>(
   workflowRunId: string | undefined,
   stepName: string,
-  fn: () => Promise<T>
+  fn: () => Promise<T>,
+  dbOverride?: ParrotRankDb
 ): Promise<T> {
   if (!workflowRunId) {
     return fn();
   }
 
-  const db = getDb();
+  const db = dbOverride ?? getDb();
   const [step] = await db
     .insert(workflowSteps)
     .values({
@@ -41,7 +49,7 @@ export async function runDurableStep<T>(
           status: "failed",
           finishedAt: new Date(),
           logs: {
-            error: err instanceof Error ? err.message : String(err),
+            error: sanitizeUpstreamError(err, "Workflow step failed."),
           },
         })
         .where(eq(workflowSteps.id, step.id));
@@ -53,10 +61,14 @@ export async function runDurableStep<T>(
 export async function markWorkflowRun(
   workflowRunId: string | undefined,
   status: "running" | "waiting_approval" | "completed" | "failed",
-  extra?: { outputPayload?: Record<string, unknown>; errorMessage?: string }
+  extra?: { outputPayload?: Record<string, unknown>; errorMessage?: string },
+  dbOverride?: ParrotRankDb
 ): Promise<void> {
   if (!workflowRunId) return;
-  const db = getDb();
+  const db = dbOverride ?? getDb();
+  const sanitizedError = extra?.errorMessage
+    ? sanitizeUpstreamError(extra.errorMessage, "Workflow execution failed.")
+    : undefined;
   await db
     .update(workflowRuns)
     .set({
@@ -66,7 +78,7 @@ export async function markWorkflowRun(
         ? { finishedAt: new Date() }
         : {}),
       ...(extra?.outputPayload ? { outputPayload: extra.outputPayload } : {}),
-      ...(extra?.errorMessage ? { errorMessage: extra.errorMessage } : {}),
+      ...(sanitizedError ? { errorMessage: sanitizedError } : {}),
     })
     .where(eq(workflowRuns.id, workflowRunId));
 }
