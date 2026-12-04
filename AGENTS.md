@@ -50,3 +50,9 @@ description: ParrotRank 2.0 monorepo architecture, locked product decisions, bra
 - **Same-Origin Reverse Proxy (Caddy)**: When routing API paths to `:4000` and Web to `:3000`, NEVER proxy `/oauth/*` wholesale — `/oauth/consent` is a Next.js page on `:3000`. Route only `/oauth/register`, `/oauth/authorize`, `/oauth/approve`, `/oauth/token` to `:4000`.
 - **Tailwind CSS v4**: Avoid passing `hidden` into components whose root class already includes `inline-flex` (specificity/order collision).
 - **Icons**: `lucide-react@1.87.0` does not export `Github`; use `GitBranch`.
+
+## 5. Auto-Sync Persistent Context (Always Automatic)
+- **Never wait for the user to ask**: At the end of any turn that introduces meaningful changes to architecture, locked product decisions, build/engineering gotchas, live infrastructure/deployments, DNS, billing, CI/CD, or milestones, **automatically update**:
+  - `AGENTS.md` for public codebase architecture, decisions, and engineering gotchas (safe to commit to Git).
+  - `.agents/rules/ops-local.md` (gitignored, local-only) for live production topology, non-secret resource IDs, operational commands, and remaining next milestones.
+- **Security**: Never write raw API keys, access tokens, webhook secrets, or passwords into either file.
