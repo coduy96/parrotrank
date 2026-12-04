@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { getSafeNextPath } from "@/lib/url-safety";
 import { BrandLogo } from "@/components/brand-logo";
 
 export default function AuthPage() {
@@ -38,7 +39,7 @@ export default function AuthPage() {
         typeof window !== "undefined"
           ? new URLSearchParams(window.location.search).get("next")
           : null;
-      router.push(nextTarget && nextTarget.startsWith("/") ? nextTarget : "/app");
+      router.push(getSafeNextPath(nextTarget, "/app"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {

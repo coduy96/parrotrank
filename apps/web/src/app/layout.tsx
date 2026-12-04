@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { DataFastScript } from "@/components/datafast-script";
+import { escapeJsonLd } from "@/lib/url-safety";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -108,7 +109,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-teal-canvas font-sans text-ivory antialiased selection:bg-lime-core/30 selection:text-lime-bright">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+          dangerouslySetInnerHTML={{ __html: escapeJsonLd(STRUCTURED_DATA) }}
         />
         <DataFastScript />
         {children}

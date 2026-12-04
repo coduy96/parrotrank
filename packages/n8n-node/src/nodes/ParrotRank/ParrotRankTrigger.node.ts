@@ -1,4 +1,9 @@
 import type { ParrotRankCredentialsData } from "../../credentials/ParrotRankApi.credentials.js";
+import {
+  createFetchTimeoutSignal,
+  encodeProjectId,
+  normalizeParrotRankBaseUrl,
+} from "../../utils.js";
 
 export interface N8nPollContextLike {
   getNodeParameter(name: string, fallback?: unknown): unknown;
@@ -56,9 +61,11 @@ export class ParrotRankTrigger {
     this: N8nPollContextLike
   ): Promise<Array<Array<{ json: Record<string, unknown> }>> | null> {
     const creds = await this.getCredentials("parrotRankApi");
-    const baseUrl = creds.baseUrl.replace(/\/+$/, "");
+    const baseUrl = normalizeParrotRankBaseUrl(creds.baseUrl);
     const event = String(this.getNodeParameter("event", "citation_gap"));
-    const projectId = String(this.getNodeParameter("projectId", ""));
+    const encodedProjectId = encodeProjectId(
+      this.getNodeParameter("projectId", "")
+    );
     const staticData = this.getWorkflowStaticData("node");
     const seenIds = new Set<string>(
       Array.isArray(staticData.seenIds) ? (staticData.seenIds as string[]) : []
@@ -68,10 +75,18 @@ export class ParrotRankTrigger {
     let records: Array<Record<string, unknown>> = [];
 
     if (event === "citation_gap") {
-      const minScore = Number(this.getNodeParameter("minScore", 70) ?? 70);
+      const rawMinScore = Number(this.getNodeParameter("minScore", 70) ?? 70);
+      const minScore = Number.isFinite(rawMinScore) ? rawMinScore : 70;
+      const qs = new URLSearchParams({
+        status: "open",
+        minScore: String(minScore),
+      });
       const res = await fetch(
-        `${baseUrl}/v1/projects/${projectId}/citations?status=open&minScore=${minScore}`,
-        { headers }
+        `${baseUrl}/v1/projects/${encodedProjectId}/citations?${qs.toString()}`,
+        {
+          headers,
+          signal: createFetchTimeoutSignal(15_000),
+        }
       );
       if (!res.ok) return null;
       const body = (await res.json()) as {
@@ -80,8 +95,11 @@ export class ParrotRankTrigger {
       records = body.citations ?? [];
     } else {
       const res = await fetch(
-        `${baseUrl}/v1/projects/${projectId}/actions?status=pending_approval`,
-        { headers }
+        `${baseUrl}/v1/projects/${encodedProjectId}/actions?status=pending_approval`,
+        {
+          headers,
+          signal: createFetchTimeoutSignal(15_000),
+        }
       );
       if (!res.ok) return null;
       const body = (await res.json()) as {

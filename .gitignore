@@ -11,8 +11,8 @@ build/
 
 # Environment files
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # Logs & OS
 *.log
@@ -20,8 +20,10 @@ npm-debug.log*
 pnpm-debug.log*
 .DS_Store
 
-# Docker local volumes
+# Docker local volumes & backups/keys
 .data/
+backups/
+*.pem
 
 # Private local agent operations memory (never commit)
 .agents/rules/ops-local.md

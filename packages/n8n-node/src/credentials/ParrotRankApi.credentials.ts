@@ -13,7 +13,7 @@ export class ParrotRankApi {
       displayName: "Base URL",
       name: "baseUrl",
       type: "string",
-      default: "https://api.parrotrank.com",
+      default: "https://parrotrank.com",
       description:
         "ParrotRank Cloud API URL or your self-hosted Docker API URL (e.g. http://localhost:4000)",
     },

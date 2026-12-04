@@ -21,6 +21,7 @@ interface PublicScanResponse {
     details: string;
   }>;
   samplePrompts: string[];
+  liveSampleProbe?: Record<string, unknown> | null;
 }
 
 export function InstantFreeScan() {
@@ -42,8 +43,12 @@ export function InstantFreeScan() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ domain: domain.trim() }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Scan failed");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          typeof data?.error === "string" ? data.error : "Scan failed"
+        );
+      }
       setResult(data as PublicScanResponse);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to scan domain");
@@ -116,7 +121,7 @@ export function InstantFreeScan() {
           </div>
 
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {result.checks.map((ch) => (
+            {(result.checks ?? []).map((ch) => (
               <div
                 key={ch.key}
                 className="flex items-start gap-2 rounded-lg border border-teal-border bg-teal-deep/80 p-3 text-xs"
@@ -136,16 +141,18 @@ export function InstantFreeScan() {
             ))}
           </div>
 
-          <div className="rounded-lg border border-teal-border bg-teal-deep/60 p-3.5 text-xs">
-            <div className="font-mono text-[11px] text-lime-bright">
-              Sample buyer prompts we will monitor daily across ChatGPT, Perplexity, Claude &amp; Google AIO:
+          {(result.samplePrompts ?? []).length > 0 ? (
+            <div className="rounded-lg border border-teal-border bg-teal-deep/60 p-3.5 text-xs">
+              <div className="font-mono text-[11px] text-lime-bright">
+                Sample buyer prompts we will monitor daily across ChatGPT, Perplexity, Claude &amp; Google AIO:
+              </div>
+              <ul className="mt-1.5 space-y-1 text-ivory-muted">
+                {result.samplePrompts.map((p) => (
+                  <li key={p}>• &ldquo;{p}&rdquo;</li>
+                ))}
+              </ul>
             </div>
-            <ul className="mt-1.5 space-y-1 text-ivory-muted">
-              {result.samplePrompts.map((p) => (
-                <li key={p}>• &ldquo;{p}&rdquo;</li>
-              ))}
-            </ul>
-          </div>
+          ) : null}
         </div>
       ) : null}
     </div>

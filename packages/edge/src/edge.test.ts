@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createParrotRankNextMiddleware,
+  DEFAULT_API_BASE_URL,
   detectAiCrawler,
+  sanitizeUserAgent,
   withParrotRankCloudflareWorker,
 } from "./index.js";
 
@@ -12,17 +14,30 @@ test("detectAiCrawler identifies LLM bots accurately", () => {
   assert.equal(detectAiCrawler("Mozilla/5.0 Safari/605.1.15"), null);
 });
 
-test("Next.js middleware proxies /llms.txt from ParrotRank hosted endpoint", async () => {
-  const calls: string[] = [];
-  const fakeFetch: typeof fetch = async (input) => {
-    calls.push(String(input));
+test("sanitizeUserAgent strips CR/LF/control chars and caps length at 256", () => {
+  assert.equal(
+    sanitizeUserAgent("PerplexityBot/1.0\r\nX-Injected: evil\nbar"),
+    "PerplexityBot/1.0 X-Injected: evil bar"
+  );
+  const longUa = "A".repeat(400);
+  assert.equal(sanitizeUserAgent(longUa).length, 256);
+  assert.equal(DEFAULT_API_BASE_URL, "https://parrotrank.com");
+});
+
+test("Next.js middleware proxies /llms.txt with nosniff, timeout signal, and sanitized UA", async () => {
+  const calls: Array<{ url: string; headers?: HeadersInit; hasSignal: boolean }> = [];
+  const fakeFetch: typeof fetch = async (input, init) => {
+    calls.push({
+      url: String(input),
+      headers: init?.headers,
+      hasSignal: Boolean(init?.signal),
+    });
     return new Response("# Demo Brand\n", { status: 200 });
   };
 
   const mw = createParrotRankNextMiddleware({
     projectSlug: "acme-1234",
     ingestToken: "pr_edge_test",
-    apiBaseUrl: "http://localhost:4000",
     fetchImpl: fakeFetch,
   });
 
@@ -34,8 +49,34 @@ test("Next.js middleware proxies /llms.txt from ParrotRank hosted endpoint", asy
 
   assert.ok(res);
   assert.equal(res.status, 200);
+  assert.equal(res.headers.get("X-Content-Type-Options"), "nosniff");
   assert.equal(await res.text(), "# Demo Brand\n");
-  assert.equal(calls[0], "http://localhost:4000/h/acme-1234/llms.txt");
+  assert.equal(calls[0]?.url, "https://parrotrank.com/h/acme-1234/llms.txt");
+  assert.equal(calls[0]?.hasSignal, true);
+});
+
+test("Next.js middleware falls through cleanly when /llms.txt upstream fails or times out", async () => {
+  const failingFetch: typeof fetch = async () => {
+    throw new Error("upstream timeout");
+  };
+
+  let nextCalled = false;
+  const mw = createParrotRankNextMiddleware(
+    {
+      projectSlug: "acme-1234",
+      ingestToken: "pr_edge_test",
+      fetchImpl: failingFetch,
+    },
+    () => {
+      nextCalled = true;
+      return new Response("origin fallback", { status: 200 });
+    }
+  );
+
+  const res = await mw(new Request("https://acme.io/llms.txt"));
+  assert.equal(nextCalled, true);
+  assert.ok(res);
+  assert.equal(await res.text(), "origin fallback");
 });
 
 test("Cloudflare worker logs AI bots asynchronously via ctx.waitUntil without blocking origin", async () => {

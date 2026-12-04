@@ -2,6 +2,9 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { DEFAULT_API_URL, validateApiUrl } from "./safety.js";
+
+export { DEFAULT_API_URL, validateApiUrl };
 
 export interface StoredCredentials {
   apiUrl: string;
@@ -62,24 +65,67 @@ export function generatePkcePair(): { verifier: string; challenge: string } {
   return { verifier, challenge };
 }
 
-export function resolveRuntimeAuth(explicitApiUrl?: string): {
+/**
+ * Best-effort remote OAuth token revocation before clearing local credentials.
+ */
+export async function revokeStoredCredentials(
+  stored: StoredCredentials | null,
+  fetchImpl: typeof fetch = fetch
+): Promise<boolean> {
+  if (!stored?.accessToken || !stored?.apiUrl) return false;
+  try {
+    const apiUrl = validateApiUrl(stored.apiUrl);
+    const res = await fetchImpl(`${apiUrl}/oauth/revoke`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${stored.accessToken}`,
+      },
+      body: JSON.stringify({
+        token: stored.accessToken,
+        ...(stored.refreshToken ? { refresh_token: stored.refreshToken } : {}),
+      }),
+      signal:
+        typeof AbortSignal !== "undefined" &&
+        typeof AbortSignal.timeout === "function"
+          ? AbortSignal.timeout(5_000)
+          : undefined,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export function resolveRuntimeAuth(
+  explicitApiUrl?: string,
+  configDir?: string
+): {
   apiUrl: string;
   token: string;
   source: "env" | "oauth";
 } {
   const envKey = process.env.PARROTRANK_API_KEY?.trim();
-  const stored = loadCredentials();
-  const apiUrl = (
+  const stored = loadCredentials(configDir);
+  const rawApiUrl =
     explicitApiUrl ??
     process.env.PARROTRANK_API_URL ??
     stored?.apiUrl ??
-    "https://api.parrotrank.com"
-  ).replace(/\/+$/, "");
+    DEFAULT_API_URL;
+  const apiUrl = validateApiUrl(rawApiUrl);
 
   if (envKey) {
     return { apiUrl, token: envKey, source: "env" };
   }
   if (stored?.accessToken) {
+    const storedApiUrl = validateApiUrl(stored.apiUrl);
+    const requestedOrigin = new URL(apiUrl).origin;
+    const storedOrigin = new URL(storedApiUrl).origin;
+    if (requestedOrigin !== storedOrigin) {
+      throw new Error(
+        `Refusing to send stored OAuth token to mismatched API origin (${requestedOrigin} !== ${storedOrigin}). Run 'parrotrank auth login --api-url ${apiUrl}' or set PARROTRANK_API_KEY.`
+      );
+    }
     return { apiUrl, token: stored.accessToken, source: "oauth" };
   }
   throw new Error(

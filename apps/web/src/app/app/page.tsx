@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Activity,
+  ArrowRight,
   Bot,
   KeyRound,
   LogOut,
   Play,
   Plus,
   Settings,
+  Sparkles,
 } from "lucide-react";
 import {
   apiFetch,
@@ -18,6 +20,11 @@ import {
   type WorkspaceSummary,
 } from "@/lib/api";
 import { API_URL, authClient } from "@/lib/auth-client";
+import {
+  formatPlanLabel,
+  isFreeCloudWorkspace,
+  isInactiveCloudSubscription,
+} from "@/lib/url-safety";
 import { BrandLogo } from "@/components/brand-logo";
 
 export default function DashboardPage() {
@@ -112,6 +119,9 @@ export default function DashboardPage() {
     router.push("/auth");
   }
 
+  const isFreePlan = isFreeCloudWorkspace(mode, workspace?.billing);
+  const isInactivePlan = isInactiveCloudSubscription(mode, workspace?.billing);
+
   return (
     <div className="flex min-h-screen bg-teal-canvas text-ivory">
       <aside className="flex w-64 flex-col border-r border-teal-border/80 bg-teal-deep p-4">
@@ -146,9 +156,29 @@ export default function DashboardPage() {
             Mode: <span className="text-lime-bright">{mode}</span>
             <br />
             Plan:{" "}
-            <span className="text-ivory">
-              {workspace?.billing.planTier ?? "self_hosted"}
+            <span
+              className={
+                isFreePlan || isInactivePlan ? "text-beak-amber" : "text-ivory"
+              }
+            >
+              {formatPlanLabel(workspace?.billing.planTier)}
             </span>
+            {mode === "cloud" && workspace?.billing.status ? (
+              <>
+                <br />
+                Status:{" "}
+                <span className="text-ivory">{workspace.billing.status}</span>
+              </>
+            ) : null}
+            {isFreePlan || isInactivePlan ? (
+              <Link
+                href="/pricing"
+                className="mt-2 inline-flex items-center gap-1 font-sans text-[11px] font-semibold text-lime-bright hover:underline"
+              >
+                Upgrade plan
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            ) : null}
           </div>
           <button
             type="button"
@@ -183,6 +213,34 @@ export default function DashboardPage() {
               Configure BYOK Keys
             </Link>
           </div>
+
+          {isFreePlan || isInactivePlan ? (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-beak-amber/40 bg-beak-amber/10 px-5 py-4">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-beak-amber">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {isFreePlan
+                    ? "Free Plan — Upgrade to enable live AI tracking"
+                    : `Subscription ${workspace?.billing.status ?? "inactive"} — Upgrade to resume live AI tracking`}
+                </div>
+                <p className="mt-1 text-xs text-ivory-muted">
+                  Run Technical AEO Audits and configure Hosted{" "}
+                  <code className="font-mono text-ivory">/llms.txt</code> right
+                  away. Upgrade to a Cloud plan (7-day trial, 20% off with{" "}
+                  <code className="font-mono text-lime-bright">LAUNCH20</code>)
+                  to unlock daily multi-LLM sweeps, Citation Radar, and AI
+                  comparison pages.
+                </p>
+              </div>
+              <Link
+                href="/pricing"
+                className="bg-lime-gradient inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold tracking-tight text-teal-deep transition hover:brightness-110"
+              >
+                Upgrade Plan
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          ) : null}
 
           {error ? (
             <div className="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">

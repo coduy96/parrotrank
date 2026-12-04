@@ -14,6 +14,7 @@ import {
   type ActionQueueRecord,
   type ProjectRecord,
 } from "@/lib/api";
+import { isSafeHttpUrl } from "@/lib/url-safety";
 
 interface Props {
   project: ProjectRecord;
@@ -313,11 +314,11 @@ export function ApprovalQueueTab({
                       </>
                     ) : null}
 
-                    {action.githubPrUrl ? (
+                    {action.githubPrUrl && isSafeHttpUrl(action.githubPrUrl) ? (
                       <a
                         href={action.githubPrUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 rounded-lg bg-lime-core/15 px-3 py-1.5 text-xs font-semibold text-lime-bright hover:bg-lime-core/25"
                       >
                         <GitPullRequest className="h-3.5 w-3.5" />

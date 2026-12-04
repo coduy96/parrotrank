@@ -57,7 +57,7 @@ USAGE:
   parrotrank <command> <subcommand> [flags]
 
 AUTHENTICATION (Tokens never enter LLM context):
-  parrotrank auth login [--api-url http://localhost:4000]
+  parrotrank auth login [--api-url https://parrotrank.com]
   parrotrank auth status [--json]
   parrotrank auth logout
 

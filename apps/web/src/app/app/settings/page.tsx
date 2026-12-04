@@ -10,10 +10,16 @@ import {
   type ProviderStatus,
   type WorkspaceSummary,
 } from "@/lib/api";
+import {
+  formatPlanLabel,
+  isFreeCloudWorkspace,
+  isInactiveCloudSubscription,
+} from "@/lib/url-safety";
 import { BrandLogo } from "@/components/brand-logo";
 
 export default function SettingsPage() {
   const router = useRouter();
+  const [mode, setMode] = useState<string>("self_hosted");
   const [workspace, setWorkspace] = useState<WorkspaceSummary | null>(null);
   const [providers, setProviders] = useState<ProviderStatus[]>([]);
   const [apiKeys, setApiKeys] = useState<ApiKeySummary[]>([]);
@@ -28,9 +34,11 @@ export default function SettingsPage() {
   async function loadAll() {
     setError(null);
     try {
-      const wsRes = await apiFetch<{ workspaces: WorkspaceSummary[] }>(
-        "/v1/workspaces"
-      );
+      const wsRes = await apiFetch<{
+        mode?: string;
+        workspaces: WorkspaceSummary[];
+      }>("/v1/workspaces");
+      if (wsRes.mode) setMode(wsRes.mode);
       const active = wsRes.workspaces[0];
       if (!active) return;
       setWorkspace(active);
@@ -133,6 +141,14 @@ export default function SettingsPage() {
       setSavingOffer(false);
     }
   }
+
+  const isFreePlan = isFreeCloudWorkspace(mode, workspace?.billing);
+  const isInactivePlan = isInactiveCloudSubscription(mode, workspace?.billing);
+  const hasManageablePaidPlan =
+    mode === "cloud" &&
+    !isFreePlan &&
+    (workspace?.billing.status === "active" ||
+      workspace?.billing.status === "trialing");
 
   return (
     <div className="min-h-screen bg-teal-canvas p-8 text-ivory">
@@ -300,8 +316,14 @@ export default function SettingsPage() {
               </h2>
               <p className="mt-1 text-xs text-ivory-muted">
                 Active Plan:{" "}
-                <span className="font-mono font-semibold text-lime-bright">
-                  {workspace?.billing.planTier ?? "self_hosted"}
+                <span
+                  className={`font-mono font-semibold ${
+                    isFreePlan || isInactivePlan
+                      ? "text-beak-amber"
+                      : "text-lime-bright"
+                  }`}
+                >
+                  {formatPlanLabel(workspace?.billing.planTier)}
                 </span>{" "}
                 · Status:{" "}
                 <span className="font-mono text-ivory">
@@ -312,21 +334,34 @@ export default function SettingsPage() {
                   {workspace?.billing.burstCreditsBalance ?? 0}
                 </span>
               </p>
+              {isFreePlan ? (
+                <div className="mt-2 inline-flex items-center rounded-full border border-beak-amber/40 bg-beak-amber/10 px-2.5 py-0.5 text-[11px] font-semibold text-beak-amber">
+                  Free Plan — Upgrade to enable live AI tracking
+                </div>
+              ) : isInactivePlan ? (
+                <div className="mt-2 inline-flex items-center rounded-full border border-beak-amber/40 bg-beak-amber/10 px-2.5 py-0.5 text-[11px] font-semibold text-beak-amber">
+                  Subscription inactive — Upgrade to resume live AI tracking
+                </div>
+              ) : null}
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/pricing"
                 className="bg-lime-gradient rounded-lg px-4 py-2 text-xs font-bold text-teal-deep hover:brightness-110"
               >
-                Upgrade / Buy Burst Pack
+                {isFreePlan
+                  ? "Upgrade to Cloud Plan"
+                  : "Upgrade / Buy Burst Pack"}
               </Link>
-              <button
-                type="button"
-                onClick={() => setShowCancelModal(true)}
-                className="rounded-lg border border-teal-border bg-teal-deep px-3.5 py-2 text-xs font-medium text-ivory-muted hover:border-beak-amber/50 hover:text-ivory"
-              >
-                Manage / Cancel Plan
-              </button>
+              {hasManageablePaidPlan ? (
+                <button
+                  type="button"
+                  onClick={() => setShowCancelModal(true)}
+                  className="rounded-lg border border-teal-border bg-teal-deep px-3.5 py-2 text-xs font-medium text-ivory-muted hover:border-beak-amber/50 hover:text-ivory"
+                >
+                  Manage / Cancel Plan
+                </button>
+              ) : null}
             </div>
           </div>
 

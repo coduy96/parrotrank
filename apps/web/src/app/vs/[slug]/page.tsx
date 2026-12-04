@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { MarketingHeader } from "@/components/marketing-header";
 import { COMPARISONS, getComparison } from "@/lib/comparisons";
+import { escapeJsonLd } from "@/lib/url-safety";
 
 export function generateStaticParams() {
   return COMPARISONS.map((c) => ({ slug: c.slug }));
@@ -54,7 +55,7 @@ export default async function ComparisonPage({
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: escapeJsonLd(faqJsonLd) }}
       />
 
       <main className="mx-auto max-w-5xl px-6 py-14 space-y-10">

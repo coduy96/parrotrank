@@ -21,7 +21,7 @@ services:
       retries: 10
 
   parrotrank:
-    image: ghcr.io/parrotrank/parrotrank:latest
+    image: ghcr.io/coduy96/parrotrank:latest
     restart: unless-stopped
     depends_on:
       postgres:

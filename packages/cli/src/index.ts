@@ -12,10 +12,18 @@ import {
 } from "./args.js";
 import {
   clearCredentials,
+  DEFAULT_API_URL,
   generatePkcePair,
+  loadCredentials,
   resolveRuntimeAuth,
+  revokeStoredCredentials,
   saveCredentials,
+  validateApiUrl,
 } from "./auth.js";
+import {
+  buildOpenBrowserCommand,
+  resolveSafePatchPath,
+} from "./safety.js";
 
 async function apiRequest<T>(
   apiUrl: string,
@@ -25,6 +33,12 @@ async function apiRequest<T>(
 ): Promise<T> {
   const res = await fetch(`${apiUrl}${endpoint}`, {
     ...init,
+    signal:
+      init?.signal ??
+      (typeof AbortSignal !== "undefined" &&
+      typeof AbortSignal.timeout === "function"
+        ? AbortSignal.timeout(15_000)
+        : undefined),
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
@@ -43,14 +57,8 @@ async function apiRequest<T>(
 }
 
 function openBrowser(url: string) {
-  const cmd =
-    process.platform === "darwin"
-      ? "open"
-      : process.platform === "win32"
-      ? "cmd"
-      : "xdg-open";
-  const args = process.platform === "win32" ? ["/c", "start", "", url] : [url];
-  execFile(cmd, args, () => {});
+  const { cmd, args } = buildOpenBrowserCommand(url);
+  execFile(cmd, args, { windowsHide: true }, () => {});
 }
 
 async function resolveProjectByRef(
@@ -66,7 +74,7 @@ async function resolveProjectByRef(
   for (const ws of wsRes.workspaces) {
     const pRes = await apiRequest<{
       projects: Array<{ id: string; slug: string; domain: string; workspaceId: string }>;
-    }>(apiUrl, token, `/v1/workspaces/${ws.id}/projects`);
+    }>(apiUrl, token, `/v1/workspaces/${encodeURIComponent(ws.id)}/projects`);
     const found = pRes.projects.find(
       (p) => p.id === ref || p.slug === ref || p.domain === ref
     );
@@ -75,7 +83,8 @@ async function resolveProjectByRef(
   throw new Error(`Project '${ref}' not found. Run 'parrotrank projects list' to view projects.`);
 }
 
-async function runOAuthLogin(apiUrl: string): Promise<void> {
+async function runOAuthLogin(rawApiUrl: string): Promise<void> {
+  const apiUrl = validateApiUrl(rawApiUrl);
   const { verifier, challenge } = generatePkcePair();
   const state = crypto.randomBytes(16).toString("hex");
 
@@ -138,6 +147,11 @@ async function runOAuthLogin(apiUrl: string): Promise<void> {
   const tokenRes = await fetch(`${apiUrl}/oauth/token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    signal:
+      typeof AbortSignal !== "undefined" &&
+      typeof AbortSignal.timeout === "function"
+        ? AbortSignal.timeout(15_000)
+        : undefined,
     body: JSON.stringify({
       grant_type: "authorization_code",
       client_id: "parrotrank-cli",
@@ -146,7 +160,7 @@ async function runOAuthLogin(apiUrl: string): Promise<void> {
       redirect_uri: codeResult.redirectUri,
     }),
   });
-  const tokenBody = (await tokenRes.json()) as {
+  const tokenBody = (await tokenRes.json().catch(() => ({}))) as {
     access_token?: string;
     refresh_token?: string;
     expires_in?: number;
@@ -190,18 +204,20 @@ async function main() {
 
   if (cmd === "auth") {
     if (sub === "login") {
-      const apiUrl = (
+      const apiUrl = validateApiUrl(
         explicitApiUrl ??
-        process.env.PARROTRANK_API_URL ??
-        "http://localhost:4000"
-      ).replace(/\/+$/, "");
+          process.env.PARROTRANK_API_URL ??
+          DEFAULT_API_URL
+      );
       await runOAuthLogin(apiUrl);
       return;
     }
     if (sub === "logout") {
+      const stored = loadCredentials();
+      const remoteRevoked = await revokeStoredCredentials(stored);
       const removed = clearCredentials();
       printOutput(
-        { loggedOut: true, credentialsRemoved: removed },
+        { loggedOut: true, remoteRevoked, credentialsRemoved: removed },
         asJson
       );
       return;
@@ -244,11 +260,13 @@ async function main() {
     const activeWs = wsRes.workspaces[0];
     if (!activeWs) throw new Error("No accessible workspace found.");
 
+    const encodedWsId = encodeURIComponent(activeWs.id);
+
     if (sub === "list") {
       const res = await apiRequest(
         apiUrl,
         token,
-        `/v1/workspaces/${activeWs.id}/projects`
+        `/v1/workspaces/${encodedWsId}/projects`
       );
       printOutput(res, asJson);
       return;
@@ -262,7 +280,7 @@ async function main() {
       const res = await apiRequest(
         apiUrl,
         token,
-        `/v1/workspaces/${activeWs.id}/projects`,
+        `/v1/workspaces/${encodedWsId}/projects`,
         {
           method: "POST",
           body: JSON.stringify({
@@ -282,6 +300,7 @@ async function main() {
     throw new Error("Missing required --project <slug-or-id> flag. Run `parrotrank --help`.");
   }
   const project = await resolveProjectByRef(apiUrl, token, projectRef);
+  const encodedProjectId = encodeURIComponent(project.id);
 
   if (cmd === "visibility") {
     if (sub === "summary") {
@@ -289,7 +308,7 @@ async function main() {
       const res = await apiRequest(
         apiUrl,
         token,
-        `/v1/projects/${project.id}/visibility?days=${encodeURIComponent(days)}`
+        `/v1/projects/${encodedProjectId}/visibility?days=${encodeURIComponent(days)}`
       );
       printOutput(res, asJson);
       return;
@@ -298,7 +317,7 @@ async function main() {
       const res = await apiRequest(
         apiUrl,
         token,
-        `/v1/projects/${project.id}/jobs/sweep`,
+        `/v1/projects/${encodedProjectId}/jobs/sweep`,
         { method: "POST" }
       );
       printOutput(res, asJson);
@@ -315,7 +334,7 @@ async function main() {
     const res = await apiRequest(
       apiUrl,
       token,
-      `/v1/projects/${project.id}/citations?${qs.toString()}`
+      `/v1/projects/${encodedProjectId}/citations?${qs.toString()}`
     );
     printOutput(res, asJson);
     return;
@@ -326,7 +345,7 @@ async function main() {
       const res = await apiRequest(
         apiUrl,
         token,
-        `/v1/projects/${project.id}/jobs/audit`,
+        `/v1/projects/${encodedProjectId}/jobs/audit`,
         { method: "POST" }
       );
       printOutput(res, asJson);
@@ -340,17 +359,17 @@ async function main() {
           score: number;
           suggestedPatches: Array<{ filePath: string; description: string; unifiedDiff: string }>;
         }>;
-      }>(apiUrl, token, `/v1/projects/${project.id}/audits`);
+      }>(apiUrl, token, `/v1/projects/${encodedProjectId}/audits`);
       const latest = res.audits[0];
       if (!latest) throw new Error("No audit found yet. Run `parrotrank audit run` first.");
 
       const applied: string[] = [];
       for (const patch of latest.suggestedPatches) {
+        const dest = resolveSafePatchPath(targetDir, patch.filePath);
         const addedLines = patch.unifiedDiff
           .split("\n")
           .filter((l) => l.startsWith("+") && !l.startsWith("+++"))
           .map((l) => l.slice(1));
-        const dest = path.join(targetDir, patch.filePath);
         if (!dryRun && addedLines.length > 0) {
           fs.mkdirSync(path.dirname(dest), { recursive: true });
           fs.writeFileSync(dest, `${addedLines.join("\n")}\n`, "utf8");
@@ -364,7 +383,7 @@ async function main() {
 
   if (cmd === "memory") {
     if (sub === "list") {
-      const res = await apiRequest(apiUrl, token, `/v1/projects/${project.id}/memory`);
+      const res = await apiRequest(apiUrl, token, `/v1/projects/${encodedProjectId}/memory`);
       printOutput(res, asJson);
       return;
     }
@@ -375,7 +394,7 @@ async function main() {
       if (!category || !key || !content) {
         throw new Error("Required flags: --category, --key, --content");
       }
-      const res = await apiRequest(apiUrl, token, `/v1/projects/${project.id}/memory`, {
+      const res = await apiRequest(apiUrl, token, `/v1/projects/${encodedProjectId}/memory`, {
         method: "PUT",
         body: JSON.stringify({ category, key, content, source: "agent" }),
       });
@@ -392,7 +411,7 @@ async function main() {
     const res = await apiRequest(
       apiUrl,
       token,
-      `/v1/projects/${project.id}/jobs/comparison`,
+      `/v1/projects/${encodedProjectId}/jobs/comparison`,
       {
         method: "POST",
         body: JSON.stringify({
@@ -413,7 +432,7 @@ async function main() {
       const res = await apiRequest(
         apiUrl,
         token,
-        `/v1/projects/${project.id}/actions${qs}`
+        `/v1/projects/${encodedProjectId}/actions${qs}`
       );
       printOutput(res, asJson);
       return;
@@ -422,7 +441,7 @@ async function main() {
       const res = await apiRequest(
         apiUrl,
         token,
-        `/v1/projects/${project.id}/actions/${encodeURIComponent(arg3)}/${sub}`,
+        `/v1/projects/${encodedProjectId}/actions/${encodeURIComponent(arg3)}/${sub}`,
         { method: "POST" }
       );
       printOutput(res, asJson);

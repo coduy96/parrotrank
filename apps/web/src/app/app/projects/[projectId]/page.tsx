@@ -29,6 +29,7 @@ import {
   type VisibilityAnalyticsResponse,
 } from "@/lib/api";
 import { BrandLogo } from "@/components/brand-logo";
+import { isSafeHttpUrl } from "@/lib/url-safety";
 import { ApprovalQueueTab } from "@/components/project/approval-queue-tab";
 import { BrandMemoryTab } from "@/components/project/brand-memory-tab";
 import { HostedEdgeTab } from "@/components/project/hosted-edge-tab";
@@ -781,15 +782,21 @@ export default function ProjectDetailPage() {
                             </span>
                           ))}
                         </div>
-                        <a
-                          href={c.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-2 inline-flex items-center gap-1.5 break-all text-sm font-semibold text-ivory hover:text-lime-bright"
-                        >
-                          {c.pageTitle || c.url}
-                          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                        </a>
+                        {isSafeHttpUrl(c.url) ? (
+                          <a
+                            href={c.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-1.5 break-all text-sm font-semibold text-ivory hover:text-lime-bright"
+                          >
+                            {c.pageTitle || c.url}
+                            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                          </a>
+                        ) : (
+                          <span className="mt-2 inline-flex items-center gap-1.5 break-all text-sm font-semibold text-ivory-muted">
+                            {c.pageTitle || c.url}
+                          </span>
+                        )}
                         <div className="mt-0.5 font-mono text-[11px] text-ivory-subtle">
                           {c.url}
                         </div>

@@ -40,6 +40,7 @@ ParrotRank is an open-source (AGPLv3), agent-first AI Search Visibility (AEO/GEO
   return new Response(`${sections.join("\n\n---\n\n")}\n`, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
       "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
     },
   });

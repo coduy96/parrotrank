@@ -20,6 +20,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
     headlineRecommendation: string;
     checks: Array<{ key: string; label: string; passed: boolean; details: string }>;
     samplePrompts: string[];
+    liveSampleProbe?: Record<string, unknown> | null;
   } | null>(null);
   const [crawlerResult, setCrawlerResult] = useState<{
     domain: string;
@@ -98,8 +99,12 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
             brandName: brandName.trim() || undefined,
           }),
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "Scan failed");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(
+            typeof data?.error === "string" ? data.error : "Scan failed"
+          );
+        }
         setScanResult(data);
       } else if (tool.slug === "comparison-page-outline") {
         const res = await fetch(`${API_URL}/v1/public/tools/comparison-outline`, {
@@ -314,7 +319,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
             </p>
           </div>
           <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-            {scanResult.checks.map((c) => (
+            {(scanResult.checks ?? []).map((c) => (
               <div
                 key={c.key}
                 className="flex items-start gap-2 rounded-lg border border-teal-border bg-teal-deep/80 p-3 text-xs"

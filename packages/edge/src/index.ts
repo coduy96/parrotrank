@@ -1,3 +1,5 @@
+export const DEFAULT_API_BASE_URL = "https://parrotrank.com";
+
 export const AI_BOT_SIGNATURES = [
   "GPTBot",
   "OAI-SearchBot",
@@ -22,6 +24,26 @@ export interface WaitUntilContext {
   waitUntil?: (promise: Promise<unknown>) => void;
 }
 
+/**
+ * Strips CR/LF and control characters from User-Agent headers and caps length at 256 chars.
+ */
+export function sanitizeUserAgent(raw: string): string {
+  return raw
+    .replace(/[\r\n\u0000-\u001f\u007f]+/g, " ")
+    .trim()
+    .slice(0, 256);
+}
+
+function createTimeoutSignal(ms: number): AbortSignal | undefined {
+  if (
+    typeof AbortSignal !== "undefined" &&
+    typeof AbortSignal.timeout === "function"
+  ) {
+    return AbortSignal.timeout(ms);
+  }
+  return undefined;
+}
+
 export function detectAiCrawler(userAgent: string): string | null {
   const lower = userAgent.toLowerCase();
   for (const bot of AI_BOT_SIGNATURES) {
@@ -39,13 +61,14 @@ function sendBotBeacon(
   userAgent: string,
   statusCode = 200
 ): Promise<void> {
-  const apiBase = (config.apiBaseUrl ?? "https://api.parrotrank.com").replace(
+  const apiBase = (config.apiBaseUrl ?? DEFAULT_API_BASE_URL).replace(
     /\/+$/,
     ""
   );
   const fetcher = config.fetchImpl ?? fetch;
   return fetcher(`${apiBase}/ingest/bot`, {
     method: "POST",
+    signal: createTimeoutSignal(5_000),
     headers: {
       "Content-Type": "application/json",
       "X-ParrotRank-Token": config.ingestToken,
@@ -56,7 +79,7 @@ function sendBotBeacon(
       botOrSource: botName,
       path: pathname,
       statusCode,
-      userAgent,
+      userAgent: sanitizeUserAgent(userAgent),
     }),
   })
     .then(() => undefined)
@@ -74,33 +97,40 @@ export async function handleParrotRankEdgeRequest(
 ): Promise<Response | null> {
   const url = new URL(request.url);
   const pathname = url.pathname;
-  const userAgent = request.headers.get("user-agent") ?? "";
+  const userAgent = sanitizeUserAgent(request.headers.get("user-agent") ?? "");
   const proxyLlms = config.proxyLlmsTxt ?? true;
   const trackBots = config.trackAiBots ?? true;
-  const apiBase = (config.apiBaseUrl ?? "https://api.parrotrank.com").replace(
+  const apiBase = (config.apiBaseUrl ?? DEFAULT_API_BASE_URL).replace(
     /\/+$/,
     ""
   );
   const fetcher = config.fetchImpl ?? fetch;
 
   if (proxyLlms && (pathname === "/llms.txt" || pathname === "/llms-full.txt")) {
-    const upstream = await fetcher(
-      `${apiBase}/h/${encodeURIComponent(config.projectSlug)}${pathname}`,
-      {
+    try {
+      const upstream = await fetcher(
+        `${apiBase}/h/${encodeURIComponent(config.projectSlug)}${pathname}`,
+        {
+          signal: createTimeoutSignal(5_000),
+          headers: {
+            "User-Agent": userAgent,
+          },
+        }
+      );
+      const text = await upstream.text();
+      return new Response(text, {
+        status: upstream.status,
         headers: {
-          "User-Agent": userAgent,
+          "Content-Type": "text/plain; charset=utf-8",
+          "X-Content-Type-Options": "nosniff",
+          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+          "X-Powered-By": "ParrotRank-Edge",
         },
-      }
-    );
-    const text = await upstream.text();
-    return new Response(text, {
-      status: upstream.status,
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-        "X-Powered-By": "ParrotRank-Edge",
-      },
-    });
+      });
+    } catch {
+      // Fail open to origin/next handler on upstream timeout or network error
+      return null;
+    }
   }
 
   if (trackBots) {

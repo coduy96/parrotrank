@@ -1,4 +1,9 @@
 import type { ParrotRankCredentialsData } from "../../credentials/ParrotRankApi.credentials.js";
+import {
+  createFetchTimeoutSignal,
+  encodeProjectId,
+  normalizeParrotRankBaseUrl,
+} from "../../utils.js";
 
 export interface N8nExecuteContextLike {
   getInputData(): Array<{ json: Record<string, unknown> }>;
@@ -98,52 +103,69 @@ export class ParrotRank {
   ): Promise<Array<Array<{ json: Record<string, unknown> }>>> {
     const items = this.getInputData();
     const creds = await this.getCredentials("parrotRankApi");
-    const baseUrl = creds.baseUrl.replace(/\/+$/, "");
+    const baseUrl = normalizeParrotRankBaseUrl(creds.baseUrl);
     const returnItems: Array<{ json: Record<string, unknown> }> = [];
 
     for (let i = 0; i < items.length; i += 1) {
       const operation = String(this.getNodeParameter("operation", i));
-      const projectId = String(this.getNodeParameter("projectId", i));
+      const encodedProjectId = encodeProjectId(
+        this.getNodeParameter("projectId", i)
+      );
       const headers = {
         "Content-Type": "application/json",
         Authorization: `Bearer ${creds.apiKey}`,
       };
 
-      let url = `${baseUrl}/v1/projects/${projectId}/visibility?days=30`;
+      let url = `${baseUrl}/v1/projects/${encodedProjectId}/visibility?days=30`;
       let method = "GET";
       let body: string | undefined;
 
       if (operation === "summary") {
-        const days = Number(this.getNodeParameter("days", i, 30) ?? 30);
-        url = `${baseUrl}/v1/projects/${projectId}/visibility?days=${days}`;
+        const rawDays = Number(this.getNodeParameter("days", i, 30) ?? 30);
+        const days = Number.isFinite(rawDays)
+          ? Math.max(1, Math.min(365, Math.floor(rawDays)))
+          : 30;
+        url = `${baseUrl}/v1/projects/${encodedProjectId}/visibility?days=${encodeURIComponent(
+          String(days)
+        )}`;
       } else if (operation === "sweep") {
-        url = `${baseUrl}/v1/projects/${projectId}/jobs/sweep`;
+        url = `${baseUrl}/v1/projects/${encodedProjectId}/jobs/sweep`;
         method = "POST";
       } else if (operation === "gaps") {
         const qs = new URLSearchParams();
         const src = String(this.getNodeParameter("sourceType", i, "") ?? "");
-        const minScore = Number(this.getNodeParameter("minScore", i, 65) ?? 65);
+        const rawMinScore = Number(
+          this.getNodeParameter("minScore", i, 65) ?? 65
+        );
+        const minScore = Number.isFinite(rawMinScore) ? rawMinScore : 65;
         if (src) qs.set("sourceType", src);
         qs.set("minScore", String(minScore));
-        url = `${baseUrl}/v1/projects/${projectId}/citations?${qs.toString()}`;
+        url = `${baseUrl}/v1/projects/${encodedProjectId}/citations?${qs.toString()}`;
       } else if (operation === "auditRun") {
-        url = `${baseUrl}/v1/projects/${projectId}/jobs/audit`;
+        url = `${baseUrl}/v1/projects/${encodedProjectId}/jobs/audit`;
         method = "POST";
       } else if (operation === "generatePage") {
-        url = `${baseUrl}/v1/projects/${projectId}/jobs/comparison`;
+        url = `${baseUrl}/v1/projects/${encodedProjectId}/jobs/comparison`;
         method = "POST";
         body = JSON.stringify({
           competitorName: String(this.getNodeParameter("competitorName", i, "")),
           pageType: String(this.getNodeParameter("pageType", i, "comparison")),
         });
       } else if (operation === "listActions") {
-        url = `${baseUrl}/v1/projects/${projectId}/actions?status=pending_approval`;
+        url = `${baseUrl}/v1/projects/${encodedProjectId}/actions?status=pending_approval`;
       }
 
-      const res = await fetch(url, { method, headers, body });
+      const res = await fetch(url, {
+        method,
+        headers,
+        body,
+        signal: createFetchTimeoutSignal(15_000),
+      });
       const data = (await res.json()) as Record<string, unknown>;
       if (!res.ok) {
-        throw new Error(`ParrotRank API error (${res.status}): ${JSON.stringify(data)}`);
+        throw new Error(
+          `ParrotRank API error (${res.status}): ${JSON.stringify(data)}`
+        );
       }
       returnItems.push({ json: data });
     }
