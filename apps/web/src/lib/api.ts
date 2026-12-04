@@ -201,18 +201,70 @@ export interface ApiKeySummary {
   createdAt: string;
 }
 
+const DEFAULT_API_TIMEOUT_MS = 30_000;
+
+export interface ApiFetchOptions extends RequestInit {
+  timeoutMs?: number;
+}
+
 export async function apiFetch<T>(
   path: string,
-  init?: RequestInit
+  init?: ApiFetchOptions
 ): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
-    ...init,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-  });
+  const { timeoutMs = DEFAULT_API_TIMEOUT_MS, signal: externalSignal, headers: rawHeaders, ...rest } = init ?? {};
+
+  const headers = new Headers(rawHeaders);
+  // Only attach JSON Content-Type when sending a non-FormData body so GET/HEAD
+  // requests avoid unnecessary cross-origin CORS preflight OPTIONS round-trips.
+  const hasBody = rest.body !== undefined && rest.body !== null;
+  const isFormData = typeof FormData !== "undefined" && rest.body instanceof FormData;
+  if (hasBody && !isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const controller = new AbortController();
+  let timedOut = false;
+
+  const onExternalAbort = () => {
+    controller.abort(externalSignal?.reason);
+  };
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(externalSignal.reason);
+    } else {
+      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+  }
+
+  const timer =
+    timeoutMs > 0
+      ? setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, timeoutMs)
+      : null;
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      ...rest,
+      credentials: "include",
+      headers,
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (timedOut) {
+      throw new Error("Request timed out. Please try again.");
+    }
+    throw err;
+  } finally {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+    if (externalSignal) {
+      externalSignal.removeEventListener("abort", onExternalAbort);
+    }
+  }
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: res.statusText }));
@@ -221,6 +273,10 @@ export async function apiFetch<T>(
         ? body.error
         : `API Error ${res.status}`
     );
+  }
+
+  if (res.status === 204) {
+    return undefined as T;
   }
 
   return res.json() as Promise<T>;

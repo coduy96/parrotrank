@@ -27,11 +27,11 @@ export function DataFastScript() {
 
   return (
     <Script
-      defer
+      id="datafast-analytics"
       data-website-id={websiteId}
       data-domain={process.env.NEXT_PUBLIC_APP_DOMAIN ?? "parrotrank.com"}
       src="https://datafa.st/js/script.js"
-      strategy="afterInteractive"
+      strategy="lazyOnload"
     />
   );
 }

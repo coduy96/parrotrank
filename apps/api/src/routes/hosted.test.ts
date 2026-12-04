@@ -202,19 +202,30 @@ test("hosted routes harden /ingest/bot auth & origin, deduplicate /h/:slug/llms.
   });
   assert.equal(goodRef.status, 202);
 
-  // 7. GET /p.js sets nosniff and JSON-escapes BETTER_AUTH_URL safely
+  // 7. GET /p.js sets nosniff, ETag, Cache-Control SWR, returns 304 on matching If-None-Match, and JSON-escapes BETTER_AUTH_URL safely
   const prevUrl = process.env.BETTER_AUTH_URL;
   process.env.BETTER_AUTH_URL = 'https://parrotrank.com/"injected';
   try {
     const pjs = await routes.request("/p.js");
     assert.equal(pjs.status, 200);
     assert.equal(pjs.headers.get("x-content-type-options"), "nosniff");
+    const pjsEtag = pjs.headers.get("etag");
+    assert.ok(pjsEtag && pjsEtag.startsWith('W/"'));
+    assert.ok(
+      pjs.headers.get("cache-control")?.includes("stale-while-revalidate=604800")
+    );
     const body = await pjs.text();
     assert.ok(
       body.includes(
         JSON.stringify('https://parrotrank.com/"injected/ingest/bot')
       )
     );
+
+    const pjs304 = await routes.request("/p.js", {
+      headers: { "if-none-match": pjsEtag },
+    });
+    assert.equal(pjs304.status, 304);
+    assert.equal(pjs304.headers.get("etag"), pjsEtag);
   } finally {
     if (prevUrl === undefined) {
       delete process.env.BETTER_AUTH_URL;
@@ -222,4 +233,20 @@ test("hosted routes harden /ingest/bot auth & origin, deduplicate /h/:slug/llms.
       process.env.BETTER_AUTH_URL = prevUrl;
     }
   }
+
+  // 8. Conditional GET /h/:slug/llms.txt and /h/:slug/llms-full.txt return 304 on matching ETag
+  const llmsRes = await routes.request("/h/acme/llms.txt");
+  const llmsEtag = llmsRes.headers.get("etag");
+  assert.ok(llmsEtag && llmsEtag.startsWith('W/"'));
+  const llms304 = await routes.request("/h/acme/llms.txt", {
+    headers: { "if-none-match": llmsEtag },
+  });
+  assert.equal(llms304.status, 304);
+
+  const fullEtag = fullRes.headers.get("etag");
+  assert.ok(fullEtag && fullEtag.startsWith('W/"'));
+  const full304 = await routes.request("/h/acme/llms-full.txt", {
+    headers: { "if-none-match": fullEtag },
+  });
+  assert.equal(full304.status, 304);
 });

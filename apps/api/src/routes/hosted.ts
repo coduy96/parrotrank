@@ -7,6 +7,22 @@ import { getClientIp } from "../middleware/security.js";
 const BOT_DEDUPE_MAX_ENTRIES = 10_000;
 const BOT_DEDUPE_WINDOW_MS = 15 * 60 * 1000;
 
+function computeWeakEtag(body: string): string {
+  const hash = crypto.createHash("sha256").update(body, "utf8").digest("hex").slice(0, 16);
+  return `W/"${hash}"`;
+}
+
+function matchesIfNoneMatch(ifNoneMatch: string | undefined, etag: string): boolean {
+  if (!ifNoneMatch) return false;
+  const trimmed = ifNoneMatch.trim();
+  if (trimmed === "*") return true;
+  const normalizedTarget = etag.replace(/^W\//, "");
+  return trimmed
+    .split(",")
+    .map((part) => part.trim().replace(/^W\//, ""))
+    .includes(normalizedTarget);
+}
+
 /**
  * Constant-time token comparison using fixed-length SHA-256 digests so neither
  * character prefix nor token length can leak via timing side-channels.
@@ -170,13 +186,18 @@ export function createHostedRoutes(deps: HostedRouteDeps = {}) {
     const body =
       project.llmsTxtContent ??
       `# ${project.brandName}\n\n> AI summary for https://${project.domain}\n`;
+    const etag = computeWeakEtag(body);
 
-    c.header("Content-Type", "text/plain; charset=utf-8");
     c.header("X-Content-Type-Options", "nosniff");
     c.header(
       "Cache-Control",
       "public, s-maxage=3600, stale-while-revalidate=86400"
     );
+    c.header("ETag", etag);
+    if (matchesIfNoneMatch(c.req.header("if-none-match"), etag)) {
+      return c.body(null, 304);
+    }
+    c.header("Content-Type", "text/plain; charset=utf-8");
     return c.body(body);
   });
 
@@ -203,13 +224,18 @@ export function createHostedRoutes(deps: HostedRouteDeps = {}) {
       project.llmsFullTxtContent ??
       project.llmsTxtContent ??
       `# ${project.brandName}\n\n> Full AI documentation for https://${project.domain}\n`;
+    const etag = computeWeakEtag(body);
 
-    c.header("Content-Type", "text/plain; charset=utf-8");
     c.header("X-Content-Type-Options", "nosniff");
     c.header(
       "Cache-Control",
       "public, s-maxage=3600, stale-while-revalidate=86400"
     );
+    c.header("ETag", etag);
+    if (matchesIfNoneMatch(c.req.header("if-none-match"), etag)) {
+      return c.body(null, 304);
+    }
+    c.header("Content-Type", "text/plain; charset=utf-8");
     return c.body(body);
   });
 
@@ -285,9 +311,14 @@ export function createHostedRoutes(deps: HostedRouteDeps = {}) {
     ).replace(/\/+$/, "");
     const ingestEndpointJson = JSON.stringify(`${apiUrl}/ingest/bot`);
     const script = `(function(){try{var s=document.currentScript;if(!s)return;var slug=s.getAttribute("data-project");if(!slug)return;var ref=(document.referrer||"").toLowerCase();var utm=new URLSearchParams(location.search).get("utm_source")||"";var sources=["chatgpt.com","perplexity.ai","claude.ai","gemini.google.com","copilot.microsoft.com"];var hit=sources.find(function(d){return ref.indexOf(d)!==-1||utm.toLowerCase().indexOf(d.split(".")[0])!==-1;});if(!hit)return;navigator.sendBeacon(${ingestEndpointJson},new Blob([JSON.stringify({projectSlug:slug,eventType:"ai_referral",botOrSource:hit,path:location.pathname})],{type:"application/json"}));}catch(e){}})();`;
-    c.header("Content-Type", "application/javascript; charset=utf-8");
+    const etag = computeWeakEtag(script);
     c.header("X-Content-Type-Options", "nosniff");
-    c.header("Cache-Control", "public, max-age=86400");
+    c.header("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+    c.header("ETag", etag);
+    if (matchesIfNoneMatch(c.req.header("if-none-match"), etag)) {
+      return c.body(null, 304);
+    }
+    c.header("Content-Type", "application/javascript; charset=utf-8");
     return c.body(script);
   });
 

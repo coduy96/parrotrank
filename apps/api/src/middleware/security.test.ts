@@ -282,6 +282,7 @@ test("GET /health minimizes public metadata and is rate-limited", async () => {
   assert.ok(res.status === 200 || res.status === 503);
   assert.equal(res.headers.get("x-ratelimit-limit"), "60");
   assert.equal(res.headers.get("x-parrotrank-mode"), null);
+  assert.equal(res.headers.get("cache-control"), "no-store");
 
   const body = (await res.json()) as Record<string, unknown>;
   assert.deepEqual(Object.keys(body).sort(), ["status", "timestamp"]);
@@ -290,4 +291,27 @@ test("GET /health minimizes public metadata and is rate-limited", async () => {
   assert.equal("billing" in body, false);
   assert.equal("mode" in body, false);
   assert.equal("uptimeSeconds" in body, false);
+});
+
+test("CORS preflight caches Access-Control-Max-Age for 24h", async () => {
+  const prevNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = "development";
+  try {
+    const app = createApp();
+    const res = await app.request("/health", {
+      method: "OPTIONS",
+      headers: {
+        Origin: "http://localhost:3000",
+        "Access-Control-Request-Method": "GET",
+      },
+    });
+    assert.equal(res.status, 204);
+    assert.equal(res.headers.get("access-control-max-age"), "86400");
+  } finally {
+    if (prevNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = prevNodeEnv;
+    }
+  }
 });

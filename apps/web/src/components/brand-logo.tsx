@@ -3,6 +3,7 @@ import Image from "next/image";
 interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
   showWordmark?: boolean;
+  priority?: boolean;
   className?: string;
 }
 
@@ -15,6 +16,7 @@ const SIZE_MAP = {
 export function BrandLogo({
   size = "md",
   showWordmark = true,
+  priority = true,
   className = "",
 }: BrandLogoProps) {
   const dims = SIZE_MAP[size];
@@ -23,10 +25,13 @@ export function BrandLogo({
     <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <Image
         src="/brand/logo-mark.png"
-        alt="ParrotRank"
+        alt={showWordmark ? "" : "ParrotRank"}
+        aria-hidden={showWordmark ? true : undefined}
         width={dims.icon}
         height={dims.icon}
-        priority
+        sizes={`${dims.icon}px`}
+        priority={priority}
+        decoding="async"
         className="shrink-0 object-contain drop-shadow-[0_2px_10px_rgba(134,239,36,0.22)]"
       />
       {showWordmark ? (

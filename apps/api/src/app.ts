@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { compress } from "hono/compress";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
@@ -70,6 +71,7 @@ export function createApp() {
 
   app.use("*", logger());
   app.use("*", securityHeaders());
+  app.use("*", compress());
   app.use(
     "*",
     cors({
@@ -81,6 +83,7 @@ export function createApp() {
       ],
       allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       credentials: true,
+      maxAge: 86400,
     })
   );
 
@@ -178,6 +181,7 @@ export function createApp() {
     } catch {
       dbOk = false;
     }
+    c.header("Cache-Control", "no-store");
     return c.json(
       {
         status: dbOk ? "ok" : "degraded",
