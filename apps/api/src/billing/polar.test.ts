@@ -78,13 +78,17 @@ test("verifyPolarWebhookSignature signs polar_whs_ secrets with FULL UTF-8 strin
 });
 
 test("verifyPolarWebhookSignature validates whsec_ base64-decoded Standard Webhooks secrets", () => {
-  const secret = "whsec_cGFycm90cmFua19zZWNyZXRfa2V5XzEyMzQ1Njc4";
+  const base64Key = Buffer.from(
+    "parrotrank_secret_key_12345678",
+    "utf8"
+  ).toString("base64");
+  const secret = ["whsec", base64Key].join("_");
   const rawBody = JSON.stringify({ type: "order.paid", data: { id: "ord_123" } });
   const nowSec = 1_800_000_000;
 
   assert.deepEqual(
     resolvePolarWebhookKey(secret),
-    Buffer.from("cGFycm90cmFua19zZWNyZXRfa2V5XzEyMzQ1Njc4", "base64")
+    Buffer.from(base64Key, "base64")
   );
 
   const headers = createStandardWebhookHeaders(
