@@ -5,6 +5,41 @@ import { isCloudMode } from "@parrotrank/core";
 import { getDb } from "@parrotrank/db";
 import * as schema from "@parrotrank/db/schema";
 
+const DEV_FALLBACK_AUTH_SECRET =
+  "dev-only-change-me-parrotrank-secret-32-chars";
+
+const PLACEHOLDER_SECRET_MARKERS = [
+  "change-me",
+  "replace-with",
+  "dev-secret",
+  "dev-only",
+  "example",
+];
+
+export function resolveBetterAuthSecret(
+  env: Record<string, string | undefined> = process.env
+): string {
+  const secret = env.BETTER_AUTH_SECRET?.trim() ?? "";
+  if (env.NODE_ENV === "production") {
+    if (!secret || secret.length < 32) {
+      throw new Error(
+        "BETTER_AUTH_SECRET must be set to a unique secret of at least 32 characters in production."
+      );
+    }
+    if (
+      PLACEHOLDER_SECRET_MARKERS.some((marker) =>
+        secret.toLowerCase().includes(marker)
+      )
+    ) {
+      throw new Error(
+        "BETTER_AUTH_SECRET must not use a placeholder value in production."
+      );
+    }
+    return secret;
+  }
+  return secret || DEV_FALLBACK_AUTH_SECRET;
+}
+
 const socialProviders: Record<string, { clientId: string; clientSecret: string }> =
   {};
 
@@ -22,17 +57,24 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
   };
 }
 
-const trustedOrigins = [
-  process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-  process.env.BETTER_AUTH_URL ?? "http://localhost:4000",
-];
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      process.env.NEXT_PUBLIC_APP_URL,
+      process.env.BETTER_AUTH_URL,
+      ...(process.env.NODE_ENV !== "production"
+        ? ["http://localhost:3000", "http://localhost:4000"]
+        : []),
+    ]
+      .filter((v): v is string => Boolean(v?.trim()))
+      .map((v) => v.trim().replace(/\/+$/, ""))
+  )
+);
 
 export const auth = betterAuth({
   appName: "ParrotRank",
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:4000",
-  secret:
-    process.env.BETTER_AUTH_SECRET ??
-    "dev-only-change-me-parrotrank-secret-32-chars",
+  secret: resolveBetterAuthSecret(),
   trustedOrigins,
   database: drizzleAdapter(getDb(), {
     provider: "pg",
@@ -62,12 +104,11 @@ export const auth = betterAuth({
   plugins: [
     organization({
       allowUserToCreateOrganization: true,
+      requireEmailVerificationOnInvitation: true,
     }),
   ],
   advanced: {
-    useSecureCookies:
-      process.env.NODE_ENV === "production" &&
-      (process.env.BETTER_AUTH_URL ?? "").startsWith("https://"),
+    useSecureCookies: process.env.NODE_ENV === "production",
   },
 });
 
