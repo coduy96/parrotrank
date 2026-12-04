@@ -1,9 +1,59 @@
 import { z } from "zod";
 import { AI_ENGINES, PROVIDER_KEYS } from "./providers.js";
+import { isPublicHostname } from "./security/safe-fetch.js";
+import { isSafeRepoFilePath } from "./security/url-safety.js";
+
+export const publicDomainSchema = z
+  .string()
+  .trim()
+  .min(3)
+  .max(255)
+  .transform((v) =>
+    v
+      .replace(/^https?:\/\//i, "")
+      .replace(/\/.*$/, "")
+      .toLowerCase()
+  )
+  .refine((v) => isPublicHostname(v), {
+    message:
+      "Domain must be a valid public hostname (no IP addresses, ports, localhost, or internal hosts).",
+  });
+
+export const githubRepoSchema = z
+  .string()
+  .trim()
+  .regex(
+    /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/,
+    "GitHub repository must be in owner/repo format."
+  )
+  .refine(
+    (v) => {
+      const [owner, repo] = v.split("/");
+      return (
+        Boolean(owner) &&
+        Boolean(repo) &&
+        owner !== "." &&
+        owner !== ".." &&
+        repo !== "." &&
+        repo !== ".."
+      );
+    },
+    { message: "GitHub repository owner and name must be valid identifiers." }
+  );
+
+export const safeRepoFilePathSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .refine((v) => isSafeRepoFilePath(v), {
+    message:
+      "Target path must be a safe repo-relative content file (.md, .mdx, .txt, .json, .jsonld) without '..' or hidden directories.",
+  });
 
 export const competitorSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  domain: z.string().trim().min(3).max(255),
+  domain: publicDomainSchema,
 });
 
 export const createProjectSchema = z.object({
@@ -12,29 +62,18 @@ export const createProjectSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase alphanumeric with hyphens")
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      "Slug must be lowercase alphanumeric with hyphens"
+    )
     .min(2)
     .max(64)
     .optional(),
-  domain: z
-    .string()
-    .trim()
-    .min(3)
-    .max(255)
-    .transform((v) =>
-      v
-        .replace(/^https?:\/\//i, "")
-        .replace(/\/.*$/, "")
-        .toLowerCase()
-    ),
+  domain: publicDomainSchema,
   brandName: z.string().trim().min(1).max(120),
   brandAliases: z.array(z.string().trim().min(1).max(120)).max(20).default([]),
   competitors: z.array(competitorSchema).max(20).default([]),
-  githubRepo: z
-    .string()
-    .trim()
-    .regex(/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/)
-    .optional(),
+  githubRepo: githubRepoSchema.optional(),
 });
 
 export const createPromptSchema = z.object({
@@ -45,6 +84,9 @@ export const createPromptSchema = z.object({
   engines: z
     .array(z.enum(AI_ENGINES))
     .min(1)
+    .max(4)
+    .transform((arr) => Array.from(new Set(arr)))
+    .pipe(z.array(z.enum(AI_ENGINES)).min(1).max(4))
     .default(["chatgpt", "perplexity"]),
   cadence: z.enum(["daily", "weekly"]).default("daily"),
 });
@@ -63,8 +105,15 @@ export const upsertMemorySchema = z.object({
     "do_not_say",
   ]),
   key: z.string().trim().min(1).max(120),
-  content: z.string().trim().min(1).max(5000),
+  content: z.string().trim().min(1).max(2000),
   source: z.enum(["manual", "learned_from_edit", "agent"]).default("manual"),
+});
+
+export const createComparisonRequestSchema = z.object({
+  competitorName: z.string().trim().min(1).max(120),
+  competitorDomain: publicDomainSchema.optional(),
+  pageType: z.enum(["comparison", "alternative"]).default("comparison"),
+  targetPath: safeRepoFilePathSchema.optional(),
 });
 
 export const ingestBotEventSchema = z.object({

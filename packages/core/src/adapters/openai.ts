@@ -1,9 +1,16 @@
+import { usdToMicrocents } from "../config.js";
 import type { ProbeCitation, VisibilityProbeAdapter } from "../providers.js";
+import { sanitizeUpstreamError } from "../security/url-safety.js";
 import { analyzeProbeAnswer } from "./analyzer.js";
 
-interface OpenAiResponsesPayload {
+export interface OpenAiResponsesPayload {
   model?: string;
   output_text?: string;
+  usage?: {
+    input_tokens?: number;
+    output_tokens?: number;
+    total_tokens?: number;
+  };
   output?: Array<{
     type?: string;
     content?: Array<{
@@ -16,6 +23,62 @@ interface OpenAiResponsesPayload {
       }>;
     }>;
   }>;
+}
+
+const OPENAI_WEB_SEARCH_USD_PER_CALL = 0.01; // $10 / 1,000 web_search tool calls
+const OPENAI_PROBE_FALLBACK_FLOOR_USD = 0.015; // Safe floor when usage is absent
+
+function getOpenAiTokenRatesPerMillion(model: string): {
+  inputUsd: number;
+  outputUsd: number;
+} {
+  const m = model.toLowerCase();
+  if (m.includes("gpt-4o-mini")) return { inputUsd: 0.15, outputUsd: 0.6 };
+  if (m.includes("gpt-4.1-nano")) return { inputUsd: 0.1, outputUsd: 0.4 };
+  if (m.includes("gpt-4.1-mini")) return { inputUsd: 0.4, outputUsd: 1.6 };
+  if (m.includes("gpt-4.1")) return { inputUsd: 2.0, outputUsd: 8.0 };
+  if (m.includes("gpt-4o")) return { inputUsd: 2.5, outputUsd: 10.0 };
+  return { inputUsd: 2.5, outputUsd: 10.0 };
+}
+
+export function estimateOpenAiProbeCostMicrocents(
+  payload: OpenAiResponsesPayload,
+  modelUsed: string
+): number {
+  const outputItems = payload.output ?? [];
+  const explicitSearchCalls = outputItems.filter(
+    (item) => item.type === "web_search_call"
+  ).length;
+  const hasCitations = outputItems.some((item) =>
+    (item.content ?? []).some((block) =>
+      (block.annotations ?? []).some((a) => a.type === "url_citation" && a.url)
+    )
+  );
+  const searchCalls =
+    explicitSearchCalls > 0 ? explicitSearchCalls : hasCitations ? 1 : 0;
+
+  const inputTokens = payload.usage?.input_tokens ?? 0;
+  const outputTokens = payload.usage?.output_tokens ?? 0;
+  const hasUsage =
+    typeof payload.usage?.input_tokens === "number" ||
+    typeof payload.usage?.output_tokens === "number";
+
+  if (!hasUsage) {
+    const floorUsd = Math.max(
+      OPENAI_PROBE_FALLBACK_FLOOR_USD,
+      Math.max(1, searchCalls) * OPENAI_WEB_SEARCH_USD_PER_CALL + 0.002
+    );
+    return usdToMicrocents(floorUsd);
+  }
+
+  const rates = getOpenAiTokenRatesPerMillion(modelUsed);
+  const tokenUsd =
+    (Math.max(0, inputTokens) * rates.inputUsd +
+      Math.max(0, outputTokens) * rates.outputUsd) /
+    1_000_000;
+  const searchUsd = Math.max(1, searchCalls) * OPENAI_WEB_SEARCH_USD_PER_CALL;
+
+  return Math.max(1, usdToMicrocents(tokenUsd + searchUsd));
 }
 
 export function parseOpenAiResponsesPayload(payload: OpenAiResponsesPayload): {
@@ -32,7 +95,11 @@ export function parseOpenAiResponsesPayload(payload: OpenAiResponsesPayload): {
 
   for (const item of payload.output ?? []) {
     for (const block of item.content ?? []) {
-      if (textParts.length === 0 && typeof block.text === "string" && block.text.trim()) {
+      if (
+        textParts.length === 0 &&
+        typeof block.text === "string" &&
+        block.text.trim()
+      ) {
         textParts.push(block.text.trim());
       }
       for (const ann of block.annotations ?? []) {
@@ -76,11 +143,17 @@ export const openAiVisibilityAdapter: VisibilityProbeAdapter = {
 
     if (!res.ok) {
       const errText = await res.text().catch(() => res.statusText);
-      throw new Error(`OpenAI Responses API error (${res.status}): ${errText.slice(0, 300)}`);
+      throw new Error(
+        `OpenAI Responses API error (${res.status}): ${sanitizeUpstreamError(errText)}`
+      );
     }
 
     const data = (await res.json()) as OpenAiResponsesPayload;
     const parsed = parseOpenAiResponsesPayload(data);
+    const costMicrocents = estimateOpenAiProbeCostMicrocents(
+      data,
+      parsed.modelUsed
+    );
 
     return analyzeProbeAnswer({
       engine: "chatgpt",
@@ -92,7 +165,7 @@ export const openAiVisibilityAdapter: VisibilityProbeAdapter = {
       brandAliases: input.brandAliases,
       competitors: input.competitors,
       latencyMs: Date.now() - started,
-      costMicrocents: 350, // ~$0.0035 estimated grounded probe
+      costMicrocents,
     });
   },
 };

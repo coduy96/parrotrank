@@ -1,10 +1,20 @@
+import { usdToMicrocents } from "../config.js";
 import type { ProbeCitation, VisibilityProbeAdapter } from "../providers.js";
+import { sanitizeUpstreamError } from "../security/url-safety.js";
 import { analyzeProbeAnswer } from "./analyzer.js";
 
-interface AnthropicMessagePayload {
+export interface AnthropicMessagePayload {
   model?: string;
+  usage?: {
+    input_tokens?: number;
+    output_tokens?: number;
+    server_tool_use?: {
+      web_search_requests?: number;
+    };
+  };
   content?: Array<{
     type?: string;
+    name?: string;
     text?: string;
     citations?: Array<{
       url?: string;
@@ -17,6 +27,61 @@ interface AnthropicMessagePayload {
       title?: string;
     }>;
   }>;
+}
+
+const ANTHROPIC_WEB_SEARCH_USD_PER_CALL = 0.01; // $10 / 1,000 web searches
+const ANTHROPIC_PROBE_FALLBACK_FLOOR_USD = 0.025; // Haiku + ~2 searches floor when usage missing
+
+function getAnthropicTokenRatesPerMillion(model: string): {
+  inputUsd: number;
+  outputUsd: number;
+} {
+  const m = model.toLowerCase();
+  if (m.includes("haiku")) return { inputUsd: 1.0, outputUsd: 5.0 };
+  if (m.includes("opus")) return { inputUsd: 15.0, outputUsd: 75.0 };
+  if (m.includes("sonnet")) return { inputUsd: 3.0, outputUsd: 15.0 };
+  return { inputUsd: 3.0, outputUsd: 15.0 };
+}
+
+export function estimateAnthropicProbeCostMicrocents(
+  payload: AnthropicMessagePayload,
+  modelUsed: string
+): number {
+  const contentBlocks = payload.content ?? [];
+  const countedToolResults = contentBlocks.filter(
+    (b) => b.type === "web_search_tool_result"
+  ).length;
+  const countedToolCalls = contentBlocks.filter(
+    (b) => b.type === "server_tool_use" && b.name === "web_search"
+  ).length;
+  const reportedSearches = payload.usage?.server_tool_use?.web_search_requests;
+  const searchCalls =
+    typeof reportedSearches === "number" && Number.isFinite(reportedSearches)
+      ? Math.max(0, reportedSearches)
+      : Math.max(countedToolResults, countedToolCalls);
+
+  const inputTokens = payload.usage?.input_tokens ?? 0;
+  const outputTokens = payload.usage?.output_tokens ?? 0;
+  const hasUsage =
+    typeof payload.usage?.input_tokens === "number" ||
+    typeof payload.usage?.output_tokens === "number";
+
+  if (!hasUsage) {
+    const floorUsd = Math.max(
+      ANTHROPIC_PROBE_FALLBACK_FLOOR_USD,
+      searchCalls * ANTHROPIC_WEB_SEARCH_USD_PER_CALL + 0.005
+    );
+    return usdToMicrocents(floorUsd);
+  }
+
+  const rates = getAnthropicTokenRatesPerMillion(modelUsed);
+  const tokenUsd =
+    (Math.max(0, inputTokens) * rates.inputUsd +
+      Math.max(0, outputTokens) * rates.outputUsd) /
+    1_000_000;
+  const searchUsd = searchCalls * ANTHROPIC_WEB_SEARCH_USD_PER_CALL;
+
+  return Math.max(1, usdToMicrocents(tokenUsd + searchUsd));
 }
 
 export function parseAnthropicPayload(payload: AnthropicMessagePayload): {
@@ -94,11 +159,17 @@ export const anthropicVisibilityAdapter: VisibilityProbeAdapter = {
 
     if (!res.ok) {
       const errText = await res.text().catch(() => res.statusText);
-      throw new Error(`Anthropic API error (${res.status}): ${errText.slice(0, 300)}`);
+      throw new Error(
+        `Anthropic API error (${res.status}): ${sanitizeUpstreamError(errText)}`
+      );
     }
 
     const data = (await res.json()) as AnthropicMessagePayload;
     const parsed = parseAnthropicPayload(data);
+    const costMicrocents = estimateAnthropicProbeCostMicrocents(
+      data,
+      parsed.modelUsed
+    );
 
     return analyzeProbeAnswer({
       engine: "claude",
@@ -110,7 +181,7 @@ export const anthropicVisibilityAdapter: VisibilityProbeAdapter = {
       brandAliases: input.brandAliases,
       competitors: input.competitors,
       latencyMs: Date.now() - started,
-      costMicrocents: 400, // ~$0.004 estimated Haiku + web search
+      costMicrocents,
     });
   },
 };

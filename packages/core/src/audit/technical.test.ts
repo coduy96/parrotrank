@@ -4,7 +4,9 @@ import {
   evaluateSiteSnapshot,
   extractJsonLdTypes,
   findBlockedAiBots,
+  runTechnicalAeoAudit,
 } from "./technical.js";
+import { SafeFetchError } from "../security/safe-fetch.js";
 
 test("findBlockedAiBots detects disallowed LLM crawlers in robots.txt", () => {
   const robots = `
@@ -48,4 +50,19 @@ test("evaluateSiteSnapshot computes AEO score and generates patches when missing
   assert.equal(report.score, 25); // 15 SSR meta+canonical + 10 comparison pages
   assert.equal(report.suggestedPatches.length, 3); // llms.txt + robots.txt + json-ld
   assert.ok(report.blockedAiBots.includes("GPTBot"));
+});
+
+test("runTechnicalAeoAudit blocks private, loopback, and metadata domains upfront", async () => {
+  for (const domain of [
+    "127.0.0.1",
+    "localhost",
+    "169.254.169.254",
+    "metadata.google.internal",
+  ]) {
+    await assert.rejects(
+      () => runTechnicalAeoAudit({ domain, brandName: "Test" }),
+      (err: unknown) =>
+        err instanceof SafeFetchError && err.code === "PRIVATE_HOST"
+    );
+  }
 });
