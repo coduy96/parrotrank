@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   analyzeProbeAnswer,
+  estimateAnthropicProbeCostMicrocents,
+  estimateOpenAiProbeCostMicrocents,
+  estimatePerplexityProbeCostMicrocents,
   parseAnthropicPayload,
   parseDataForSeoAioPayload,
   parseOpenAiResponsesPayload,
@@ -9,7 +12,7 @@ import {
   parseSerperPayload,
 } from "./index.js";
 
-test("analyzeProbeAnswer detects brand mention rank, citations, competitors, and sentiment", () => {
+test("analyzeProbeAnswer detects brand mention rank, citations, competitors, sentiment, and strips unsafe URLs", () => {
   const res = analyzeProbeAnswer({
     engine: "chatgpt",
     modelUsed: "gpt-4o-mini",
@@ -19,13 +22,15 @@ test("analyzeProbeAnswer detects brand mention rank, citations, competitors, and
       { url: "https://reddit.com/r/SaaS/comments/abc/aeo", title: "r/SaaS thread" },
       { url: "https://parrotrank.com/docs", title: "ParrotRank Docs" },
       { url: "https://parrotrank.com/docs", title: "Duplicate URL" },
+      { url: "javascript:alert(1)", title: "XSS Citation" },
+      { url: "data:text/html,<script>alert(1)</script>", title: "Data URI" },
     ],
     brandName: "ParrotRank",
     brandDomain: "parrotrank.com",
     brandAliases: ["Parrot Rank"],
     competitors: [{ name: "RankSpot", domain: "rankspot.ai" }],
     latencyMs: 420,
-    costMicrocents: 350,
+    costMicrocents: 1200,
   });
 
   assert.equal(res.brandMentioned, true);
@@ -34,6 +39,7 @@ test("analyzeProbeAnswer detects brand mention rank, citations, competitors, and
   assert.equal(res.sentiment, "positive");
   assert.deepEqual(res.competitorsMentioned, ["RankSpot"]);
   assert.equal(res.citations.length, 2);
+  assert.ok(res.citations.every((c) => c.url.startsWith("https://")));
 });
 
 test("parseOpenAiResponsesPayload extracts text and url_citation annotations", () => {
@@ -119,4 +125,55 @@ test("parseDataForSeoAioPayload and parseSerperPayload extract Google AIO refere
     organic: [{ title: "Reddit discussion", link: "https://reddit.com/r/SaaS/99" }],
   });
   assert.equal(serper.citations.length, 2);
+});
+
+test("cost estimators compute realistic token + web search costs and safe floors when usage is absent", () => {
+  // OpenAI: 2 web_search_call ($0.02) + 10k in / 1k out on gpt-4o-mini ($0.0021) = $0.0221 = 2210
+  const openaiCost = estimateOpenAiProbeCostMicrocents(
+    {
+      model: "gpt-4o-mini",
+      usage: { input_tokens: 10_000, output_tokens: 1_000 },
+      output: [{ type: "web_search_call" }, { type: "web_search_call" }],
+    },
+    "gpt-4o-mini"
+  );
+  assert.equal(openaiCost, 2210);
+  // Missing usage fallback >= $0.015 (1500)
+  assert.ok(estimateOpenAiProbeCostMicrocents({}, "gpt-4o-mini") >= 1500);
+
+  // Anthropic: 3 web_search_requests ($0.03) + 10k in ($0.01) + 1k out ($0.005) on Haiku = $0.045 = 4500
+  const anthropicCost = estimateAnthropicProbeCostMicrocents(
+    {
+      model: "claude-haiku-4-5-20251001",
+      usage: {
+        input_tokens: 10_000,
+        output_tokens: 1_000,
+        server_tool_use: { web_search_requests: 3 },
+      },
+    },
+    "claude-haiku-4-5-20251001"
+  );
+  assert.equal(anthropicCost, 4500);
+  assert.ok(
+    estimateAnthropicProbeCostMicrocents({}, "claude-haiku-4-5-20251001") >= 2500
+  );
+
+  // Perplexity Sonar: $0.005 search + 1k in ($0.001) + 1k out ($0.001) = $0.007 = 700
+  const pplxCost = estimatePerplexityProbeCostMicrocents(
+    {
+      model: "sonar",
+      usage: { prompt_tokens: 1_000, completion_tokens: 1_000 },
+    },
+    "sonar"
+  );
+  assert.equal(pplxCost, 700);
+  // Explicit API total_cost respected
+  assert.equal(
+    estimatePerplexityProbeCostMicrocents(
+      { model: "sonar", usage: { cost: { total_cost: 0.0082 } } },
+      "sonar"
+    ),
+    820
+  );
+  assert.ok(estimatePerplexityProbeCostMicrocents({}, "sonar") >= 700);
 });

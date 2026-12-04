@@ -1,4 +1,10 @@
 import { KNOWN_AI_BOTS } from "../providers.js";
+import {
+  isPublicHostname,
+  SafeFetchError,
+  safePublicFetch,
+} from "../security/safe-fetch.js";
+import { escapeJsonLd } from "../security/url-safety.js";
 
 export interface TechnicalCheckResult {
   key: string;
@@ -33,21 +39,17 @@ export interface SiteProbeSnapshot {
   sitemapXml: { ok: boolean; status: number; body: string };
 }
 
-async function safeFetchText(
+async function fetchPublicText(
   url: string,
-  timeoutMs = 12_000
+  timeoutMs = 10_000
 ): Promise<{ ok: boolean; status: number; body: string }> {
   try {
-    const res = await fetch(url, {
-      redirect: "follow",
-      headers: {
-        "User-Agent": "ParrotRankAuditBot/1.0 (+https://parrotrank.com)",
-        Accept: "text/html,text/plain,application/xml;q=0.9,*/*;q=0.8",
-      },
-      signal: AbortSignal.timeout(timeoutMs),
+    const res = await safePublicFetch(url, {
+      timeoutMs,
+      maxBytes: 256 * 1024,
+      maxRedirects: 3,
     });
-    const body = await res.text();
-    return { ok: res.ok, status: res.status, body: body.slice(0, 250_000) };
+    return { ok: res.ok, status: res.status, body: res.body };
   } catch {
     return { ok: false, status: 0, body: "" };
   }
@@ -233,7 +235,7 @@ export function evaluateSiteSnapshot(
   if (hasRichJsonLd) {
     score += 20;
   } else {
-    const schemaJson = JSON.stringify(
+    const schemaJson = escapeJsonLd(
       {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
@@ -241,7 +243,6 @@ export function evaluateSiteSnapshot(
         url: `https://${snapshot.domain}`,
         applicationCategory: "BusinessApplication",
       },
-      null,
       2
     )
       .split("\n")
@@ -310,18 +311,27 @@ export async function runTechnicalAeoAudit(input: {
   brandName: string;
 }): Promise<TechnicalAuditReport> {
   const cleanDomain = input.domain
+    .trim()
     .replace(/^https?:\/\//i, "")
     .replace(/\/.*$/, "")
     .toLowerCase();
+
+  if (!isPublicHostname(cleanDomain)) {
+    throw new SafeFetchError(
+      "PRIVATE_HOST",
+      "Audit domain must be a valid public hostname."
+    );
+  }
+
   const base = `https://${cleanDomain}`;
 
   const [llmsTxt, llmsFullTxt, robotsTxt, homepage, sitemapXml] =
     await Promise.all([
-      safeFetchText(`${base}/llms.txt`),
-      safeFetchText(`${base}/llms-full.txt`),
-      safeFetchText(`${base}/robots.txt`),
-      safeFetchText(base),
-      safeFetchText(`${base}/sitemap.xml`),
+      fetchPublicText(`${base}/llms.txt`),
+      fetchPublicText(`${base}/llms-full.txt`),
+      fetchPublicText(`${base}/robots.txt`),
+      fetchPublicText(base),
+      fetchPublicText(`${base}/sitemap.xml`),
     ]);
 
   return evaluateSiteSnapshot({

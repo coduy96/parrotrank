@@ -1,4 +1,5 @@
 import type { ProbeCitation, VisibilityProbeAdapter } from "../providers.js";
+import { sanitizeUpstreamError } from "../security/url-safety.js";
 import { analyzeProbeAnswer } from "./analyzer.js";
 
 interface DataForSeoPayload {
@@ -122,7 +123,9 @@ export const googleAioDataForSeoAdapter: VisibilityProbeAdapter = {
 
     if (!res.ok) {
       const errText = await res.text().catch(() => res.statusText);
-      throw new Error(`DataForSEO error (${res.status}): ${errText.slice(0, 300)}`);
+      throw new Error(
+        `DataForSEO error (${res.status}): ${sanitizeUpstreamError(errText)}`
+      );
     }
 
     const data = (await res.json()) as DataForSeoPayload;
@@ -161,7 +164,9 @@ export const googleSerperAdapter: VisibilityProbeAdapter = {
 
     if (!res.ok) {
       const errText = await res.text().catch(() => res.statusText);
-      throw new Error(`Serper API error (${res.status}): ${errText.slice(0, 300)}`);
+      throw new Error(
+        `Serper API error (${res.status}): ${sanitizeUpstreamError(errText)}`
+      );
     }
 
     const data = (await res.json()) as SerperPayload;

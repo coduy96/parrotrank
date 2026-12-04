@@ -23,10 +23,20 @@ const PLACEHOLDER_SECRET_MARKERS = [
 export function validateRuntimeEnv(
   env: Record<string, string | undefined> = process.env
 ): RuntimeEnvReport {
-  const mode = getParrotRankMode(env.PARROTRANK_MODE);
   const isProd = env.NODE_ENV === "production";
   const errors: string[] = [];
   const warnings: string[] = [];
+
+  // 0. PARROTRANK_MODE fail-closed validation
+  const rawMode = env.PARROTRANK_MODE?.trim();
+  let mode: ParrotRankMode = "self_hosted";
+  if (rawMode && rawMode !== "cloud" && rawMode !== "self_hosted") {
+    errors.push(
+      `PARROTRANK_MODE="${rawMode}" is invalid. Must be exact "cloud" or "self_hosted".`
+    );
+  } else {
+    mode = getParrotRankMode(rawMode, env.NODE_ENV);
+  }
 
   // 1. DATABASE_URL
   const dbUrl = env.DATABASE_URL?.trim() ?? "";
@@ -43,14 +53,17 @@ export function validateRuntimeEnv(
       "BETTER_AUTH_SECRET must be at least 32 characters (generate with: openssl rand -hex 32)."
     );
   } else if (
-    isProd &&
     PLACEHOLDER_SECRET_MARKERS.some((m) =>
       authSecret.toLowerCase().includes(m)
     )
   ) {
-    warnings.push(
-      "BETTER_AUTH_SECRET appears to be a default placeholder. Rotate it before exposing publicly."
-    );
+    const msg =
+      "BETTER_AUTH_SECRET appears to be a default placeholder. Generate a unique secret with: openssl rand -hex 32.";
+    if (isProd) {
+      errors.push(msg);
+    } else {
+      warnings.push(msg);
+    }
   }
 
   // 3. ENCRYPTION_KEY (32-byte hex = 64 hex chars for AES-256-GCM BYOK vault)
@@ -59,10 +72,14 @@ export function validateRuntimeEnv(
     errors.push(
       "ENCRYPTION_KEY must be a 64-character hex string (32 bytes for AES-256-GCM; generate with: openssl rand -hex 32)."
     );
-  } else if (isProd && encKey.toLowerCase() === DEFAULT_ENCRYPTION_KEY) {
-    warnings.push(
-      "ENCRYPTION_KEY is still using the example key. Generate a unique 32-byte hex key for production."
-    );
+  } else if (encKey.toLowerCase() === DEFAULT_ENCRYPTION_KEY) {
+    const msg =
+      "ENCRYPTION_KEY is still using the example key. Generate a unique 32-byte hex key for production.";
+    if (isProd) {
+      errors.push(msg);
+    } else {
+      warnings.push(msg);
+    }
   }
 
   // 4. Configured AI / SERP providers

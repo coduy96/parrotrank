@@ -1,6 +1,7 @@
 export * from "./config.js";
 export * from "./env.js";
 export * from "./providers.js";
+export * from "./security/index.js";
 export * from "./validation.js";
 export * from "./adapters/index.js";
 export * from "./audit/technical.js";

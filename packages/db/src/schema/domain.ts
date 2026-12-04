@@ -1,5 +1,7 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -30,25 +32,47 @@ export interface SuggestedPatch {
   unifiedDiff: string;
 }
 
-export const workspaceBilling = pgTable("workspace_billing", {
-  workspaceId: text("workspace_id")
-    .primaryKey()
-    .references(() => organization.id, { onDelete: "cascade" }),
-  polarCustomerId: text("polar_customer_id"),
-  polarSubscriptionId: text("polar_subscription_id"),
-  planTier: text("plan_tier").notNull().default("self_hosted"),
-  billingInterval: text("billing_interval").notNull().default("month"),
-  status: text("status").notNull().default("active"),
-  trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
-  currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
-  monthlyGenerationsUsed: integer("monthly_generations_used")
-    .notNull()
-    .default(0),
-  burstCreditsBalance: integer("burst_credits_balance").notNull().default(0),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const workspaceBilling = pgTable(
+  "workspace_billing",
+  {
+    workspaceId: text("workspace_id")
+      .primaryKey()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    polarCustomerId: text("polar_customer_id"),
+    polarSubscriptionId: text("polar_subscription_id"),
+    planTier: text("plan_tier").notNull().default("self_hosted"),
+    billingInterval: text("billing_interval").notNull().default("month"),
+    status: text("status").notNull().default("active"),
+    trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
+    currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
+    monthlyGenerationsUsed: integer("monthly_generations_used")
+      .notNull()
+      .default(0),
+    burstCreditsBalance: integer("burst_credits_balance").notNull().default(0),
+    saveOfferRedeemedAt: timestamp("save_offer_redeemed_at", {
+      withTimezone: true,
+    }),
+    lastBillingEventAt: timestamp("last_billing_event_at", {
+      withTimezone: true,
+    }),
+    billingCycleResetAt: timestamp("billing_cycle_reset_at", {
+      withTimezone: true,
+    }),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "workspace_billing_burst_credits_nonneg",
+      sql`${t.burstCreditsBalance} >= 0`
+    ),
+    check(
+      "workspace_billing_monthly_generations_nonneg",
+      sql`${t.monthlyGenerationsUsed} >= 0`
+    ),
+  ]
+);
 
 export const workspaceSecrets = pgTable(
   "workspace_secrets",
@@ -370,4 +394,31 @@ export const billingEvents = pgTable(
       .defaultNow(),
   },
   (t) => [index("billing_events_workspace_idx").on(t.workspaceId, t.createdAt)]
+);
+
+export const aiSpendEvents = pgTable(
+  "ai_spend_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id").references(() => projects.id, {
+      onDelete: "set null",
+    }),
+    provider: text("provider").notNull(),
+    operation: text("operation").notNull(),
+    costMicrocents: integer("cost_microcents").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("ai_spend_events_created_idx").on(t.createdAt),
+    index("ai_spend_events_workspace_created_idx").on(
+      t.workspaceId,
+      t.createdAt
+    ),
+    check("ai_spend_events_cost_nonneg", sql`${t.costMicrocents} >= 0`),
+  ]
 );

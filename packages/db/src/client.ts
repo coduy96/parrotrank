@@ -21,6 +21,9 @@ export function createDb(databaseUrl = getDatabaseUrl()): {
   const pool = new Pool({
     connectionString: databaseUrl,
     max: 15,
+    statement_timeout: 15_000,
+    connectionTimeoutMillis: 5_000,
+    idleTimeoutMillis: 30_000,
   });
   const db = drizzle(pool, { schema });
   return { pool, db };

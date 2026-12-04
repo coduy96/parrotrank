@@ -31,7 +31,7 @@ test("validateRuntimeEnv rejects missing DATABASE_URL and malformed ENCRYPTION_K
   assert.equal(report.errors.length, 3);
 });
 
-test("validateRuntimeEnv warns on default placeholder secrets and missing Polar keys in cloud mode", () => {
+test("validateRuntimeEnv fails fast in production on default placeholder secrets and invalid mode", () => {
   const report = validateRuntimeEnv({
     NODE_ENV: "production",
     PARROTRANK_MODE: "cloud",
@@ -40,7 +40,31 @@ test("validateRuntimeEnv warns on default placeholder secrets and missing Polar 
     ENCRYPTION_KEY:
       "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
   });
-  assert.equal(report.ok, true);
+  assert.equal(report.ok, false);
   assert.equal(report.mode, "cloud");
-  assert.ok(report.warnings.length >= 3);
+  assert.equal(report.errors.length, 2);
+  assert.ok(report.errors.some((e) => e.includes("BETTER_AUTH_SECRET")));
+  assert.ok(report.errors.some((e) => e.includes("ENCRYPTION_KEY")));
+  assert.ok(report.warnings.length >= 2); // no providers + missing polar
+
+  const badMode = validateRuntimeEnv({
+    ...VALID_ENV,
+    PARROTRANK_MODE: "Cloud",
+  });
+  assert.equal(badMode.ok, false);
+  assert.ok(badMode.errors.some((e) => e.includes("PARROTRANK_MODE")));
+});
+
+test("validateRuntimeEnv warns (does not fail) on placeholder secrets in development", () => {
+  const report = validateRuntimeEnv({
+    NODE_ENV: "development",
+    PARROTRANK_MODE: "self_hosted",
+    DATABASE_URL: "postgresql://user:pass@localhost:5432/db",
+    BETTER_AUTH_SECRET: "change-me-to-a-64-char-random-secret-before-production",
+    ENCRYPTION_KEY:
+      "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  });
+  assert.equal(report.ok, true);
+  assert.ok(report.warnings.some((w) => w.includes("BETTER_AUTH_SECRET")));
+  assert.ok(report.warnings.some((w) => w.includes("ENCRYPTION_KEY")));
 });

@@ -1,4 +1,5 @@
 import type { AiEngine, ProbeCitation, VisibilityProbeResult } from "../providers.js";
+import { isSafeHttpUrl } from "../security/url-safety.js";
 
 export interface AnalyzeAnswerInput {
   engine: AiEngine;
@@ -69,6 +70,7 @@ export function analyzeProbeAnswer(
   input: AnalyzeAnswerInput
 ): VisibilityProbeResult {
   const cleanOwnDomain = normalizeDomain(input.brandDomain);
+  const safeCitations = dedupeCitations(input.citations);
   const brandTerms = [
     input.brandName,
     cleanOwnDomain,
@@ -78,12 +80,12 @@ export function analyzeProbeAnswer(
   const brandIndex = findFirstMatchIndex(input.rawAnswer, brandTerms);
   const brandMentioned = brandIndex !== -1;
 
-  const brandCited = input.citations.some((c) => {
+  const brandCited = safeCitations.some((c) => {
     try {
       const host = normalizeDomain(new URL(c.url).hostname);
       return host === cleanOwnDomain || host.endsWith(`.${cleanOwnDomain}`);
     } catch {
-      return c.url.toLowerCase().includes(cleanOwnDomain);
+      return false;
     }
   });
 
@@ -91,9 +93,14 @@ export function analyzeProbeAnswer(
   for (const comp of input.competitors) {
     const compDomain = normalizeDomain(comp.domain);
     const idx = findFirstMatchIndex(input.rawAnswer, [comp.name, compDomain]);
-    const citedInUrls = input.citations.some((c) =>
-      c.url.toLowerCase().includes(compDomain)
-    );
+    const citedInUrls = safeCitations.some((c) => {
+      try {
+        const host = normalizeDomain(new URL(c.url).hostname);
+        return host === compDomain || host.endsWith(`.${compDomain}`);
+      } catch {
+        return false;
+      }
+    });
     if (idx !== -1 || citedInUrls) {
       competitorPositions.push({
         name: comp.name,
@@ -130,7 +137,7 @@ export function analyzeProbeAnswer(
     mentionRank,
     sentiment,
     competitorsMentioned: competitorPositions.map((c) => c.name),
-    citations: dedupeCitations(input.citations),
+    citations: safeCitations,
     latencyMs: input.latencyMs,
     costMicrocents: input.costMicrocents,
   };
@@ -141,7 +148,7 @@ export function dedupeCitations(citations: ProbeCitation[]): ProbeCitation[] {
   const out: ProbeCitation[] = [];
   for (const c of citations) {
     const cleanUrl = c.url.trim();
-    if (!cleanUrl || seen.has(cleanUrl)) continue;
+    if (!cleanUrl || !isSafeHttpUrl(cleanUrl) || seen.has(cleanUrl)) continue;
     seen.add(cleanUrl);
     out.push({
       url: cleanUrl,

@@ -1,9 +1,22 @@
 import crypto from "node:crypto";
+import {
+  isSafeRepoFilePath,
+  sanitizeUpstreamError,
+} from "../security/url-safety.js";
 
 export interface GitHubAppConfig {
   appId: string;
   privateKeyPem: string;
   installationId: string;
+  /**
+   * Optional repository name (either "repo" or "owner/repo") to scope the installation
+   * access token strictly to a single repository.
+   */
+  repositoryName?: string;
+  /**
+   * Optional list of repository names to scope the installation access token.
+   */
+  repositories?: string[];
 }
 
 export interface OpenPullRequestInput {
@@ -22,6 +35,52 @@ export interface OpenPullRequestResult {
   prUrl: string;
   prNumber: number;
   branchName: string;
+}
+
+const REPO_FULL_NAME_RE = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/;
+const REPO_NAME_RE = /^[a-zA-Z0-9_.-]+$/;
+const BRANCH_NAME_RE = /^[a-zA-Z0-9._/-]{1,128}$/;
+
+function normalizeRepoName(raw: string): string {
+  const trimmed = raw.trim();
+  const repoOnly = trimmed.includes("/") ? trimmed.split("/").pop() ?? "" : trimmed;
+  if (!REPO_NAME_RE.test(repoOnly) || repoOnly === "." || repoOnly === "..") {
+    throw new Error("Invalid GitHub repository name.");
+  }
+  return repoOnly;
+}
+
+function validateRepoFullName(repoFullName: string): [string, string] {
+  const trimmed = repoFullName.trim();
+  if (!REPO_FULL_NAME_RE.test(trimmed)) {
+    throw new Error("Invalid GitHub repository format (expected owner/repo).");
+  }
+  const [owner, repo] = trimmed.split("/") as [string, string];
+  if (owner === "." || owner === ".." || repo === "." || repo === "..") {
+    throw new Error("Invalid GitHub repository owner or name.");
+  }
+  return [owner, repo];
+}
+
+function validateBranchName(branch: string): string {
+  const trimmed = branch.trim();
+  if (
+    !BRANCH_NAME_RE.test(trimmed) ||
+    trimmed.startsWith("/") ||
+    trimmed.endsWith("/") ||
+    trimmed.includes("..") ||
+    trimmed.includes("//")
+  ) {
+    throw new Error("Invalid Git branch name.");
+  }
+  return trimmed;
+}
+
+function encodeRepoFilePath(filePath: string): string {
+  return filePath
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
 }
 
 function base64UrlEncode(input: Buffer | string): string {
@@ -62,22 +121,46 @@ export function createGitHubAppJwt(
 export async function getGitHubInstallationToken(
   config: GitHubAppConfig
 ): Promise<string> {
+  const installationId = config.installationId.trim();
+  if (!/^\d+$/.test(installationId)) {
+    throw new Error("Invalid GitHub App installationId.");
+  }
+
+  const scopedRepos: string[] = [];
+  if (config.repositoryName) {
+    scopedRepos.push(normalizeRepoName(config.repositoryName));
+  }
+  if (config.repositories) {
+    for (const r of config.repositories) {
+      const normalized = normalizeRepoName(r);
+      if (!scopedRepos.includes(normalized)) {
+        scopedRepos.push(normalized);
+      }
+    }
+  }
+
   const jwt = createGitHubAppJwt(config.appId, config.privateKeyPem);
   const res = await fetch(
-    `https://api.github.com/app/installations/${config.installationId}/access_tokens`,
+    `https://api.github.com/app/installations/${encodeURIComponent(installationId)}/access_tokens`,
     {
       method: "POST",
       headers: {
         Accept: "application/vnd.github+json",
         Authorization: `Bearer ${jwt}`,
         "X-GitHub-Api-Version": "2022-11-28",
+        ...(scopedRepos.length > 0 ? { "Content-Type": "application/json" } : {}),
       },
+      ...(scopedRepos.length > 0
+        ? { body: JSON.stringify({ repositories: scopedRepos }) }
+        : {}),
       signal: AbortSignal.timeout(20_000),
     }
   );
   if (!res.ok) {
     const err = await res.text().catch(() => res.statusText);
-    throw new Error(`GitHub App token exchange failed (${res.status}): ${err}`);
+    throw new Error(
+      `GitHub App token exchange failed (${res.status}): ${sanitizeUpstreamError(err)}`
+    );
   }
   const data = (await res.json()) as { token: string };
   return data.token;
@@ -101,7 +184,9 @@ async function ghFetch<T>(
   });
   if (!res.ok) {
     const err = await res.text().catch(() => res.statusText);
-    throw new Error(`GitHub API ${url} failed (${res.status}): ${err.slice(0, 300)}`);
+    throw new Error(
+      `GitHub API request failed (${res.status}): ${sanitizeUpstreamError(err)}`
+    );
   }
   return res.json() as Promise<T>;
 }
@@ -112,8 +197,18 @@ async function ghFetch<T>(
 export async function openPullRequestForFile(
   input: OpenPullRequestInput
 ): Promise<OpenPullRequestResult> {
-  const baseBranch = input.baseBranch ?? "main";
-  const apiBase = `https://api.github.com/repos/${input.repoFullName}`;
+  if (!isSafeRepoFilePath(input.filePath)) {
+    throw new Error(
+      "Refusing GitHub commit: filePath must be a safe repo-relative content file (.md, .mdx, .txt, .json, .jsonld)."
+    );
+  }
+
+  const [owner, repo] = validateRepoFullName(input.repoFullName);
+  const baseBranch = validateBranchName(input.baseBranch ?? "main");
+  const branchName = validateBranchName(input.branchName);
+  const encodedFilePath = encodeRepoFilePath(input.filePath);
+
+  const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
 
   // 1. Get base branch SHA
   const refData = await ghFetch<{ object: { sha: string } }>(
@@ -126,7 +221,7 @@ export async function openPullRequestForFile(
   await ghFetch(`${apiBase}/git/refs`, input.token, {
     method: "POST",
     body: JSON.stringify({
-      ref: `refs/heads/${input.branchName}`,
+      ref: `refs/heads/${branchName}`,
       sha: baseSha,
     }),
   });
@@ -135,7 +230,7 @@ export async function openPullRequestForFile(
   let existingSha: string | undefined;
   try {
     const existing = await ghFetch<{ sha?: string }>(
-      `${apiBase}/contents/${input.filePath}?ref=${encodeURIComponent(input.branchName)}`,
+      `${apiBase}/contents/${encodedFilePath}?ref=${encodeURIComponent(branchName)}`,
       input.token
     );
     existingSha = existing.sha;
@@ -144,12 +239,12 @@ export async function openPullRequestForFile(
   }
 
   // 4. Commit file content
-  await ghFetch(`${apiBase}/contents/${input.filePath}`, input.token, {
+  await ghFetch(`${apiBase}/contents/${encodedFilePath}`, input.token, {
     method: "PUT",
     body: JSON.stringify({
       message: input.commitMessage,
       content: Buffer.from(input.fileContent, "utf8").toString("base64"),
-      branch: input.branchName,
+      branch: branchName,
       ...(existingSha ? { sha: existingSha } : {}),
     }),
   });
@@ -163,7 +258,7 @@ export async function openPullRequestForFile(
       body: JSON.stringify({
         title: input.prTitle,
         body: input.prBody,
-        head: input.branchName,
+        head: branchName,
         base: baseBranch,
       }),
     }
@@ -172,6 +267,6 @@ export async function openPullRequestForFile(
   return {
     prUrl: pr.html_url,
     prNumber: pr.number,
-    branchName: input.branchName,
+    branchName,
   };
 }
