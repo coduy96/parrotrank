@@ -1,304 +1,345 @@
-"use client";
-
-import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Check, Sparkles, Tag, Zap } from "lucide-react";
-import { PolarEmbedCheckout } from "@polar-sh/checkout/embed";
-import { PLAN_LIMITS } from "@parrotrank/core/config";
+import type { Metadata } from "next";
+import { Check, Minus } from "lucide-react";
 import { MarketingHeader } from "@/components/marketing-header";
-import { apiFetch, type WorkspaceSummary } from "@/lib/api";
-import { trackDataFastGoal } from "@/components/datafast-script";
+import { PricingClient } from "@/components/marketing/pricing-client";
+import { FaqAccordion, type FaqItem } from "@/components/marketing/faq-accordion";
+import { SiteFooter } from "@/components/marketing/site-footer";
+import { escapeJsonLd } from "@/lib/url-safety";
+
+const APP_URL = (
+  process.env.NEXT_PUBLIC_APP_URL ?? "https://parrotrank.com"
+).replace(/\/+$/, "");
+
+export const metadata: Metadata = {
+  title: "Pricing — Cloud Plans & Free Self-Hosted AEO",
+  description:
+    "Start a 7-day free trial on ParrotRank Cloud ($39 Starter, $99 Growth, $249 Agency; 25% off annual + LAUNCH20 20% off month 1) or self-host free forever under AGPLv3.",
+  alternates: {
+    canonical: "/pricing",
+  },
+  openGraph: {
+    url: "/pricing",
+    title: "ParrotRank Pricing — Cloud Plans & Free Self-Hosted AEO",
+    description:
+      "Start a 7-day free trial on ParrotRank Cloud ($39 Starter, $99 Growth, $249 Agency) with bundled LLM telemetry, or self-host free forever under AGPLv3.",
+  },
+  twitter: {
+    title: "ParrotRank Pricing — Cloud Plans & Free Self-Hosted AEO",
+    description:
+      "Predictable Cloud plans with all 4 AI search engines bundled, or self-host free forever in 2 Docker containers.",
+  },
+};
+
+const COMPARISON_ROWS: ReadonlyArray<{
+  feature: string;
+  selfHost: string | boolean;
+  starter: string | boolean;
+  growth: string | boolean;
+  agency: string | boolean;
+}> = [
+  {
+    feature: "Monthly Price (Annual)",
+    selfHost: "$0 (BYOK)",
+    starter: "$39 ($29/mo)",
+    growth: "$99 ($79/mo)",
+    agency: "$249 ($199/mo)",
+  },
+  {
+    feature: "Tracked Domains",
+    selfHost: "Unlimited",
+    starter: "1 domain",
+    growth: "5 domains",
+    agency: "20 domains",
+  },
+  {
+    feature: "Daily Grounded AI Prompts",
+    selfHost: "Unlimited (BYOK)",
+    starter: "50 / day",
+    growth: "250 / day",
+    agency: "1,000 / day",
+  },
+  {
+    feature: "AEO / Comparison Page Runs",
+    selfHost: "Unlimited (BYOK)",
+    starter: "10 / mo",
+    growth: "40 / mo",
+    agency: "150 / mo",
+  },
+  {
+    feature: "Bundled OpenAI, Perplexity, Claude & Google AIO",
+    selfHost: false,
+    starter: true,
+    growth: true,
+    agency: true,
+  },
+  {
+    feature: "Technical AEO Audit & Hosted /llms.txt",
+    selfHost: true,
+    starter: true,
+    growth: true,
+    agency: true,
+  },
+  {
+    feature: "Remote MCP (OAuth 2.1), npm CLI & n8n Node",
+    selfHost: true,
+    starter: true,
+    growth: true,
+    agency: true,
+  },
+  {
+    feature: "Off-Site Citation Radar (Reddit, GitHub, X, LinkedIn, G2)",
+    selfHost: true,
+    starter: false,
+    growth: true,
+    agency: true,
+  },
+  {
+    feature: "Autonomous Agent Workflows & Approval Queue PRs",
+    selfHost: true,
+    starter: false,
+    growth: true,
+    agency: true,
+  },
+  {
+    feature: "White-Label Client Reports",
+    selfHost: true,
+    starter: false,
+    growth: false,
+    agency: true,
+  },
+];
+
+const PRICING_FAQS: readonly FaqItem[] = [
+  {
+    question: "How does the 7-day free trial and LAUNCH20 20% discount work?",
+    answer:
+      "Every ParrotRank Cloud tier (Starter, Growth, and Agency) includes a 7-day trial so you can run live multi-LLM visibility sweeps, technical audits, and agent workflows before your first charge. The LAUNCH20 coupon is applied automatically at checkout for 20% off your first billing period.",
+  },
+  {
+    question: "Do I need my own OpenAI, Perplexity, or Anthropic API keys on Cloud?",
+    answer:
+      "No. All ParrotRank Cloud plans bundle grounded OpenAI web_search, Perplexity Sonar, Anthropic web_search, and Google AI Overviews data out of the box with built-in spend protection. You only bring your own keys (BYOK) when self-hosting the AGPLv3 Docker edition.",
+  },
+  {
+    question: "What is the difference between Self-Hosted (AGPLv3) and ParrotRank Cloud?",
+    answer:
+      "The open-source Self-Hosted edition includes the full web dashboard, PostgreSQL + pg-boss worker, Remote MCP server, npm CLI, and zero feature paywalls — you host the 2 Docker containers and plug in your own encrypted BYOK provider keys. ParrotRank Cloud eliminates ops and API key billing by managing hosting, updates, and all AI/SERP providers under one predictable subscription.",
+  },
+  {
+    question: "How do Burst Credit Packs work?",
+    answer:
+      "Burst Credit Packs ($25 for +25 credits or $75 for +90 credits) are one-time, non-expiring add-ons for any active Cloud subscription. They are ideal for large site migrations, product launches, or agency onboarding sprints when you need extra comparison runs without changing your monthly tier.",
+  },
+  {
+    question: "How are invoicing, taxes, and VAT handled?",
+    answer:
+      "ParrotRank Cloud billing is processed by Polar.sh as our Merchant of Record (MoR). Polar automatically calculates and remits global sales tax and VAT, and issues compliant business invoices you can download anytime from Workspace Settings.",
+  },
+  {
+    question: "Can I cancel or switch plans at any time?",
+    answer:
+      "Yes. You can upgrade, downgrade, or cancel directly from your Workspace Settings billing portal with zero sales calls or lock-in. Annual plans lock in up to 25% savings compared to monthly billing.",
+  },
+];
+
+const PRICING_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: `${APP_URL}/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Pricing",
+          item: `${APP_URL}/pricing`,
+        },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: PRICING_FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    },
+  ],
+};
+
+function renderMatrixCell(val: string | boolean, highlight = false) {
+  if (typeof val === "boolean") {
+    return val ? (
+      <span className="inline-flex items-center justify-center">
+        <Check
+          className={`h-4 w-4 ${highlight ? "text-lime-bright" : "text-lime-core"}`}
+          aria-label="Included"
+        />
+      </span>
+    ) : (
+      <span className="inline-flex items-center justify-center">
+        <Minus className="h-4 w-4 text-ivory-subtle/70" aria-label="Not included" />
+      </span>
+    );
+  }
+  return (
+    <span
+      className={`tabular-nums-metric text-xs font-medium ${
+        highlight ? "text-ivory" : "text-ivory-muted"
+      }`}
+    >
+      {val}
+    </span>
+  );
+}
 
 export default function PricingPage() {
-  const router = useRouter();
-  const [interval, setInterval] = useState<"month" | "year">("year");
-  const [icpSegment, setIcpSegment] = useState<
-    "ai_agent_builder" | "saas_founder" | "agency" | "developer"
-  >("saas_founder");
-  const [busySlug, setBusySlug] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  const cloudTiers = [PLAN_LIMITS.starter, PLAN_LIMITS.growth, PLAN_LIMITS.agency];
-
-  async function startPolarCheckout(slug: string) {
-    setBusySlug(slug);
-    setNotice(null);
-    trackDataFastGoal("pricing_checkout_click", { slug, icpSegment });
-
-    try {
-      const wsRes = await apiFetch<{ workspaces: WorkspaceSummary[] }>(
-        "/v1/workspaces"
-      );
-      const workspaceId = wsRes.workspaces[0]?.id;
-      if (!workspaceId) {
-        router.push("/auth?next=/pricing");
-        return;
-      }
-
-      const checkoutRes = await apiFetch<{
-        checkout: { id: string; url: string };
-      }>(`/v1/workspaces/${workspaceId}/billing/checkout`, {
-        method: "POST",
-        body: JSON.stringify({ slug, icpSegment }),
-      });
-
-      const embed = await PolarEmbedCheckout.create(checkoutRes.checkout.url, {
-        theme: "dark",
-      });
-      embed.addEventListener("success", () => {
-        trackDataFastGoal("polar_checkout_success", { slug });
-        router.push("/app/settings?checkout=success");
-      });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Checkout failed";
-      if (msg.includes("Unauthorized") || msg.includes("401")) {
-        router.push("/auth?next=/pricing");
-        return;
-      }
-      setNotice(msg);
-    } finally {
-      setBusySlug(null);
-    }
-  }
-
   return (
     <div className="min-h-screen bg-teal-canvas bg-teal-radial text-ivory">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: escapeJsonLd(PRICING_JSON_LD) }}
+      />
+
       <MarketingHeader />
 
-      <main className="mx-auto max-w-6xl px-6 py-14">
-        <div className="mx-auto max-w-2xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-lime-core/40 bg-lime-core/15 px-3.5 py-1 text-xs font-semibold text-lime-bright">
-            <Tag className="h-3.5 w-3.5" />
-            Auto-Coupon Applied: 20% Off Month 1 (Code LAUNCH20) · 7-Day Free Trial
-          </div>
-          <h1 className="mt-5 text-4xl font-bold tracking-[-0.035em] text-ivory sm:text-5xl">
-            Predictable Cloud Plans — or Self-Host Free Forever
-          </h1>
-          <p className="mt-3 text-sm text-ivory-muted">
-            Every Cloud tier bundles OpenAI, Perplexity, Anthropic, and Google AI
-            Overview data with zero API key headaches. Powered by Polar.sh MoR
-            (global VAT handled automatically).
-          </p>
+      <main
+        id="main-content"
+        className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16"
+      >
+        <PricingClient />
 
-          {/* Interval Toggle + ICP selector */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
-            <div className="inline-flex rounded-xl border border-teal-border bg-teal-deep p-1 text-xs">
-              <button
-                type="button"
-                onClick={() => setInterval("month")}
-                className={`rounded-lg px-4 py-2 font-semibold transition ${
-                  interval === "month"
-                    ? "bg-teal-surface text-ivory"
-                    : "text-ivory-muted hover:text-ivory"
-                }`}
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                onClick={() => setInterval("year")}
-                className={`rounded-lg px-4 py-2 font-bold transition ${
-                  interval === "year"
-                    ? "bg-lime-gradient text-teal-deep"
-                    : "text-ivory-muted hover:text-ivory"
-                }`}
-              >
-                Annual (Save 25%)
-              </button>
-            </div>
-
-            <select
-              aria-label="Your role"
-              value={icpSegment}
-              onChange={(e) =>
-                setIcpSegment(
-                  e.target.value as
-                    | "ai_agent_builder"
-                    | "saas_founder"
-                    | "agency"
-                    | "developer"
-                )
-              }
-              className="rounded-xl border border-teal-border bg-teal-deep px-3.5 py-2.5 text-xs text-ivory outline-none focus:border-lime-core"
+        {/* Scannable Feature Comparison Matrix */}
+        <section
+          aria-labelledby="compare-plans-heading"
+          className="mt-20 border-t border-teal-border/70 pt-14"
+        >
+          <div className="mb-8 max-w-2xl">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-lime-bright">
+              Feature Breakdown
+            </p>
+            <h2
+              id="compare-plans-heading"
+              className="heading-display mt-2 text-2xl font-bold text-ivory sm:text-3xl"
             >
-              <option value="saas_founder">Role: SaaS Founder</option>
-              <option value="ai_agent_builder">Role: AI Agent Builder (OpenClaw / Claude)</option>
-              <option value="agency">Role: SEO / AEO Agency</option>
-              <option value="developer">Role: Developer / Technical Team</option>
-            </select>
+              Compare Self-Hosted vs. Cloud Plans
+            </h2>
+            <p className="mt-2 text-sm text-ivory-muted">
+              Every plan runs the same open-source core engine — pick self-host
+              for BYOK sovereignty or Cloud for turnkey bundled telemetry.
+            </p>
           </div>
-        </div>
 
-        {notice ? (
-          <div className="mx-auto mt-6 max-w-3xl rounded-xl border border-beak-amber/40 bg-beak-amber/10 px-4 py-3 text-center text-xs text-amber-200">
-            {notice}
-          </div>
-        ) : null}
-
-        {/* 3 Main Cloud Tiers */}
-        <section className="mt-10 grid gap-6 md:grid-cols-3">
-          {cloudTiers.map((tier) => {
-            const slug = `${tier.tier}-${interval === "year" ? "yearly" : "monthly"}`;
-            const price =
-              interval === "year"
-                ? tier.priceYearlyMonthlyUsd
-                : tier.priceMonthlyUsd;
-            const isPopular = tier.tier === "growth";
-
-            return (
-              <div
-                key={tier.tier}
-                className={`flex flex-col rounded-2xl border p-6 ${
-                  isPopular
-                    ? "border-lime-core/70 bg-teal-surface shadow-[0_0_40px_rgba(134,239,36,0.1)]"
-                    : "border-teal-border bg-teal-surface/65"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold tracking-tight text-ivory">
-                    {tier.label}
-                  </h2>
-                  {isPopular ? (
-                    <span className="rounded-full bg-lime-core/20 px-2.5 py-0.5 text-[11px] font-bold text-lime-bright">
-                      Most Popular
+          <div className="overflow-x-auto rounded-2xl border border-teal-border bg-teal-surface/65">
+            <table className="w-full min-w-[680px] border-collapse text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-teal-border bg-teal-deep/85">
+                  <th
+                    scope="col"
+                    className="px-4 py-4 font-semibold text-ivory sm:px-6"
+                  >
+                    Capability
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-4 text-center font-semibold text-ivory-muted"
+                  >
+                    Self-Host
+                    <span className="mt-0.5 block font-mono text-[10px] font-normal text-ivory-subtle">
+                      AGPLv3
                     </span>
-                  ) : null}
-                </div>
-
-                <div className="mt-4 flex items-baseline gap-1.5">
-                  <span className="text-4xl font-bold tracking-tight text-ivory">
-                    ${price}
-                  </span>
-                  <span className="text-sm text-ivory-muted">/mo</span>
-                </div>
-                <div className="mt-1 font-mono text-[11px] text-lime-bright/90">
-                  7-day free trial · -20% first month auto-applied
-                </div>
-
-                <ul className="mt-6 flex-1 space-y-2.5 text-xs text-ivory-muted">
-                  <li className="flex items-center gap-2">
-                    <Check className="h-3.5 w-3.5 shrink-0 text-lime-bright" />
-                    Up to <strong className="text-ivory">{tier.maxDomains}</strong> domain(s)
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-3.5 w-3.5 shrink-0 text-lime-bright" />
-                    <strong className="text-ivory">{tier.maxDailyPrompts}</strong> daily AI prompts
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-3.5 w-3.5 shrink-0 text-lime-bright" />
-                    <strong className="text-ivory">{tier.monthlyContentGenerations}</strong> AEO comparison runs/mo
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-3.5 w-3.5 shrink-0 text-lime-bright" />
-                    npm CLI + Remote OAuth 2.1 MCP + n8n Node
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-3.5 w-3.5 shrink-0 text-lime-bright" />
-                    Hosted Dynamic /llms.txt &amp; @parrotrank/edge
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-3.5 w-3.5 shrink-0 text-lime-bright" />
-                    Off-Site Citation Radar:{" "}
-                    <strong className="text-ivory">
-                      {tier.offsiteCitationRadar ? "Included" : "Growth+"}
-                    </strong>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-3.5 w-3.5 shrink-0 text-lime-bright" />
-                    White-label Reports:{" "}
-                    <strong className="text-ivory">
-                      {tier.whiteLabelReports ? "Included" : "Agency"}
-                    </strong>
-                  </li>
-                </ul>
-
-                <button
-                  type="button"
-                  disabled={busySlug === slug}
-                  onClick={() => void startPolarCheckout(slug)}
-                  className={`mt-6 w-full rounded-lg py-2.5 text-xs font-bold tracking-tight transition disabled:opacity-50 ${
-                    isPopular
-                      ? "bg-lime-gradient text-teal-deep hover:brightness-110"
-                      : "border border-teal-border bg-teal-deep text-ivory hover:border-lime-core/60 hover:text-lime-bright"
-                  }`}
-                >
-                  {busySlug === slug
-                    ? "Opening Polar Checkout..."
-                    : `Start 7-Day Free Trial`}
-                </button>
-              </div>
-            );
-          })}
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-4 text-center font-semibold text-ivory"
+                  >
+                    Starter
+                    <span className="mt-0.5 block font-mono text-[10px] font-normal text-ivory-subtle">
+                      $39/mo
+                    </span>
+                  </th>
+                  <th
+                    scope="col"
+                    className="bg-lime-core/10 px-4 py-4 text-center font-bold text-lime-bright"
+                  >
+                    Growth
+                    <span className="mt-0.5 block font-mono text-[10px] font-medium text-lime-bright/85">
+                      $99/mo · Popular
+                    </span>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-4 text-center font-semibold text-ivory"
+                  >
+                    Agency
+                    <span className="mt-0.5 block font-mono text-[10px] font-normal text-ivory-subtle">
+                      $249/mo
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-teal-border/70">
+                {COMPARISON_ROWS.map((row) => (
+                  <tr
+                    key={row.feature}
+                    className="transition-colors hover:bg-teal-elevated/40"
+                  >
+                    <th
+                      scope="row"
+                      className="px-4 py-3.5 font-medium text-ivory sm:px-6"
+                    >
+                      {row.feature}
+                    </th>
+                    <td className="px-4 py-3.5 text-center">
+                      {renderMatrixCell(row.selfHost)}
+                    </td>
+                    <td className="px-4 py-3.5 text-center">
+                      {renderMatrixCell(row.starter)}
+                    </td>
+                    <td className="bg-lime-core/5 px-4 py-3.5 text-center">
+                      {renderMatrixCell(row.growth, true)}
+                    </td>
+                    <td className="px-4 py-3.5 text-center">
+                      {renderMatrixCell(row.agency)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
 
-        {/* Bottom Row: Open-Source Self-Host + Burst Credit Packs + Embedded Enterprise */}
-        <section className="mt-8 grid gap-6 md:grid-cols-3">
-          <div className="rounded-2xl border border-teal-border bg-teal-surface/55 p-6">
-            <h3 className="font-bold text-ivory">Open-Source Self-Host (AGPLv3)</h3>
-            <div className="mt-2 text-2xl font-bold text-lime-bright">$0 / forever</div>
-            <p className="mt-2 text-xs text-ivory-muted">
-              Full dashboard, CLI, MCP, and pg-boss worker in 2 Docker containers
-              under 512MB RAM. Bring Your Own API Keys (BYOK).
+        {/* Pricing FAQ Section */}
+        <section
+          aria-labelledby="pricing-faq-heading"
+          className="mt-20 border-t border-teal-border/70 pt-14"
+        >
+          <div className="mb-8 max-w-2xl">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-lime-bright">
+              Pricing &amp; Billing FAQ
             </p>
-            <Link
-              href="/docs/quickstart"
-              className="mt-4 inline-block text-xs font-semibold text-lime-bright hover:underline"
+            <h2
+              id="pricing-faq-heading"
+              className="heading-display mt-2 text-2xl font-bold text-ivory sm:text-3xl"
             >
-              Deploy with Docker Compose →
-            </Link>
+              Common questions about plans, trials &amp; self-hosting
+            </h2>
           </div>
 
-          <div className="rounded-2xl border border-teal-border bg-teal-surface/55 p-6">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-beak-amber">
-              <Zap className="h-3.5 w-3.5" />
-              Optional Burst Credit Packs
-            </div>
-            <h3 className="mt-1 font-bold text-ivory">Extra Campaign Runs</h3>
-            <p className="mt-1 text-xs text-ivory-muted">
-              Running a large migration or client launch? Add non-expiring burst
-              credits on top of any subscription.
-            </p>
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                disabled={busySlug === "burst-25"}
-                onClick={() => void startPolarCheckout("burst-25")}
-                className="flex-1 rounded-lg border border-teal-border bg-teal-deep py-2 text-xs font-semibold text-ivory hover:border-lime-core/50"
-              >
-                $25 (+25 runs)
-              </button>
-              <button
-                type="button"
-                disabled={busySlug === "burst-75"}
-                onClick={() => void startPolarCheckout("burst-75")}
-                className="flex-1 rounded-lg border border-teal-border bg-teal-deep py-2 text-xs font-semibold text-ivory hover:border-lime-core/50"
-              >
-                $75 (+90 runs)
-              </button>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-teal-border bg-teal-surface/55 p-6">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-lime-bright">
-              <Sparkles className="h-3.5 w-3.5" />
-              Near-Zero Churn Infrastructure
-            </div>
-            <h3 className="mt-1 font-bold text-ivory">ParrotRank-as-a-Service</h3>
-            <div className="mt-1 text-2xl font-bold text-ivory">$499+/mo</div>
-            <p className="mt-1 text-xs text-ivory-muted">
-              Embed ParrotRank AEO monitoring &amp; dynamic /llms.txt directly
-              inside your CMS, website builder, or agency platform.
-            </p>
-            <Link
-              href="/docs/api"
-              className="mt-4 inline-block text-xs font-semibold text-lime-bright hover:underline"
-            >
-              Read Embedded API Docs →
-            </Link>
-          </div>
+          <FaqAccordion items={PRICING_FAQS} defaultOpenIndex={0} />
         </section>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }
