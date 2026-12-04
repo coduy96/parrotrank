@@ -65,6 +65,54 @@ export function planTierFromSlug(slug: PolarProductSlug | null): {
   return { tier, interval };
 }
 
+const POLAR_UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const POLAR_DISC_REGEX = /^disc_[A-Za-z0-9_-]+$/;
+const WEBHOOK_TOLERANCE_SECONDS = 300;
+
+/**
+ * Returns true if the value looks like a Polar discount ID (either UUID or `disc_*`).
+ */
+export function isPolarDiscountId(value: string | undefined | null): boolean {
+  if (!value) return false;
+  const trimmed = value.trim();
+  return POLAR_UUID_REGEX.test(trimmed) || POLAR_DISC_REGEX.test(trimmed);
+}
+
+function decodeBase64Key(value: string): Buffer | null {
+  const cleaned = value.trim();
+  if (!cleaned || !/^[A-Za-z0-9+/]+={0,2}$/.test(cleaned)) {
+    return null;
+  }
+  if (cleaned.length % 4 === 1) return null;
+  const padded =
+    cleaned.length % 4 === 0
+      ? cleaned
+      : cleaned + "=".repeat(4 - (cleaned.length % 4));
+  const buf = Buffer.from(padded, "base64");
+  if (buf.length === 0) return null;
+  if (buf.toString("base64") !== padded) return null;
+  return buf;
+}
+
+/**
+ * Resolves the HMAC-SHA256 signing key bytes matching Polar's exact SDK format:
+ * - `polar_whs_*`: FULL UTF-8 secret string (do NOT strip `polar_whs_` or base64-decode).
+ * - `whsec_*`: strip `whsec_` prefix and base64-decode (Standard Webhooks format).
+ * - Otherwise: raw UTF-8 secret bytes.
+ */
+export function resolvePolarWebhookKey(secret: string): Buffer {
+  const trimmed = secret.trim();
+  if (trimmed.startsWith("polar_whs_")) {
+    return Buffer.from(trimmed, "utf8");
+  }
+  if (trimmed.startsWith("whsec_")) {
+    const decoded = decodeBase64Key(trimmed.slice(6));
+    if (decoded) return decoded;
+  }
+  return Buffer.from(trimmed, "utf8");
+}
+
 /**
  * Verifies Polar Standard Webhooks signatures (`webhook-id`, `webhook-timestamp`, `webhook-signature`).
  */
@@ -78,31 +126,36 @@ export function verifyPolarWebhookSignature(
   secret: string,
   nowSec = Math.floor(Date.now() / 1000)
 ): boolean {
-  if (!headers.id || !headers.timestamp || !headers.signature || !secret) {
+  const trimmedSecret = secret?.trim() ?? "";
+  const id = headers.id?.trim() ?? "";
+  const rawTimestamp = headers.timestamp?.trim() ?? "";
+  const signatureHeader = headers.signature?.trim() ?? "";
+
+  if (!id || !rawTimestamp || !signatureHeader || !trimmedSecret) {
     return false;
   }
 
-  const ts = Number(headers.timestamp);
-  if (!Number.isFinite(ts) || Math.abs(nowSec - ts) > 300) {
+  if (!/^\d+$/.test(rawTimestamp)) {
     return false;
   }
 
-  const normalizedSecret = secret
-    .trim()
-    .replace(/^polar_whs_/, "")
-    .replace(/^whsec_/, "");
-  const keyBytes = /^[A-Za-z0-9+/=]+$/.test(normalizedSecret) && normalizedSecret.length % 4 === 0
-    ? Buffer.from(normalizedSecret, "base64")
-    : Buffer.from(normalizedSecret, "utf8");
+  const ts = Number(rawTimestamp);
+  if (
+    !Number.isFinite(ts) ||
+    Math.abs(nowSec - ts) > WEBHOOK_TOLERANCE_SECONDS
+  ) {
+    return false;
+  }
 
-  const signedPayload = `${headers.id}.${headers.timestamp}.${rawBody}`;
+  const keyBytes = resolvePolarWebhookKey(trimmedSecret);
+  const signedPayload = `${id}.${Math.floor(ts)}.${rawBody}`;
   const expected = crypto
     .createHmac("sha256", keyBytes)
     .update(signedPayload, "utf8")
     .digest("base64");
 
   const expectedBuf = Buffer.from(expected, "utf8");
-  const candidates = headers.signature
+  const candidates = signatureHeader
     .split(/\s+/)
     .map((part) => part.trim())
     .filter((part) => part.startsWith("v1,"))
@@ -126,15 +179,7 @@ export function createStandardWebhookHeaders(
   id = `msg_${crypto.randomBytes(12).toString("hex")}`,
   timestamp = String(Math.floor(Date.now() / 1000))
 ): Record<string, string> {
-  const normalizedSecret = secret
-    .trim()
-    .replace(/^polar_whs_/, "")
-    .replace(/^whsec_/, "");
-  const keyBytes =
-    /^[A-Za-z0-9+/=]+$/.test(normalizedSecret) &&
-    normalizedSecret.length % 4 === 0
-      ? Buffer.from(normalizedSecret, "base64")
-      : Buffer.from(normalizedSecret, "utf8");
+  const keyBytes = resolvePolarWebhookKey(secret);
   const sig = crypto
     .createHmac("sha256", keyBytes)
     .update(`${id}.${timestamp}.${rawBody}`, "utf8")
@@ -171,8 +216,12 @@ export async function createPolarCheckoutSession(input: {
     products: [productId],
     success_url: input.successUrl,
     embed_origin: input.embedOrigin,
+    external_customer_id: input.workspaceId,
     customer_email: input.customerEmail,
     ...(input.customerName ? { customer_name: input.customerName } : {}),
+    customer_metadata: {
+      workspaceId: input.workspaceId,
+    },
     allow_discount_codes: true,
     metadata: {
       workspaceId: input.workspaceId,
@@ -186,13 +235,9 @@ export async function createPolarCheckoutSession(input: {
     body.trial_interval = "day";
     body.trial_interval_count = 7;
     if (input.applyLaunchCoupon !== false && launchDiscount) {
-      const isPolarId =
-        launchDiscount.startsWith("disc_") ||
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-          launchDiscount
-        );
-      body.discount_id = isPolarId ? launchDiscount : undefined;
-      if (!body.discount_id) {
+      if (isPolarDiscountId(launchDiscount)) {
+        body.discount_id = launchDiscount;
+      } else {
         body.metadata = {
           ...(body.metadata as Record<string, unknown>),
           suggestedCouponCode: launchDiscount,
