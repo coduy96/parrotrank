@@ -1,5 +1,19 @@
 import type { MetadataRoute } from "next";
 
+const PUBLIC_ALLOW = [
+  "/",
+  "/pricing",
+  "/tools",
+  "/docs",
+  "/vs",
+  "/llms.txt",
+  "/llms-full.txt",
+  "/docs/llms.txt",
+  "/docs/llms-full.txt",
+];
+
+const PRIVATE_DISALLOW = ["/app", "/app/", "/auth", "/auth/", "/oauth", "/oauth/", "/api/"];
+
 export default function robots(): MetadataRoute.Robots {
   const base = (
     process.env.NEXT_PUBLIC_APP_URL ?? "https://parrotrank.com"
@@ -9,8 +23,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/pricing", "/tools", "/docs", "/vs", "/llms.txt", "/llms-full.txt"],
-        disallow: ["/app/", "/auth/", "/oauth/"],
+        allow: PUBLIC_ALLOW,
+        disallow: PRIVATE_DISALLOW,
       },
       {
         userAgent: [
@@ -18,12 +32,15 @@ export default function robots(): MetadataRoute.Robots {
           "OAI-SearchBot",
           "ChatGPT-User",
           "PerplexityBot",
+          "Perplexity-User",
           "ClaudeBot",
           "Claude-Web",
+          "Claude-SearchBot",
           "Google-Extended",
           "Applebot-Extended",
         ],
         allow: "/",
+        disallow: PRIVATE_DISALLOW,
       },
     ],
     sitemap: `${base}/sitemap.xml`,

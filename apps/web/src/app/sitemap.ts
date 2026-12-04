@@ -3,54 +3,79 @@ import { DOC_PAGES } from "@/lib/docs-content";
 import { FREE_TOOLS } from "@/lib/free-tools";
 import { COMPARISONS } from "@/lib/comparisons";
 
+const SITE_UPDATED_AT = new Date("2026-04-15T00:00:00.000Z");
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = (
     process.env.NEXT_PUBLIC_APP_URL ?? "https://parrotrank.com"
   ).replace(/\/+$/, "");
-  const now = new Date();
 
   return [
     {
       url: `${base}/`,
-      lastModified: now,
+      lastModified: SITE_UPDATED_AT,
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
       url: `${base}/pricing`,
-      lastModified: now,
+      lastModified: SITE_UPDATED_AT,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: `${base}/tools`,
-      lastModified: now,
+      lastModified: SITE_UPDATED_AT,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     ...FREE_TOOLS.map((tool) => ({
       url: `${base}/tools/${tool.slug}`,
-      lastModified: now,
+      lastModified: SITE_UPDATED_AT,
       changeFrequency: "weekly" as const,
       priority: 0.85,
     })),
     {
       url: `${base}/docs`,
-      lastModified: now,
+      lastModified: SITE_UPDATED_AT,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     ...DOC_PAGES.map((doc) => ({
       url: `${base}/docs/${doc.slug}`,
-      lastModified: now,
+      lastModified: new Date(`${doc.updatedAt}T00:00:00.000Z`),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
     ...COMPARISONS.map((cmp) => ({
       url: `${base}/vs/${cmp.slug}`,
-      lastModified: now,
+      lastModified: new Date(`${cmp.updatedAt}T00:00:00.000Z`),
       changeFrequency: "weekly" as const,
       priority: 0.85,
     })),
+    {
+      url: `${base}/llms.txt`,
+      lastModified: SITE_UPDATED_AT,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${base}/llms-full.txt`,
+      lastModified: SITE_UPDATED_AT,
+      changeFrequency: "weekly",
+      priority: 0.65,
+    },
+    {
+      url: `${base}/docs/llms.txt`,
+      lastModified: SITE_UPDATED_AT,
+      changeFrequency: "weekly",
+      priority: 0.65,
+    },
+    {
+      url: `${base}/docs/llms-full.txt`,
+      lastModified: SITE_UPDATED_AT,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    },
   ];
 }
