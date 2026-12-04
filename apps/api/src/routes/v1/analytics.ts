@@ -1,41 +1,42 @@
+import crypto from "node:crypto";
 import { Hono } from "hono";
 import { z } from "zod";
 import {
   CITATION_SOURCE_TYPES,
   competitorSchema,
+  githubRepoSchema,
   WORKFLOW_QUEUES,
 } from "@parrotrank/core";
 import {
   and,
+  assertCloudEntitlement,
   citationSources,
   desc,
   eq,
   getDb,
   gte,
+  inArray,
   projects,
   technicalAudits,
   trackedPrompts,
   visibilityChecks,
   workflowRuns,
 } from "@parrotrank/db";
-import {
-  assertWorkspaceMember,
-  requireAuth,
-  type AppVariables,
-} from "../../middleware/auth.js";
+import { requireAuth, type AppVariables } from "../../middleware/auth.js";
 import { enqueueWorkflowJob } from "../../queue/boss.js";
+import {
+  authorizeProjectAccess,
+  billingErrorStatus,
+  isValidUuid,
+  redactProjectForRole,
+} from "./guards.js";
 
 const updateProjectSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   brandName: z.string().trim().min(1).max(120).optional(),
   brandAliases: z.array(z.string().trim().min(1).max(120)).max(20).optional(),
   competitors: z.array(competitorSchema).max(20).optional(),
-  githubRepo: z
-    .string()
-    .trim()
-    .regex(/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/)
-    .nullable()
-    .optional(),
+  githubRepo: githubRepoSchema.nullable().optional(),
   llmsTxtContent: z.string().max(100_000).optional(),
   llmsFullTxtContent: z.string().max(500_000).optional(),
   llmsAutoSync: z.boolean().optional(),
@@ -49,26 +50,13 @@ export const analyticsRoutes = new Hono<{ Variables: AppVariables }>();
 
 analyticsRoutes.use("*", requireAuth);
 
-async function loadAuthorizedProject(userId: string, projectId: string) {
-  const db = getDb();
-  const [project] = await db
-    .select()
-    .from(projects)
-    .where(eq(projects.id, projectId))
-    .limit(1);
-  if (!project) return { error: "Project not found" as const, status: 404 as const };
-
-  const membership = await assertWorkspaceMember(userId, project.workspaceId);
-  if (!membership) return { error: "Forbidden" as const, status: 403 as const };
-
-  return { project };
-}
-
 analyticsRoutes.patch("/projects/:projectId", async (c) => {
   const authUser = c.get("authUser");
   const projectId = c.req.param("projectId");
-  const access = await loadAuthorizedProject(authUser.id, projectId);
-  if ("error" in access) return c.json({ error: access.error }, access.status);
+  const access = await authorizeProjectAccess(authUser, projectId, {
+    requireAdmin: true,
+  });
+  if (!access.ok) return c.json({ error: access.error }, access.status);
 
   const body = await c.req.json().catch(() => null);
   const parsed = updateProjectSchema.safeParse(body);
@@ -84,14 +72,51 @@ analyticsRoutes.patch("/projects/:projectId", async (c) => {
     .where(eq(projects.id, projectId))
     .returning();
 
-  return c.json({ project: updated });
+  return c.json({
+    project: updated
+      ? redactProjectForRole(updated, access.membership.role)
+      : null,
+  });
+});
+
+analyticsRoutes.get("/projects/:projectId/edge-token", async (c) => {
+  const authUser = c.get("authUser");
+  const projectId = c.req.param("projectId");
+  const access = await authorizeProjectAccess(authUser, projectId, {
+    requireAdmin: true,
+  });
+  if (!access.ok) return c.json({ error: access.error }, access.status);
+
+  return c.json({ edgeIngestToken: access.project.edgeIngestToken });
+});
+
+analyticsRoutes.post("/projects/:projectId/edge-token/rotate", async (c) => {
+  const authUser = c.get("authUser");
+  const projectId = c.req.param("projectId");
+  const access = await authorizeProjectAccess(authUser, projectId, {
+    requireAdmin: true,
+  });
+  if (!access.ok) return c.json({ error: access.error }, access.status);
+
+  const nextToken = `pr_edge_${crypto.randomBytes(20).toString("hex")}`;
+  const db = getDb();
+  const [updated] = await db
+    .update(projects)
+    .set({
+      edgeIngestToken: nextToken,
+      updatedAt: new Date(),
+    })
+    .where(eq(projects.id, projectId))
+    .returning({ edgeIngestToken: projects.edgeIngestToken });
+
+  return c.json({ edgeIngestToken: updated?.edgeIngestToken ?? nextToken });
 });
 
 analyticsRoutes.get("/projects/:projectId/visibility", async (c) => {
   const authUser = c.get("authUser");
   const projectId = c.req.param("projectId");
-  const access = await loadAuthorizedProject(authUser.id, projectId);
-  if ("error" in access) return c.json({ error: access.error }, access.status);
+  const access = await authorizeProjectAccess(authUser, projectId);
+  if (!access.ok) return c.json({ error: access.error }, access.status);
 
   const daysParam = Number(c.req.query("days") ?? 30);
   const days = Number.isFinite(daysParam)
@@ -232,8 +257,24 @@ analyticsRoutes.get("/projects/:projectId/visibility", async (c) => {
 analyticsRoutes.get("/projects/:projectId/citations", async (c) => {
   const authUser = c.get("authUser");
   const projectId = c.req.param("projectId");
-  const access = await loadAuthorizedProject(authUser.id, projectId);
-  if ("error" in access) return c.json({ error: access.error }, access.status);
+  const access = await authorizeProjectAccess(authUser, projectId);
+  if (!access.ok) return c.json({ error: access.error }, access.status);
+
+  const entitlement = await assertCloudEntitlement(
+    access.project.workspaceId,
+    "offsite_radar"
+  );
+  if (!entitlement.allowed) {
+    return c.json(
+      {
+        error:
+          entitlement.reason ??
+          "Off-Site Citation Radar requires a Growth or Agency plan.",
+        code: entitlement.code,
+      },
+      billingErrorStatus(entitlement.code)
+    );
+  }
 
   const sourceType = c.req.query("sourceType");
   const status = c.req.query("status");
@@ -244,7 +285,10 @@ analyticsRoutes.get("/projects/:projectId/citations", async (c) => {
     .select()
     .from(citationSources)
     .where(eq(citationSources.projectId, projectId))
-    .orderBy(desc(citationSources.opportunityScore), desc(citationSources.lastSeenAt))
+    .orderBy(
+      desc(citationSources.opportunityScore),
+      desc(citationSources.lastSeenAt)
+    )
     .limit(200);
 
   const countsBySource: Record<string, number> = {};
@@ -276,8 +320,28 @@ analyticsRoutes.patch(
     const authUser = c.get("authUser");
     const projectId = c.req.param("projectId");
     const citationId = c.req.param("citationId");
-    const access = await loadAuthorizedProject(authUser.id, projectId);
-    if ("error" in access) return c.json({ error: access.error }, access.status);
+    const access = await authorizeProjectAccess(authUser, projectId);
+    if (!access.ok) return c.json({ error: access.error }, access.status);
+
+    if (!isValidUuid(citationId)) {
+      return c.json({ error: "Invalid citationId format" }, 400);
+    }
+
+    const entitlement = await assertCloudEntitlement(
+      access.project.workspaceId,
+      "offsite_radar"
+    );
+    if (!entitlement.allowed) {
+      return c.json(
+        {
+          error:
+            entitlement.reason ??
+            "Off-Site Citation Radar requires a Growth or Agency plan.",
+          code: entitlement.code,
+        },
+        billingErrorStatus(entitlement.code)
+      );
+    }
 
     const body = await c.req.json().catch(() => null);
     const parsed = updateCitationStatusSchema.safeParse(body);
@@ -303,10 +367,29 @@ analyticsRoutes.patch(
 analyticsRoutes.post("/projects/:projectId/jobs/audit", async (c) => {
   const authUser = c.get("authUser");
   const projectId = c.req.param("projectId");
-  const access = await loadAuthorizedProject(authUser.id, projectId);
-  if ("error" in access) return c.json({ error: access.error }, access.status);
+  const access = await authorizeProjectAccess(authUser, projectId);
+  if (!access.ok) return c.json({ error: access.error }, access.status);
 
   const db = getDb();
+  const [activeAudit] = await db
+    .select({ id: workflowRuns.id })
+    .from(workflowRuns)
+    .where(
+      and(
+        eq(workflowRuns.projectId, projectId),
+        eq(workflowRuns.workflowType, "technical_audit"),
+        inArray(workflowRuns.status, ["queued", "running"])
+      )
+    )
+    .limit(1);
+
+  if (activeAudit) {
+    return c.json(
+      { error: "A technical AEO audit is already queued or running for this project." },
+      409
+    );
+  }
+
   const [run] = await db
     .insert(workflowRuns)
     .values({
@@ -317,26 +400,41 @@ analyticsRoutes.post("/projects/:projectId/jobs/audit", async (c) => {
     })
     .returning();
 
-  const jobId = await enqueueWorkflowJob(WORKFLOW_QUEUES.AUDIT_TECHNICAL, {
-    workflowRunId: run?.id,
-    projectId,
-  });
+  try {
+    const jobId = await enqueueWorkflowJob(WORKFLOW_QUEUES.AUDIT_TECHNICAL, {
+      workflowRunId: run?.id,
+      projectId,
+    });
 
-  if (run && jobId) {
-    await db
-      .update(workflowRuns)
-      .set({ pgBossJobId: jobId })
-      .where(eq(workflowRuns.id, run.id));
+    if (run && jobId) {
+      await db
+        .update(workflowRuns)
+        .set({ pgBossJobId: jobId })
+        .where(eq(workflowRuns.id, run.id));
+    }
+
+    return c.json({ workflowRun: run, pgBossJobId: jobId }, 202);
+  } catch {
+    if (run) {
+      await db
+        .update(workflowRuns)
+        .set({
+          status: "failed",
+          errorMessage: "Failed to enqueue technical audit job.",
+          finishedAt: new Date(),
+        })
+        .where(eq(workflowRuns.id, run.id))
+        .catch(() => {});
+    }
+    return c.json({ error: "Failed to enqueue technical audit job." }, 503);
   }
-
-  return c.json({ workflowRun: run, pgBossJobId: jobId }, 202);
 });
 
 analyticsRoutes.get("/projects/:projectId/audits", async (c) => {
   const authUser = c.get("authUser");
   const projectId = c.req.param("projectId");
-  const access = await loadAuthorizedProject(authUser.id, projectId);
-  if ("error" in access) return c.json({ error: access.error }, access.status);
+  const access = await authorizeProjectAccess(authUser, projectId);
+  if (!access.ok) return c.json({ error: access.error }, access.status);
 
   const db = getDb();
   const audits = await db

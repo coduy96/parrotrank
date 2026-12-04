@@ -1,31 +1,32 @@
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import {
   getParrotRankMode,
   getPlanLimits,
   isCloudMode,
   PLAN_LIMITS,
+  sanitizeUpstreamError,
   type PlanTier,
 } from "@parrotrank/core";
 import {
+  and,
   billingEvents,
   desc,
   eq,
   getDb,
+  isNull,
   workspaceBilling,
 } from "@parrotrank/db";
-import {
-  assertWorkspaceMember,
-  requireAuth,
-  type AppVariables,
-} from "../../middleware/auth.js";
+import { requireAuth, type AppVariables } from "../../middleware/auth.js";
 import {
   applyPolarRetentionDiscount,
   createPolarCheckoutSession,
   createPolarPortalSession,
+  isPolarDiscountId,
   resolvePolarProductId,
   type PolarProductSlug,
 } from "../../billing/polar.js";
+import { authorizeWorkspaceAccess } from "./guards.js";
 
 const checkoutSchema = z.object({
   slug: z.enum([
@@ -48,226 +49,333 @@ const saveOfferSchema = z.object({
   icpSegment: z.string().trim().max(80).optional(),
 });
 
-export const billingRoutes = new Hono<{ Variables: AppVariables }>();
-
-billingRoutes.use("*", requireAuth);
-
-billingRoutes.get("/workspaces/:workspaceId/billing", async (c) => {
-  const authUser = c.get("authUser");
-  const workspaceId = c.req.param("workspaceId");
-  const membership = await assertWorkspaceMember(authUser.id, workspaceId);
-  if (!membership) return c.json({ error: "Forbidden" }, 403);
-
-  const db = getDb();
-  const [billing] = await db
-    .select()
-    .from(workspaceBilling)
-    .where(eq(workspaceBilling.workspaceId, workspaceId))
-    .limit(1);
-
-  const events = await db
-    .select()
-    .from(billingEvents)
-    .where(eq(billingEvents.workspaceId, workspaceId))
-    .orderBy(desc(billingEvents.createdAt))
-    .limit(25);
-
-  const tier = (billing?.planTier ??
-    (isCloudMode() ? "starter" : "self_hosted")) as PlanTier;
-
-  return c.json({
-    mode: getParrotRankMode(),
-    polarConfigured: Boolean(process.env.POLAR_ACCESS_TOKEN),
-    launchCouponCode: process.env.POLAR_DISCOUNT_LAUNCH_20 ?? "LAUNCH20",
-    billing: {
-      workspaceId,
-      planTier: tier,
-      billingInterval: billing?.billingInterval ?? "month",
-      status: billing?.status ?? "active",
-      trialEndsAt: billing?.trialEndsAt ?? null,
-      currentPeriodEnd: billing?.currentPeriodEnd ?? null,
-      monthlyGenerationsUsed: billing?.monthlyGenerationsUsed ?? 0,
-      burstCreditsBalance: billing?.burstCreditsBalance ?? 0,
-      hasPolarCustomer: Boolean(billing?.polarCustomerId),
-      limits: getPlanLimits(tier),
-    },
-    plans: PLAN_LIMITS,
-    availableProducts: {
-      "starter-monthly": Boolean(resolvePolarProductId("starter-monthly")),
-      "starter-yearly": Boolean(resolvePolarProductId("starter-yearly")),
-      "growth-monthly": Boolean(resolvePolarProductId("growth-monthly")),
-      "growth-yearly": Boolean(resolvePolarProductId("growth-yearly")),
-      "agency-monthly": Boolean(resolvePolarProductId("agency-monthly")),
-      "agency-yearly": Boolean(resolvePolarProductId("agency-yearly")),
-      "burst-25": Boolean(resolvePolarProductId("burst-25")),
-      "burst-75": Boolean(resolvePolarProductId("burst-75")),
-    },
-    recentEvents: events,
-  });
-});
-
-billingRoutes.post("/workspaces/:workspaceId/billing/checkout", async (c) => {
-  const authUser = c.get("authUser");
-  const workspaceId = c.req.param("workspaceId");
-  const membership = await assertWorkspaceMember(authUser.id, workspaceId);
-  if (!membership) return c.json({ error: "Forbidden" }, 403);
-
-  const body = await c.req.json().catch(() => null);
-  const parsed = checkoutSchema.safeParse(body);
-  if (!parsed.success) return c.json({ error: parsed.error.flatten() }, 400);
-
-  const appUrl = (
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
-  ).replace(/\/+$/, "");
-
-  try {
-    const session = await createPolarCheckoutSession({
-      slug: parsed.data.slug as PolarProductSlug,
-      workspaceId,
-      customerEmail: authUser.email,
-      customerName: authUser.name,
-      embedOrigin: appUrl,
-      successUrl: `${appUrl}/app/settings?checkout=success&slug=${parsed.data.slug}`,
-      applyLaunchCoupon: true,
-      icpSegment: parsed.data.icpSegment,
-    });
-    return c.json({ checkout: session }, 201);
-  } catch (err) {
-    return c.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : "Failed to initialize Polar checkout session",
-        polarConfigured: Boolean(process.env.POLAR_ACCESS_TOKEN),
-      },
-      503
-    );
+/**
+ * Returns a safe, public human-readable coupon label without ever exposing
+ * internal Polar discount UUIDs or `disc_*` identifiers to clients.
+ */
+export function getPublicCouponLabel(
+  rawEnvValue: string | undefined | null,
+  fallbackCode: string
+): string {
+  const trimmed = rawEnvValue?.trim();
+  if (!trimmed || isPolarDiscountId(trimmed)) {
+    return fallbackCode;
   }
-});
+  return trimmed;
+}
 
-billingRoutes.post("/workspaces/:workspaceId/billing/save-offer", async (c) => {
-  const authUser = c.get("authUser");
-  const workspaceId = c.req.param("workspaceId");
-  const membership = await assertWorkspaceMember(authUser.id, workspaceId);
-  if (!membership) return c.json({ error: "Forbidden" }, 403);
+export interface BillingRouteDeps {
+  applyRetentionDiscountFn?: typeof applyPolarRetentionDiscount;
+  getDbFn?: typeof getDb;
+  authorizeWorkspaceFn?: typeof authorizeWorkspaceAccess;
+  authMiddleware?: MiddlewareHandler<{ Variables: AppVariables }>;
+}
 
-  const body = await c.req.json().catch(() => ({}));
-  const parsed = saveOfferSchema.safeParse(body);
-  if (!parsed.success) return c.json({ error: parsed.error.flatten() }, 400);
+export function createBillingRoutes(deps: BillingRouteDeps = {}) {
+  const applyRetentionDiscountFn =
+    deps.applyRetentionDiscountFn ?? applyPolarRetentionDiscount;
+  const getDbFn = deps.getDbFn ?? getDb;
+  const authorizeWorkspaceFn =
+    deps.authorizeWorkspaceFn ?? authorizeWorkspaceAccess;
+  const authMiddleware = deps.authMiddleware ?? requireAuth;
 
-  const db = getDb();
-  const [billing] = await db
-    .select()
-    .from(workspaceBilling)
-    .where(eq(workspaceBilling.workspaceId, workspaceId))
-    .limit(1);
+  const routes = new Hono<{ Variables: AppVariables }>();
 
-  const saveDiscount = process.env.POLAR_DISCOUNT_SAVE_50 ?? "SAVE50X3";
-  let appliedOnPolar = false;
-  if (billing?.polarSubscriptionId && saveDiscount.startsWith("disc_")) {
-    appliedOnPolar = await applyPolarRetentionDiscount(
-      billing.polarSubscriptionId,
-      saveDiscount
-    );
-  }
+  routes.use("*", authMiddleware);
 
-  await db.insert(billingEvents).values({
-    workspaceId,
-    eventType: "retention_save_accepted",
-    icpSegment: parsed.data.icpSegment ?? "unknown",
-    amountCents: 0,
-    metadata: {
-      offer: "50_percent_off_3_months",
-      discountCode: saveDiscount,
-      appliedOnPolar,
-      reason: parsed.data.reason ?? null,
-    },
-  });
-
-  return c.json({
-    saved: true,
-    offer: "50% off for the next 3 months",
-    discountCode: saveDiscount,
-    appliedOnPolar,
-  });
-});
-
-billingRoutes.post("/workspaces/:workspaceId/billing/portal", async (c) => {
-  const authUser = c.get("authUser");
-  const workspaceId = c.req.param("workspaceId");
-  const membership = await assertWorkspaceMember(authUser.id, workspaceId);
-  if (!membership) return c.json({ error: "Forbidden" }, 403);
-
-  const db = getDb();
-  const [billing] = await db
-    .select()
-    .from(workspaceBilling)
-    .where(eq(workspaceBilling.workspaceId, workspaceId))
-    .limit(1);
-
-  if (!billing?.polarCustomerId) {
-    return c.json(
-      { error: "No active Polar customer record for this workspace yet." },
-      404
-    );
-  }
-
-  try {
-    const portal = await createPolarPortalSession(billing.polarCustomerId);
-    return c.json(portal);
-  } catch (err) {
-    return c.json(
-      { error: err instanceof Error ? err.message : "Portal session failed" },
-      503
-    );
-  }
-});
-
-billingRoutes.get(
-  "/workspaces/:workspaceId/billing/cohort-metrics",
-  async (c) => {
+  routes.get("/workspaces/:workspaceId/billing", async (c) => {
     const authUser = c.get("authUser");
     const workspaceId = c.req.param("workspaceId");
-    const membership = await assertWorkspaceMember(authUser.id, workspaceId);
-    if (!membership) return c.json({ error: "Forbidden" }, 403);
+    const access = await authorizeWorkspaceFn(authUser, workspaceId);
+    if (!access.ok) return c.json({ error: access.error }, access.status);
 
-    const db = getDb();
+    const db = getDbFn();
+    const [billing] = await db
+      .select()
+      .from(workspaceBilling)
+      .where(eq(workspaceBilling.workspaceId, workspaceId))
+      .limit(1);
+
     const events = await db
       .select()
       .from(billingEvents)
       .where(eq(billingEvents.workspaceId, workspaceId))
-      .orderBy(desc(billingEvents.createdAt));
+      .orderBy(desc(billingEvents.createdAt))
+      .limit(25);
 
-    const byCohort = new Map<
-      string,
-      { paidOrders: number; revenueCents: number; retentionSaves: number; revocations: number }
-    >();
-
-    for (const ev of events) {
-      const seg = ev.icpSegment ?? "unclassified";
-      const cur = byCohort.get(seg) ?? {
-        paidOrders: 0,
-        revenueCents: 0,
-        retentionSaves: 0,
-        revocations: 0,
-      };
-      if (ev.eventType === "order.paid") {
-        cur.paidOrders += 1;
-        cur.revenueCents += ev.amountCents ?? 0;
-      } else if (ev.eventType === "retention_save_accepted") {
-        cur.retentionSaves += 1;
-      } else if (ev.eventType === "subscription.revoked") {
-        cur.revocations += 1;
-      }
-      byCohort.set(seg, cur);
-    }
+    const defaultTier: PlanTier = isCloudMode() ? "free" : "self_hosted";
+    const defaultStatus = isCloudMode() ? "free" : "active";
+    const tier = (billing?.planTier ?? defaultTier) as PlanTier;
 
     return c.json({
-      cohorts: Array.from(byCohort.entries()).map(([icpSegment, stats]) => ({
-        icpSegment,
-        ...stats,
-      })),
+      mode: getParrotRankMode(),
+      polarConfigured: Boolean(process.env.POLAR_ACCESS_TOKEN),
+      launchCouponCode: getPublicCouponLabel(
+        process.env.POLAR_DISCOUNT_LAUNCH_20,
+        "LAUNCH20"
+      ),
+      billing: {
+        workspaceId,
+        planTier: tier,
+        billingInterval: billing?.billingInterval ?? "month",
+        status: billing?.status ?? defaultStatus,
+        trialEndsAt: billing?.trialEndsAt ?? null,
+        currentPeriodEnd: billing?.currentPeriodEnd ?? null,
+        monthlyGenerationsUsed: billing?.monthlyGenerationsUsed ?? 0,
+        burstCreditsBalance: billing?.burstCreditsBalance ?? 0,
+        hasPolarCustomer: Boolean(billing?.polarCustomerId),
+        saveOfferRedeemed: Boolean(billing?.saveOfferRedeemedAt),
+        limits: getPlanLimits(tier),
+      },
+      plans: PLAN_LIMITS,
+      availableProducts: {
+        "starter-monthly": Boolean(resolvePolarProductId("starter-monthly")),
+        "starter-yearly": Boolean(resolvePolarProductId("starter-yearly")),
+        "growth-monthly": Boolean(resolvePolarProductId("growth-monthly")),
+        "growth-yearly": Boolean(resolvePolarProductId("growth-yearly")),
+        "agency-monthly": Boolean(resolvePolarProductId("agency-monthly")),
+        "agency-yearly": Boolean(resolvePolarProductId("agency-yearly")),
+        "burst-25": Boolean(resolvePolarProductId("burst-25")),
+        "burst-75": Boolean(resolvePolarProductId("burst-75")),
+      },
+      recentEvents: events,
     });
-  }
-);
+  });
+
+  routes.post("/workspaces/:workspaceId/billing/checkout", async (c) => {
+    const authUser = c.get("authUser");
+    const workspaceId = c.req.param("workspaceId");
+    const access = await authorizeWorkspaceFn(authUser, workspaceId, {
+      requireAdmin: true,
+    });
+    if (!access.ok) return c.json({ error: access.error }, access.status);
+
+    const body = await c.req.json().catch(() => null);
+    const parsed = checkoutSchema.safeParse(body);
+    if (!parsed.success) return c.json({ error: parsed.error.flatten() }, 400);
+
+    const appUrl = (
+      process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
+    ).replace(/\/+$/, "");
+
+    try {
+      const session = await createPolarCheckoutSession({
+        slug: parsed.data.slug as PolarProductSlug,
+        workspaceId,
+        customerEmail: authUser.email,
+        customerName: authUser.name,
+        embedOrigin: appUrl,
+        successUrl: `${appUrl}/app/settings?checkout=success&slug=${parsed.data.slug}`,
+        applyLaunchCoupon: true,
+        icpSegment: parsed.data.icpSegment,
+      });
+      return c.json({ checkout: session }, 201);
+    } catch (err) {
+      return c.json(
+        {
+          error: sanitizeUpstreamError(
+            err,
+            "Failed to initialize Polar checkout session"
+          ),
+          polarConfigured: Boolean(process.env.POLAR_ACCESS_TOKEN),
+        },
+        503
+      );
+    }
+  });
+
+  routes.post("/workspaces/:workspaceId/billing/save-offer", async (c) => {
+    const authUser = c.get("authUser");
+    const workspaceId = c.req.param("workspaceId");
+    const access = await authorizeWorkspaceFn(authUser, workspaceId, {
+      requireAdmin: true,
+    });
+    if (!access.ok) return c.json({ error: access.error }, access.status);
+
+    const body = await c.req.json().catch(() => ({}));
+    const parsed = saveOfferSchema.safeParse(body);
+    if (!parsed.success) return c.json({ error: parsed.error.flatten() }, 400);
+
+    const db = getDbFn();
+
+    // Atomic one-time redemption guard: prevents concurrent or repeated claims
+    const [claimed] = await db
+      .update(workspaceBilling)
+      .set({
+        saveOfferRedeemedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(workspaceBilling.workspaceId, workspaceId),
+          isNull(workspaceBilling.saveOfferRedeemedAt)
+        )
+      )
+      .returning();
+
+    if (!claimed) {
+      const [existing] = await db
+        .select({
+          workspaceId: workspaceBilling.workspaceId,
+          saveOfferRedeemedAt: workspaceBilling.saveOfferRedeemedAt,
+        })
+        .from(workspaceBilling)
+        .where(eq(workspaceBilling.workspaceId, workspaceId))
+        .limit(1);
+
+      if (!existing) {
+        return c.json(
+          { error: "No billing record found for this workspace." },
+          404
+        );
+      }
+      return c.json(
+        {
+          error:
+            "Retention save offer has already been redeemed for this workspace.",
+        },
+        409
+      );
+    }
+
+    const rawSaveDiscount = process.env.POLAR_DISCOUNT_SAVE_50?.trim() ?? "";
+    const publicDiscountLabel = getPublicCouponLabel(
+      rawSaveDiscount,
+      "SAVE50X3"
+    );
+
+    let appliedOnPolar = false;
+    if (claimed.polarSubscriptionId && isPolarDiscountId(rawSaveDiscount)) {
+      appliedOnPolar = await applyRetentionDiscountFn(
+        claimed.polarSubscriptionId,
+        rawSaveDiscount
+      );
+      if (!appliedOnPolar) {
+        // Roll back redemption lock so a transient Polar failure doesn't burn the one-time offer
+        await db
+          .update(workspaceBilling)
+          .set({
+            saveOfferRedeemedAt: null,
+            updatedAt: new Date(),
+          })
+          .where(eq(workspaceBilling.workspaceId, workspaceId));
+        return c.json(
+          { error: "Unable to apply retention discount on Polar right now." },
+          503
+        );
+      }
+    }
+
+    await db.insert(billingEvents).values({
+      workspaceId,
+      eventType: "retention_save_accepted",
+      icpSegment: parsed.data.icpSegment ?? "unknown",
+      amountCents: 0,
+      metadata: {
+        offer: "50_percent_off_3_months",
+        discountCode: publicDiscountLabel,
+        appliedOnPolar,
+        reason: parsed.data.reason ?? null,
+      },
+    });
+
+    return c.json({
+      saved: true,
+      offer: "50% off for the next 3 months",
+      discountCode: publicDiscountLabel,
+      appliedOnPolar,
+    });
+  });
+
+  routes.post("/workspaces/:workspaceId/billing/portal", async (c) => {
+    const authUser = c.get("authUser");
+    const workspaceId = c.req.param("workspaceId");
+    const access = await authorizeWorkspaceFn(authUser, workspaceId, {
+      requireAdmin: true,
+    });
+    if (!access.ok) return c.json({ error: access.error }, access.status);
+
+    const db = getDbFn();
+    const [billing] = await db
+      .select()
+      .from(workspaceBilling)
+      .where(eq(workspaceBilling.workspaceId, workspaceId))
+      .limit(1);
+
+    if (!billing?.polarCustomerId) {
+      return c.json(
+        { error: "No active Polar customer record for this workspace yet." },
+        404
+      );
+    }
+
+    try {
+      const portal = await createPolarPortalSession(billing.polarCustomerId);
+      return c.json(portal);
+    } catch (err) {
+      return c.json(
+        {
+          error: sanitizeUpstreamError(err, "Portal session failed"),
+        },
+        503
+      );
+    }
+  });
+
+  routes.get(
+    "/workspaces/:workspaceId/billing/cohort-metrics",
+    async (c) => {
+      const authUser = c.get("authUser");
+      const workspaceId = c.req.param("workspaceId");
+      const access = await authorizeWorkspaceFn(authUser, workspaceId);
+      if (!access.ok) return c.json({ error: access.error }, access.status);
+
+      const db = getDbFn();
+      const events = await db
+        .select()
+        .from(billingEvents)
+        .where(eq(billingEvents.workspaceId, workspaceId))
+        .orderBy(desc(billingEvents.createdAt));
+
+      const byCohort = new Map<
+        string,
+        {
+          paidOrders: number;
+          revenueCents: number;
+          retentionSaves: number;
+          revocations: number;
+        }
+      >();
+
+      for (const ev of events) {
+        const seg = ev.icpSegment ?? "unclassified";
+        const cur = byCohort.get(seg) ?? {
+          paidOrders: 0,
+          revenueCents: 0,
+          retentionSaves: 0,
+          revocations: 0,
+        };
+        if (ev.eventType === "order.paid") {
+          cur.paidOrders += 1;
+          cur.revenueCents += ev.amountCents ?? 0;
+        } else if (ev.eventType === "retention_save_accepted") {
+          cur.retentionSaves += 1;
+        } else if (ev.eventType === "subscription.revoked") {
+          cur.revocations += 1;
+        }
+        byCohort.set(seg, cur);
+      }
+
+      return c.json({
+        cohorts: Array.from(byCohort.entries()).map(([icpSegment, stats]) => ({
+          icpSegment,
+          ...stats,
+        })),
+      });
+    }
+  );
+
+  return routes;
+}
+
+export const billingRoutes = createBillingRoutes();
