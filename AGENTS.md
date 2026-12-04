@@ -23,8 +23,8 @@ description: ParrotRank 2.0 monorepo architecture, locked product decisions, bra
 - `apps/web` — Next.js 16.5.0 App Router (Turbopack): Homepage Instant Free Scan (`/`), Pricing Polar Embed (`/pricing`), 5 SSG Free AEO Tools (`/tools/*`), Docs + `/docs/llms.txt` (`/docs/*`), 3 Comparison Pages (`/vs/*`), Root AEO Dogfooding (`/llms.txt`, `/llms-full.txt`, `/robots.txt`, `/sitemap.xml` — scores 100/100 on its own auditor), Dashboard (`/app`), OAuth Consent (`/oauth/consent`).
 - `apps/api` — Hono 4.13 REST API v1, Better Auth 1.7.29 (Postgres + Organizations), OAuth 2.1 DCR + PKCE, Remote MCP (`/mcp`), Hosted `/h/:slug/llms.txt` + `/ingest/bot` + `/p.js`, Polar Standard Webhooks (`/webhooks/polar`), Rate Limiter + Security Headers + Boot Env Validator.
 - `apps/worker` — `pg-boss` v12 PostgreSQL-native durable worker & daily visibility scheduler (zero Redis/RabbitMQ/Temporal).
-- `packages/db` — Drizzle ORM 0.45 schema (24 Postgres tables), migrations (`packages/db/drizzle/`), AES-256-GCM BYOK secret encryption.
-- `packages/core` — Plan limits, runtime env validator (`env.ts`), 4 grounded AI/SERP adapters, Technical AEO Auditor, Comparison Page Generator, GitHub App RS256 client.
+- `packages/db` — Drizzle ORM 0.45 schema (25 Postgres tables, including `ai_spend_events`), migrations (`packages/db/drizzle/`), AES-256-GCM BYOK secret encryption with AAD binding.
+- `packages/core` — Plan limits & browser-safe config (`@parrotrank/core/config`), runtime env validator (`env.ts`), SSRF-hardened `safePublicFetch`, 4 grounded AI/SERP adapters, Technical AEO Auditor, Comparison Page Generator, GitHub App RS256 client.
 - `packages/edge` — `@parrotrank/edge` Next.js Middleware + Cloudflare Worker (0ms latency `/llms.txt` proxy + async AI bot logger).
 - `packages/cli` — `parrotrank` CLI (`auth`, `projects`, `audit`, `gaps`, `sweep`, `actions`).
 - `packages/n8n-node` — `n8n-nodes-parrotrank` action + trigger nodes.
@@ -41,13 +41,17 @@ description: ParrotRank 2.0 monorepo architecture, locked product decisions, bra
 - **Logo Assets**: `apps/web/public/brand/logo-mark.png`, `logo-full.png`, `apps/web/src/app/icon.png`.
 
 ## 4. Engineering Gotchas & Build Rules
-- **Build & Test Order**: Always run `pnpm turbo run build --ui=stream` **before** `pnpm turbo run typecheck test --ui=stream` (running `next build` and `next typegen && tsc --noEmit` concurrently races on `.next/types/validator.ts`). Current test suite: **31 unit tests across 6 packages**.
-- **Next.js Standalone Mode**: Guarded by `BUILD_STANDALONE=1` in `apps/web/next.config.ts` and whitelisted in `turbo.json` `globalEnv`. Dockerfiles must copy `apps/web/public` and `apps/web/.next/static` into the standalone directory.
+- **Build & Test Order**: Always run `pnpm turbo run build --ui=stream` **before** `pnpm turbo run typecheck test --ui=stream` (running `next build` and `next typegen && tsc --noEmit` concurrently races on `.next/types/validator.ts`). Current test suite: **136 unit tests across 8 packages**.
+- **Browser-Safe Core Subpath (`@parrotrank/core/config`)**: `"use client"` Next.js components MUST import `PLAN_LIMITS` / `getParrotRankMode` from `@parrotrank/core/config` rather than `@parrotrank/core` — the main barrel re-exports Node-only `safePublicFetch` (`node:dns/promises`, `node:net`, `node:https`), which breaks Turbopack client builds.
+- **Next.js Standalone Mode & Container Hardening**: Guarded by `BUILD_STANDALONE=1` in `apps/web/next.config.ts` and whitelisted in `turbo.json` `globalEnv`. Dockerfiles must copy `apps/web/public` and `apps/web/.next/static` into the standalone directory. Root `.dockerignore` excludes `.env*` and `backups/` (while keeping `packages/db/drizzle/*.sql` and `meta/*.json`), and `Dockerfile.all-in-one` runs as non-root `USER node` (`uid=1000`).
+- **Cloud Paywall & Spend Circuit Breakers**: New cloud workspaces default to `free` tier (`plan_tier='free'`, `status='free'`) until a verified Polar subscription/trial activates; public `/v1/public/scan` makes zero paid AI calls (`liveSampleProbe: null`). AI provider spend is metered into `ai_spend_events` and enforced against `CLOUD_DAILY_SPEND_CAP_USD` (global & per-workspace 24h circuit breakers).
 - **Polar Checkout & Webhooks**:
   - `@polar-sh/checkout` requires `PolarEmbedCheckout.create(url, { theme: "dark" })` (options object, not string).
   - Polar discount IDs are UUIDs (supported in `apps/api/src/billing/polar.ts`).
-  - Standard Webhooks HMAC-SHA256 verification lives in `apps/api/src/billing/polar.ts` (`@polar-sh/sdk@1.4.0` does not export `./webhooks`).
-- **Same-Origin Reverse Proxy (Caddy)**: When routing API paths to `:4000` and Web to `:3000`, NEVER proxy `/oauth/*` wholesale — `/oauth/consent` is a Next.js page on `:3000`. Route only `/oauth/register`, `/oauth/authorize`, `/oauth/approve`, `/oauth/token` to `:4000`.
+  - Standard Webhooks HMAC-SHA256 verification lives in `apps/api/src/billing/polar.ts` (`@polar-sh/sdk@1.4.0` does not export `./webhooks`), signing `polar_whs_` secrets as full UTF-8 bytes (`whsec_` base64-decoded) to match `@polar-sh/sdk@1.4.0` byte-for-byte.
+- **Same-Origin Reverse Proxy (Caddy) & Client IP Hygiene**:
+  - When routing API paths to `:4000` and Web to `:3000`, NEVER proxy `/oauth/*` wholesale — `/oauth/consent` is a Next.js page on `:3000`. Route only `/oauth/client-info`, `/oauth/register`, `/oauth/authorize`, `/oauth/approve`, `/oauth/token`, `/oauth/revoke` to `:4000`.
+  - API `getClientIp()` only trusts `CF-Connecting-IP` when `TRUST_CLOUDFLARE=1` is set; Caddy `reverse_proxy` blocks MUST strip spoofable `CF-Connecting-IP` (`header_up -CF-Connecting-IP`) and explicitly forward `header_up X-Real-IP {remote_host}` so rate limiting sees the real client IP.
 - **Tailwind CSS v4**: Avoid passing `hidden` into components whose root class already includes `inline-flex` (specificity/order collision).
 - **Icons**: `lucide-react@1.87.0` does not export `Github`; use `GitBranch`.
 
