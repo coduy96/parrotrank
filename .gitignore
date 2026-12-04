@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # Docker local volumes
 .data/
+
+# Private local agent operations memory (never commit)
+.agents/rules/ops-local.md

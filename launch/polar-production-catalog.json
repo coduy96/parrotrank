@@ -78,5 +78,10 @@
       "duration": "repeating",
       "durationMonths": 3
     }
+  },
+  "checkoutLink": {
+    "id": "675d84e9-3311-4630-be92-0b68a8f29961",
+    "label": "ParrotRank Cloud Launch (LAUNCH20)",
+    "url": "https://buy.polar.sh/polar_cl_eJy4DWkzQaAsDepFeCLB1ic8UT59ll4tZqiee32lO76"
   }
 }

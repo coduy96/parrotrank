@@ -1,0 +1,52 @@
+---
+description: ParrotRank 2.0 monorepo architecture, locked product decisions, brand design tokens, and engineering guardrails.
+---
+
+# ParrotRank 2.0 — Project Context & Agent Instructions
+
+## 1. Product Vision & Locked Decisions
+- **What ParrotRank is**: Open-source (**AGPLv3**), agent-first **AI Search Visibility (AEO/GEO) & SEO Growth Engine**.
+- **Dual-Mode Architecture** (`PARROTRANK_MODE=self_hosted | cloud`):
+  - `self_hosted`: Open-source AGPLv3, 2-container Docker (`parrotrank` + `postgres:16-alpine`), Bring Your Own Keys (BYOK encrypted with AES-256-GCM), zero paywalls.
+  - `cloud`: Managed SaaS billed via **Polar.sh** (MoR): Starter (\$39/mo · \$29/mo annual), Growth (\$99/mo · \$79/mo annual), Agency (\$249/mo · \$199/mo annual), 7-day CC trial, auto-coupon `LAUNCH20` (-20% once), Burst Credit Packs (\$25 = 25 credits, \$75 = 90 credits), ParrotRank-as-a-Service (\$499+/mo), and 50% × 3 months Cancellation Save Flow.
+- **v1 Core Retention Loop (4 Modules)**:
+  1. Daily Multi-LLM Visibility Monitor + Share-of-Voice history (OpenAI `web_search`, Perplexity Sonar, Anthropic `web_search`, DataForSEO/Serper Google AI Overviews).
+  2. Off-Site Citation Radar (Reddit, GitHub, X, LinkedIn, G2 gap scoring).
+  3. Technical AEO Audit (6 checks, 0–100 score) + Hosted Dynamic `/llms.txt` & AI Bot Analytics (`@parrotrank/edge` + `/p.js`).
+  4. Brand Memory + Comparison Page Generator via **Human-in-the-Loop Approval Queue → GitHub App Auto-PR** (never auto-merges or auto-publishes without human approval).
+- **Triple Agentic Interface**:
+  1. Remote Streamable HTTP MCP (`/mcp`, 8 tools, OAuth 2.1 DCR + PKCE S256, RFC 9728 discovery).
+  2. npm CLI `parrotrank` (`auth login` OAuth, `chmod 600` credential store, zero raw API keys in LLM prompt context) + `skills/parrotrank/SKILL.md`.
+  3. `n8n-nodes-parrotrank` community node + `packages/n8n-node/templates/autopilot-aeo-workflow.json`.
+
+## 2. Monorepo Map (`Turborepo + pnpm@12`)
+- `apps/web` — Next.js 16.5.0 App Router (Turbopack): Homepage Instant Free Scan (`/`), Pricing Polar Embed (`/pricing`), 5 SSG Free AEO Tools (`/tools/*`), Docs + `/docs/llms.txt` (`/docs/*`), 3 Comparison Pages (`/vs/*`), Root AEO Dogfooding (`/llms.txt`, `/llms-full.txt`, `/robots.txt`, `/sitemap.xml` — scores 100/100 on its own auditor), Dashboard (`/app`), OAuth Consent (`/oauth/consent`).
+- `apps/api` — Hono 4.13 REST API v1, Better Auth 1.7.29 (Postgres + Organizations), OAuth 2.1 DCR + PKCE, Remote MCP (`/mcp`), Hosted `/h/:slug/llms.txt` + `/ingest/bot` + `/p.js`, Polar Standard Webhooks (`/webhooks/polar`), Rate Limiter + Security Headers + Boot Env Validator.
+- `apps/worker` — `pg-boss` v12 PostgreSQL-native durable worker & daily visibility scheduler (zero Redis/RabbitMQ/Temporal).
+- `packages/db` — Drizzle ORM 0.45 schema (24 Postgres tables), migrations (`packages/db/drizzle/`), AES-256-GCM BYOK secret encryption.
+- `packages/core` — Plan limits, runtime env validator (`env.ts`), 4 grounded AI/SERP adapters, Technical AEO Auditor, Comparison Page Generator, GitHub App RS256 client.
+- `packages/edge` — `@parrotrank/edge` Next.js Middleware + Cloudflare Worker (0ms latency `/llms.txt` proxy + async AI bot logger).
+- `packages/cli` — `parrotrank` CLI (`auth`, `projects`, `audit`, `gaps`, `sweep`, `actions`).
+- `packages/n8n-node` — `n8n-nodes-parrotrank` action + trigger nodes.
+- `docker/` — `Dockerfile.all-in-one`, split `Dockerfile.{web,api,worker}`, `docker-compose.yml`, `docker-compose.prod.yml`, and 1-click templates (`coolify.yaml`, `railway.json`, `elestio.json`).
+- `launch/` — `gtm-launch-kit.md`, `mcp-directory.json`, `clawhub.json`, `polar-production-catalog.json`, `polar-sandbox-catalog.json`.
+
+## 3. Brand Identity & Design System (see `apps/web/BRAND.md`)
+- **Typography**: `Geist` (`--font-geist-sans`) & `Geist_Mono` (`--font-geist-mono`) via `next/font/google`, Bold/Semi-bold with tight tracking (`-0.035em`).
+- **Wordmark**: `Parrot` Ivory White (`#F7F6EE`), `Rank` Lime Gradient (`#C6FF4D` → `#86EF24` → `#2EC928`).
+- **Palette** (defined in `apps/web/src/app/globals.css` — always use these exact Tailwind tokens!):
+  - `bg-teal-canvas` (`#041E1D`), `bg-teal-deep` (`#021413`), `bg-teal-surface` (`#072B2A`), `bg-teal-elevated` (`#0A3634`), `border-teal-border` (`#124846`)
+  - `text-ivory` (`#F7F6EE`), `text-ivory-muted` (`#9EB9B6`), `text-ivory-subtle` (`#668885`)
+  - `text-lime-bright` (`#C6FF4D`), `text-lime-core` (`#86EF24`), `text-lime-deep` (`#2EC928`), `.bg-lime-gradient`, `.text-lime-gradient`, `text-beak-amber` (`#F59E0B`).
+- **Logo Assets**: `apps/web/public/brand/logo-mark.png`, `logo-full.png`, `apps/web/src/app/icon.png`.
+
+## 4. Engineering Gotchas & Build Rules
+- **Build & Test Order**: Always run `pnpm turbo run build --ui=stream` **before** `pnpm turbo run typecheck test --ui=stream` (running `next build` and `next typegen && tsc --noEmit` concurrently races on `.next/types/validator.ts`). Current test suite: **31 unit tests across 6 packages**.
+- **Next.js Standalone Mode**: Guarded by `BUILD_STANDALONE=1` in `apps/web/next.config.ts` and whitelisted in `turbo.json` `globalEnv`. Dockerfiles must copy `apps/web/public` and `apps/web/.next/static` into the standalone directory.
+- **Polar Checkout & Webhooks**:
+  - `@polar-sh/checkout` requires `PolarEmbedCheckout.create(url, { theme: "dark" })` (options object, not string).
+  - Polar discount IDs are UUIDs (supported in `apps/api/src/billing/polar.ts`).
+  - Standard Webhooks HMAC-SHA256 verification lives in `apps/api/src/billing/polar.ts` (`@polar-sh/sdk@1.4.0` does not export `./webhooks`).
+- **Same-Origin Reverse Proxy (Caddy)**: When routing API paths to `:4000` and Web to `:3000`, NEVER proxy `/oauth/*` wholesale — `/oauth/consent` is a Next.js page on `:3000`. Route only `/oauth/register`, `/oauth/authorize`, `/oauth/approve`, `/oauth/token` to `:4000`.
+- **Tailwind CSS v4**: Avoid passing `hidden` into components whose root class already includes `inline-flex` (specificity/order collision).
+- **Icons**: `lucide-react@1.87.0` does not export `Github`; use `GitBranch`.
