@@ -112,7 +112,7 @@ export default function DocsIndexPage() {
         dangerouslySetInnerHTML={{ __html: escapeJsonLd(structuredData) }}
       />
 
-      <main id="main-content" className="mx-auto max-w-6xl px-6 py-14 space-y-12">
+      <main id="main-content" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-12">
         <nav
           aria-label="Breadcrumb"
           className="flex items-center gap-1.5 text-xs text-ivory-muted"

@@ -4,7 +4,7 @@ import { BrandLogo } from "@/components/brand-logo";
 export function SiteFooter() {
   return (
     <footer className="border-t border-teal-border/80 bg-teal-deep/85">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-14">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           {/* Brand & Machine-Readable AEO Signals */}
           <div className="lg:col-span-5">

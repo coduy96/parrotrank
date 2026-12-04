@@ -263,7 +263,7 @@ export default function SettingsPage() {
       id="main-content"
       className="min-h-screen bg-teal-canvas px-4 py-6 text-ivory sm:px-6 lg:p-8"
     >
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/app"

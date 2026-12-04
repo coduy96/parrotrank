@@ -65,7 +65,7 @@ export function MarketingHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-teal-border/80 bg-teal-canvas/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
         <div className="flex min-w-0 shrink-0 items-center gap-3">
           <Link
             href="/"

@@ -227,7 +227,7 @@ export default function PricingPage() {
 
       <main
         id="main-content"
-        className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16"
+        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
       >
         <PricingClient />
 

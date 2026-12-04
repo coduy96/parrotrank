@@ -145,7 +145,7 @@ export default async function ComparisonPage({
 
       <main
         id="main-content"
-        className="mx-auto max-w-5xl px-6 py-14 space-y-10"
+        className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-10"
       >
         <nav
           aria-label="Breadcrumb"

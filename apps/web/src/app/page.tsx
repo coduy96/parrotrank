@@ -137,52 +137,54 @@ export default function HomePage() {
 
       <MarketingHeader />
 
-      <main id="main-content" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+      <main id="main-content" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
         {/* Hero Section */}
-        <section aria-labelledby="hero-heading" className="max-w-4xl">
-          <div className="mb-5 inline-flex flex-wrap items-center gap-2 rounded-full border border-lime-core/35 bg-lime-core/10 px-3.5 py-1.5 text-xs font-semibold tracking-tight text-lime-bright">
-            <Terminal className="h-3.5 w-3.5 shrink-0 text-lime-core" aria-hidden="true" />
-            <span>Open-source AGPLv3 alternative to Profound, Peec AI &amp; Otterly.ai</span>
-          </div>
+        <section aria-labelledby="hero-heading" className="text-center">
+          <div className="mx-auto max-w-4xl">
+            <div className="mb-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-lime-core/35 bg-lime-core/10 px-3.5 py-1.5 text-xs font-semibold tracking-tight text-lime-bright">
+              <Terminal className="h-3.5 w-3.5 shrink-0 text-lime-core" aria-hidden="true" />
+              <span>Open-source AGPLv3 alternative to Profound, Peec AI &amp; Otterly.ai</span>
+            </div>
 
-          <h1
-            id="hero-heading"
-            className="heading-display text-4xl font-bold leading-[1.06] text-ivory sm:text-5xl lg:text-6xl"
-          >
-            Get cited <span className="text-lime-gradient">#1 in ChatGPT</span>{" "}
-            &amp; Perplexity — on autopilot.
-          </h1>
+            <h1
+              id="hero-heading"
+              className="heading-display text-4xl font-bold leading-[1.06] text-ivory sm:text-5xl lg:text-6xl"
+            >
+              Get cited <span className="text-lime-gradient">#1 in ChatGPT</span>{" "}
+              &amp; Perplexity — on autopilot.
+            </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-ivory-muted sm:text-lg">
-            ParrotRank monitors your daily AI Search Share-of-Voice across 4
-            grounded engines, uncovers off-site Reddit &amp; GitHub citation
-            gaps, hosts dynamic{" "}
-            <code className="rounded border border-teal-border bg-teal-deep px-1.5 py-0.5 font-mono text-sm text-lime-bright">
-              /llms.txt
-            </code>{" "}
-            with live AI bot logs, and lets Claude Code, OpenClaw, ChatGPT, or
-            n8n ship fixes safely via an Approval Queue.
-          </p>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-ivory-muted sm:text-lg">
+              ParrotRank monitors your daily AI Search Share-of-Voice across 4
+              grounded engines, uncovers off-site Reddit &amp; GitHub citation
+              gaps, hosts dynamic{" "}
+              <code className="rounded border border-teal-border bg-teal-deep px-1.5 py-0.5 font-mono text-sm text-lime-bright">
+                /llms.txt
+              </code>{" "}
+              with live AI bot logs, and lets Claude Code, OpenClaw, ChatGPT, or
+              n8n ship fixes safely via an Approval Queue.
+            </p>
 
-          {/* Compact Trust & Architecture Signals */}
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ivory-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <Check className="h-3.5 w-3.5 text-lime-core" aria-hidden="true" />
-              ChatGPT, Perplexity, Claude &amp; Google AIO
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Check className="h-3.5 w-3.5 text-lime-core" aria-hidden="true" />
-              Remote MCP + CLI + n8n
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Check className="h-3.5 w-3.5 text-lime-core" aria-hidden="true" />
-              2-Container Docker Self-Host
-            </span>
+            {/* Compact Trust & Architecture Signals */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-ivory-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-lime-core" aria-hidden="true" />
+                ChatGPT, Perplexity, Claude &amp; Google AIO
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-lime-core" aria-hidden="true" />
+                Remote MCP + CLI + n8n
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-lime-core" aria-hidden="true" />
+                2-Container Docker Self-Host
+              </span>
+            </div>
           </div>
 
           <InstantFreeScan />
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/pricing"
               className="inline-flex items-center gap-2 rounded-xl border border-lime-core/50 bg-lime-core/12 px-4 py-2.5 text-xs font-bold tracking-tight text-lime-bright transition hover:bg-lime-core/20 sm:text-sm"
@@ -205,6 +207,34 @@ export default function HomePage() {
               <GitBranch className="h-3.5 w-3.5 text-lime-core" aria-hidden="true" />
               Self-Host Docker Docs
             </Link>
+          </div>
+
+          {/* Grounded Engine Coverage Strip */}
+          <div
+            aria-label="Grounded AI search engines tracked"
+            className="mt-10 grid grid-cols-2 gap-3 text-left lg:grid-cols-4"
+          >
+            {[
+              { engine: "ChatGPT Search", detail: "OpenAI web_search", badge: "Daily SoV" },
+              { engine: "Perplexity Sonar", detail: "Live citations & rank", badge: "Grounded" },
+              { engine: "Claude Web Search", detail: "Anthropic search tool", badge: "Citations" },
+              { engine: "Google AI Overviews", detail: "SERP AIO extraction", badge: "SERP + AIO" },
+            ].map((item) => (
+              <div
+                key={item.engine}
+                className="rounded-xl border border-teal-border/80 bg-teal-surface/55 px-4 py-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-ivory">{item.engine}</span>
+                  <span className="rounded-full border border-lime-core/30 bg-lime-core/10 px-2 py-0.5 font-mono text-[10px] font-medium text-lime-bright">
+                    {item.badge}
+                  </span>
+                </div>
+                <p className="mt-1 font-mono text-[11px] text-ivory-subtle">
+                  {item.detail}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
 

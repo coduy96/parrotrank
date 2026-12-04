@@ -143,7 +143,7 @@ export default async function FreeToolPage({
         dangerouslySetInnerHTML={{ __html: escapeJsonLd(structuredData) }}
       />
 
-      <main id="main-content" className="mx-auto max-w-4xl px-6 py-12 space-y-10">
+      <main id="main-content" className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav
             aria-label="Breadcrumb"

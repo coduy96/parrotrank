@@ -274,7 +274,7 @@ export default async function DocDetailPage({
         dangerouslySetInnerHTML={{ __html: escapeJsonLd(structuredData) }}
       />
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-6 py-10 md:grid-cols-[240px_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:px-8 md:grid-cols-[240px_1fr]">
         <aside className="space-y-4">
           <Link
             href="/docs"

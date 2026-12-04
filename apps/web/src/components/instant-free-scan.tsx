@@ -156,7 +156,7 @@ export function InstantFreeScan() {
     <div
       id="instant-scan"
       aria-busy={loading}
-      className="mt-9 rounded-2xl border border-teal-border bg-teal-surface/85 p-4 shadow-[0_24px_64px_-24px_rgba(2,20,19,0.95)] ring-1 ring-lime-core/10 sm:p-6"
+      className="mx-auto mt-8 max-w-3xl rounded-2xl border border-teal-border bg-teal-surface/85 p-4 text-left shadow-[0_24px_64px_-24px_rgba(2,20,19,0.95)] ring-1 ring-lime-core/10 sm:p-5"
     >
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 font-semibold text-lime-bright">

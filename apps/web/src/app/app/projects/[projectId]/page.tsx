@@ -246,8 +246,8 @@ export default function ProjectDetailPage() {
 
   return (
     <div className="min-h-screen bg-teal-canvas text-ivory">
-      <header className="border-b border-teal-border/80 bg-teal-deep/90 px-6 py-4 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+      <header className="border-b border-teal-border/80 bg-teal-deep/90 px-4 py-4 sm:px-6 lg:px-8 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link
               href="/app"
@@ -301,7 +301,7 @@ export default function ProjectDetailPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {banner ? (
           <div className="mb-6 rounded-lg border border-lime-core/40 bg-lime-core/10 px-4 py-3 text-sm text-lime-bright">
             {banner}
