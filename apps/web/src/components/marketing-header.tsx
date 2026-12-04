@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getParrotRankMode } from "@parrotrank/core";
+import { getParrotRankMode } from "@parrotrank/core/config";
 import { BrandLogo } from "./brand-logo";
 
 export function MarketingHeader() {

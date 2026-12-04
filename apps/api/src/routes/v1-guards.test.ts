@@ -209,3 +209,117 @@ test("actions routes block non-session tokens from HITL approve/reject, prevent 
   assert.equal(enqueueFail.status, 503);
   assert.deepEqual(refunded, [{ wsId: workspaceId, source: "burst" }]);
 });
+
+test("actions routes treat null jobId from enqueueWorkflowJob as failure: refunds quota and rolls back approval", async () => {
+  const projectId = "11111111-2222-4333-8444-555555555555";
+  const actionId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+  const workspaceId = "22222222-3333-4444-8555-666666666666";
+
+  const refunded: Array<{ wsId: string; source: string }> = [];
+  const updatePayloads: Array<Record<string, unknown>> = [];
+
+  const mockDb = {
+    insert() {
+      return {
+        values() {
+          return {
+            async returning() {
+              return [{ id: "run_null_job" }];
+            },
+          };
+        },
+      };
+    },
+    update() {
+      return {
+        set(payload: Record<string, unknown>) {
+          updatePayloads.push(payload);
+          return {
+            where() {
+              const p = Promise.resolve([]);
+              return Object.assign(p, {
+                async returning() {
+                  return [
+                    {
+                      id: actionId,
+                      projectId,
+                      status: "approved",
+                      workflowRunId: "run_null_job",
+                    },
+                  ];
+                },
+              });
+            },
+          };
+        },
+      };
+    },
+  };
+
+  const routes = createActionsRoutes({
+    authMiddleware: async (c, next) => {
+      c.set("authUser", {
+        id: "user_owner",
+        email: "owner@example.com",
+        name: "Owner",
+        authMethod: "session",
+      });
+      await next();
+    },
+    authorizeProjectFn: async () => ({
+      ok: true,
+      project: {
+        id: projectId,
+        workspaceId,
+      } as never,
+      membership: { role: "owner" },
+    }),
+    getDbFn: () =>
+      mockDb as unknown as ReturnType<typeof import("@parrotrank/db").getDb>,
+    consumeQuotaFn: async () => ({
+      allowed: true,
+      source: "monthly",
+      code: "OK",
+    }),
+    refundQuotaFn: async (wsId, source) => {
+      refunded.push({ wsId, source });
+    },
+    enqueueFn: async () => null,
+  });
+
+  // 1. Comparison job where enqueue returns null -> 503, quota refunded, workflow run marked failed
+  const compRes = await routes.request(
+    `/projects/${projectId}/jobs/comparison`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        competitorName: "Rival",
+        targetPath: "content/vs/rival.mdx",
+      }),
+    }
+  );
+  assert.equal(compRes.status, 503);
+  assert.deepEqual(refunded, [{ wsId: workspaceId, source: "monthly" }]);
+  assert.ok(
+    updatePayloads.some((p) => p.status === "failed"),
+    "Expected workflow_runs status to be marked failed on null jobId"
+  );
+
+  // 2. Action approve where enqueue returns null -> 503 and action_queue rolled back to pending_approval
+  updatePayloads.length = 0;
+  const approveRes = await routes.request(
+    `/projects/${projectId}/actions/${actionId}/approve`,
+    { method: "POST" }
+  );
+  assert.equal(approveRes.status, 503);
+  assert.ok(
+    updatePayloads.some(
+      (p) =>
+        p.status === "pending_approval" &&
+        p.approvedBy === null &&
+        p.approvedAt === null
+    ),
+    "Expected action_queue to be rolled back to pending_approval on null jobId"
+  );
+});

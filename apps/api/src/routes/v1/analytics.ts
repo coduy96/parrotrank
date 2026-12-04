@@ -406,7 +406,11 @@ analyticsRoutes.post("/projects/:projectId/jobs/audit", async (c) => {
       projectId,
     });
 
-    if (run && jobId) {
+    if (!jobId) {
+      throw new Error("Failed to enqueue background job");
+    }
+
+    if (run) {
       await db
         .update(workflowRuns)
         .set({ pgBossJobId: jobId })

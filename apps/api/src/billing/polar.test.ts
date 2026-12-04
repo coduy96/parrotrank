@@ -374,3 +374,83 @@ test("POST /workspaces/:id/billing/save-offer supports Polar UUID discounts, one
     }
   }
 });
+
+test("POST /workspaces/:id/billing/save-offer returns 400 when workspace has no active Polar subscription without consuming offer", async () => {
+  const workspaceId = "33333333-4444-4555-8666-777777777777";
+  let polarCalled = false;
+
+  const freeWorkspaceMockDb = {
+    update() {
+      return {
+        set() {
+          return {
+            where() {
+              return {
+                async returning() {
+                  // WHERE polarSubscriptionId IS NOT NULL matches 0 rows for free workspace
+                  return [];
+                },
+              };
+            },
+          };
+        },
+      };
+    },
+    select() {
+      return {
+        from() {
+          return {
+            where() {
+              return {
+                async limit() {
+                  return [
+                    {
+                      workspaceId,
+                      polarSubscriptionId: null,
+                      saveOfferRedeemedAt: null,
+                    },
+                  ];
+                },
+              };
+            },
+          };
+        },
+      };
+    },
+  };
+
+  const routes = createBillingRoutes({
+    getDbFn: () =>
+      freeWorkspaceMockDb as unknown as ReturnType<
+        typeof import("@parrotrank/db").getDb
+      >,
+    applyRetentionDiscountFn: async () => {
+      polarCalled = true;
+      return true;
+    },
+    authMiddleware: async (c, next) => {
+      c.set("authUser", {
+        id: "user_owner",
+        email: "owner@example.com",
+        name: "Owner",
+        authMethod: "session",
+      });
+      await next();
+    },
+    authorizeWorkspaceFn: async () => ({
+      ok: true,
+      membership: { role: "owner" },
+    }),
+  });
+
+  const res = await routes.request(
+    `/workspaces/${workspaceId}/billing/save-offer`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason: "testing free workspace" }),
+    }
+  );
+  assert.equal(res.status, 400);
+  assert.equal(polarCalled, false);
+});

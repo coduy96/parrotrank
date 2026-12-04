@@ -153,7 +153,11 @@ export function createActionsRoutes(deps: ActionsRouteDeps = {}) {
         targetPath: parsed.data.targetPath,
       });
 
-      if (run && jobId) {
+      if (!jobId) {
+        throw new Error("Failed to enqueue background job");
+      }
+
+      if (run) {
         await db
           .update(workflowRuns)
           .set({ pgBossJobId: jobId })
@@ -261,6 +265,10 @@ export function createActionsRoutes(deps: ActionsRouteDeps = {}) {
             workflowRunId: updated.workflowRunId ?? undefined,
           }
         );
+
+        if (!jobId) {
+          throw new Error("Failed to enqueue background job");
+        }
 
         return c.json({ action: updated, pgBossJobId: jobId }, 202);
       } catch {

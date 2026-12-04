@@ -586,12 +586,14 @@ projectsRoutes.post("/projects/:projectId/jobs/sweep", async (c) => {
       projectId,
     });
 
-    if (jobId) {
-      await db
-        .update(workflowRuns)
-        .set({ pgBossJobId: jobId })
-        .where(eq(workflowRuns.id, reservation.run.id));
+    if (!jobId) {
+      throw new Error("Failed to enqueue background job");
     }
+
+    await db
+      .update(workflowRuns)
+      .set({ pgBossJobId: jobId })
+      .where(eq(workflowRuns.id, reservation.run.id));
 
     return c.json({ workflowRun: reservation.run, pgBossJobId: jobId }, 202);
   } catch {

@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
-import { getParrotRankMode, PLAN_LIMITS } from "@parrotrank/core";
+import { getParrotRankMode, PLAN_LIMITS } from "@parrotrank/core/config";
 import { MarketingHeader } from "@/components/marketing-header";
 import { InstantFreeScan } from "@/components/instant-free-scan";
 

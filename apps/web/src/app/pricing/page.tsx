@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Sparkles, Tag, Zap } from "lucide-react";
 import { PolarEmbedCheckout } from "@polar-sh/checkout/embed";
-import { PLAN_LIMITS } from "@parrotrank/core";
+import { PLAN_LIMITS } from "@parrotrank/core/config";
 import { MarketingHeader } from "@/components/marketing-header";
 import { apiFetch, type WorkspaceSummary } from "@/lib/api";
 import { trackDataFastGoal } from "@/components/datafast-script";

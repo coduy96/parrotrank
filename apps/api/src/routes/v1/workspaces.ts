@@ -347,7 +347,9 @@ workspacesRoutes.put("/:workspaceId/secrets", async (c) => {
     return c.json({ error: parsed.error.flatten() }, 400);
   }
 
-  const { encryptedKey, iv } = encryptSecret(parsed.data.apiKey);
+  const { encryptedKey, iv } = encryptSecret(parsed.data.apiKey, {
+    aad: `${workspaceId}:${parsed.data.provider}`,
+  });
   const keyPreview = maskSecret(parsed.data.apiKey);
   const db = getDb();
 

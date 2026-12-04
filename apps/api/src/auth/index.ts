@@ -103,7 +103,7 @@ export const auth = betterAuth({
   },
   plugins: [
     organization({
-      allowUserToCreateOrganization: true,
+      allowUserToCreateOrganization: !isCloudMode(),
       requireEmailVerificationOnInvitation: true,
     }),
   ],

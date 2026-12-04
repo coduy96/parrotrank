@@ -14,7 +14,9 @@ import {
   desc,
   eq,
   getDb,
+  isNotNull,
   isNull,
+  ne,
   workspaceBilling,
 } from "@parrotrank/db";
 import { requireAuth, type AppVariables } from "../../middleware/auth.js";
@@ -198,7 +200,8 @@ export function createBillingRoutes(deps: BillingRouteDeps = {}) {
 
     const db = getDbFn();
 
-    // Atomic one-time redemption guard: prevents concurrent or repeated claims
+    // Atomic one-time redemption guard: requires an active Polar subscription
+    // and prevents concurrent or repeated claims before burning saveOfferRedeemedAt.
     const [claimed] = await db
       .update(workspaceBilling)
       .set({
@@ -208,7 +211,9 @@ export function createBillingRoutes(deps: BillingRouteDeps = {}) {
       .where(
         and(
           eq(workspaceBilling.workspaceId, workspaceId),
-          isNull(workspaceBilling.saveOfferRedeemedAt)
+          isNull(workspaceBilling.saveOfferRedeemedAt),
+          isNotNull(workspaceBilling.polarSubscriptionId),
+          ne(workspaceBilling.polarSubscriptionId, "")
         )
       )
       .returning();
@@ -217,6 +222,7 @@ export function createBillingRoutes(deps: BillingRouteDeps = {}) {
       const [existing] = await db
         .select({
           workspaceId: workspaceBilling.workspaceId,
+          polarSubscriptionId: workspaceBilling.polarSubscriptionId,
           saveOfferRedeemedAt: workspaceBilling.saveOfferRedeemedAt,
         })
         .from(workspaceBilling)
@@ -227,6 +233,24 @@ export function createBillingRoutes(deps: BillingRouteDeps = {}) {
         return c.json(
           { error: "No billing record found for this workspace." },
           404
+        );
+      }
+      if (existing.saveOfferRedeemedAt) {
+        return c.json(
+          {
+            error:
+              "Retention save offer has already been redeemed for this workspace.",
+          },
+          409
+        );
+      }
+      if (!existing.polarSubscriptionId?.trim()) {
+        return c.json(
+          {
+            error:
+              "An active Polar subscription is required to redeem the retention save offer.",
+          },
+          400
         );
       }
       return c.json(

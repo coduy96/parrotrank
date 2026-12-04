@@ -83,8 +83,7 @@ BRAND MEMORY:
 COMPARISON PAGES & APPROVAL QUEUE:
   parrotrank page generate --project <slug-or-id> --competitor "RankSpot" [--type comparison|alternative] [--json]
   parrotrank actions list --project <slug-or-id> [--status pending_approval] [--json]
-  parrotrank actions approve <action-id> --project <slug-or-id> [--json]
-  parrotrank actions reject <action-id> --project <slug-or-id> [--json]
+  parrotrank actions approve|reject  (Human-in-the-Loop only: review & approve/reject queued PRs via the web dashboard at /app; CLI/OAuth/API key tokens are rejected with 403)
 
 GLOBAL FLAGS:
   --api-url <url>   Override ParrotRank API base URL (or set PARROTRANK_API_URL)
