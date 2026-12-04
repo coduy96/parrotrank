@@ -18,15 +18,28 @@ export const metadata: Metadata = {
     canonical: "/pricing",
   },
   openGraph: {
+    type: "website",
+    siteName: "ParrotRank",
+    locale: "en_US",
     url: "/pricing",
     title: "ParrotRank Pricing — Cloud Plans & Free Self-Hosted AEO",
     description:
       "Start a 7-day free trial on ParrotRank Cloud ($39 Starter, $99 Growth, $249 Agency) with bundled LLM telemetry, or self-host free forever under AGPLv3.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "ParrotRank — Open-Source Agentic AI Search & SEO Engine",
+      },
+    ],
   },
   twitter: {
+    card: "summary_large_image",
     title: "ParrotRank Pricing — Cloud Plans & Free Self-Hosted AEO",
     description:
       "Predictable Cloud plans with all 4 AI search engines bundled, or self-host free forever in 2 Docker containers.",
+    images: ["/twitter-image"],
   },
 };
 

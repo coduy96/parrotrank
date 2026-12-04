@@ -28,7 +28,28 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
+    type: "website",
+    siteName: "ParrotRank",
+    locale: "en_US",
     url: "/",
+    title: "ParrotRank — Open-Source Agentic AI Search & SEO Engine",
+    description:
+      "Track ChatGPT, Perplexity, Claude & Google AI Overview citations daily, uncover off-site citation gaps, serve dynamic /llms.txt, and ship fixes via MCP, CLI & GitHub PRs.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "ParrotRank — Open-Source Agentic AI Search & SEO Engine",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ParrotRank — Open-Source Agentic AI Search & SEO Engine",
+    description:
+      "Track ChatGPT, Perplexity, Claude & Google AI Overview citations daily and let AI agents ship verified AEO fixes via GitHub PRs.",
+    images: ["/twitter-image"],
   },
 };
 
