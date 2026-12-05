@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    creator: "@parrotrank",
+    creator: "@CoDuy96",
     title: "ParrotRank AI Agent Integrations (15 Platforms) | ParrotRank",
     description:
       "15 verified MCP, CLI, SKILL.md, and n8n integrations for AI Search Visibility (AEO/GEO) with zero secrets in LLM prompt context.",

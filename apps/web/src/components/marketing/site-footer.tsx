@@ -206,6 +206,14 @@ export function SiteFooter() {
             >
               GitHub
             </a>
+            <a
+              href="https://x.com/CoDuy96"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition hover:text-ink"
+            >
+              X (@CoDuy96)
+            </a>
             <Link href="/privacy" className="transition hover:text-ink">
               Privacy Policy
             </Link>

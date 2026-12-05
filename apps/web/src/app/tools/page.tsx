@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    creator: "@parrotrank",
+    creator: "@CoDuy96",
     title: "Free AEO & AI Search Optimization Tools | ParrotRank",
     description:
       "Diagnose why ChatGPT, Perplexity, and Claude cite competitors instead of your brand with 5 free AEO tools.",

@@ -88,7 +88,7 @@ export const metadata: Metadata = {
     title: "ParrotRank — Open-Source Agentic AI Search & SEO Engine",
     description:
       "Track ChatGPT, Perplexity, Claude & Google AI Overviews daily and let AI agents ship verified AEO fixes via GitHub PRs.",
-    creator: "@parrotrank",
+    creator: "@CoDuy96",
   },
 };
 
@@ -108,7 +108,7 @@ const STRUCTURED_DATA = {
       },
       description:
         "Open-source (AGPLv3), agent-first AI Search Visibility (AEO/GEO) & SEO Growth Engine.",
-      sameAs: ["https://github.com/coduy96/parrotrank"],
+      sameAs: ["https://github.com/coduy96/parrotrank", "https://x.com/CoDuy96"],
       knowsAbout: [
         "Answer Engine Optimization (AEO)",
         "Generative Engine Optimization (GEO)",

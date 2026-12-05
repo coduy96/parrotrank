@@ -187,7 +187,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      creator: "@parrotrank",
+      creator: "@CoDuy96",
       title: `${doc.title} | ParrotRank Docs`,
       description: doc.summary,
       images: ["/twitter-image"],

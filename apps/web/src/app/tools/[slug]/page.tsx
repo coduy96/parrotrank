@@ -52,7 +52,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      creator: "@parrotrank",
+      creator: "@CoDuy96",
       title: `${tool.name} (Free Tool) | ParrotRank`,
       description: tool.tagline,
       images: ["/twitter-image"],

@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    creator: "@parrotrank",
+    creator: "@CoDuy96",
     title: "ParrotRank Documentation — Self-Host, MCP, CLI, Edge & REST API",
     description:
       "Complete developer guides for Docker self-hosting, Remote MCP, parrotrank CLI, @parrotrank/edge, n8n, and REST API v1.",
