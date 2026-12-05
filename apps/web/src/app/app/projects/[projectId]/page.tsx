@@ -110,7 +110,9 @@ export default function ProjectDetailPage() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to load project";
       if (msg.includes("Unauthorized") || msg.includes("401")) {
-        router.push("/auth");
+        router.push(
+          `/auth?next=${encodeURIComponent(`/app/projects/${projectId}`)}`
+        );
         return;
       }
       setError(msg);

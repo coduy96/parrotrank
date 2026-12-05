@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { organization } from "better-auth/plugins";
-import { isCloudMode } from "@parrotrank/core";
+import { inspectAuthProviders, isCloudMode } from "@parrotrank/core";
 import { getDb } from "@parrotrank/db";
 import * as schema from "@parrotrank/db/schema";
 
@@ -40,42 +40,119 @@ export function resolveBetterAuthSecret(
   return secret || DEV_FALLBACK_AUTH_SECRET;
 }
 
-const socialProviders: Record<string, { clientId: string; clientSecret: string }> =
-  {};
-
-if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
-  socialProviders.github = {
-    clientId: process.env.GITHUB_CLIENT_ID,
-    clientSecret: process.env.GITHUB_CLIENT_SECRET,
+export interface SocialProviderConfigs {
+  github?: {
+    clientId: string;
+    clientSecret: string;
+  };
+  google?: {
+    clientId: string;
+    clientSecret: string;
+    prompt: "select_account";
   };
 }
 
-if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-  socialProviders.google = {
-    clientId: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-  };
+/**
+ * Resolves configured Google and GitHub OAuth social providers from environment variables.
+ */
+export function resolveSocialProviders(
+  env: Record<string, string | undefined> = process.env
+): SocialProviderConfigs {
+  const availability = inspectAuthProviders(env);
+  const providers: SocialProviderConfigs = {};
+
+  if (availability.github) {
+    providers.github = {
+      clientId: env.GITHUB_CLIENT_ID!.trim(),
+      clientSecret: env.GITHUB_CLIENT_SECRET!.trim(),
+    };
+  }
+
+  if (availability.google) {
+    providers.google = {
+      clientId: env.GOOGLE_CLIENT_ID!.trim(),
+      clientSecret: env.GOOGLE_CLIENT_SECRET!.trim(),
+      prompt: "select_account",
+    };
+  }
+
+  return providers;
 }
 
-const trustedOrigins = Array.from(
-  new Set(
-    [
-      process.env.NEXT_PUBLIC_APP_URL,
-      process.env.BETTER_AUTH_URL,
-      ...(process.env.NODE_ENV !== "production"
-        ? ["http://localhost:3000", "http://localhost:4000"]
-        : []),
-    ]
-      .filter((v): v is string => Boolean(v?.trim()))
-      .map((v) => v.trim().replace(/\/+$/, ""))
-  )
-);
+/**
+ * Resolves Better Auth trusted origins across app URL, auth URL, extra CORS origins, and local dev.
+ */
+export function resolveTrustedOrigins(
+  env: Record<string, string | undefined> = process.env
+): string[] {
+  const extraCorsOrigins = (env.CORS_ORIGINS ?? "")
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+
+  return Array.from(
+    new Set(
+      [
+        env.NEXT_PUBLIC_APP_URL,
+        env.BETTER_AUTH_URL,
+        ...extraCorsOrigins,
+        ...(env.NODE_ENV !== "production"
+          ? [
+              "http://localhost:3000",
+              "http://localhost:4000",
+              "http://127.0.0.1:3000",
+              "http://127.0.0.1:4000",
+            ]
+          : []),
+      ]
+        .filter((v): v is string => Boolean(v?.trim()))
+        .map((v) => v.trim().replace(/\/+$/, ""))
+    )
+  );
+}
+
+/**
+ * Resolves the ParrotRank web /auth URL where Better Auth routes OAuth callback errors.
+ */
+export function resolveAuthErrorUrl(
+  env: Record<string, string | undefined> = process.env
+): string {
+  const appOrigin = (
+    env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000"
+  ).replace(/\/+$/, "");
+  return `${appOrigin}/auth`;
+}
+
+export const AUTH_BEHAVIOR_CONFIG = {
+  emailAndPassword: {
+    enabled: false,
+  },
+  session: {
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24,
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60,
+    },
+  },
+  account: {
+    encryptOAuthTokens: true,
+    updateAccountOnSignIn: true,
+    accountLinking: {
+      enabled: true,
+      requireLocalEmailVerified: true,
+    },
+  },
+} as const;
 
 export const auth = betterAuth({
   appName: "ParrotRank",
-  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:4000",
+  baseURL: (process.env.BETTER_AUTH_URL?.trim() || "http://localhost:4000").replace(
+    /\/+$/,
+    ""
+  ),
   secret: resolveBetterAuthSecret(),
-  trustedOrigins,
+  trustedOrigins: resolveTrustedOrigins(),
   database: drizzleAdapter(getDb(), {
     provider: "pg",
     schema: {
@@ -88,11 +165,15 @@ export const auth = betterAuth({
       invitation: schema.invitation,
     },
   }),
-  emailAndPassword: {
-    enabled: true,
-    autoSignIn: true,
+  emailAndPassword: AUTH_BEHAVIOR_CONFIG.emailAndPassword,
+  socialProviders: resolveSocialProviders(),
+  session: AUTH_BEHAVIOR_CONFIG.session,
+  account: {
+    ...AUTH_BEHAVIOR_CONFIG.account,
   },
-  socialProviders,
+  onAPIError: {
+    errorURL: resolveAuthErrorUrl(),
+  },
   user: {
     additionalFields: {
       icpSegment: {

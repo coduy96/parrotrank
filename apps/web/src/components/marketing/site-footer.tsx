@@ -148,9 +148,17 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-teal-border/70 pt-6 text-[11px] text-ivory-subtle sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} ParrotRank · Open-Source AGPLv3 License.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p>
+              © {new Date().getFullYear()} ParrotRank · Open-Source AGPLv3 License.
+            </p>
+            <Link href="/privacy" className="transition hover:text-lime-bright">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="transition hover:text-lime-bright">
+              Terms of Service
+            </Link>
+          </div>
           <p className="font-mono">
             Human-in-the-loop GitHub PRs · Zero raw API keys in LLM context
           </p>

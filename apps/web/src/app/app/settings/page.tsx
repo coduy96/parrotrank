@@ -12,8 +12,10 @@ import {
   EyeOff,
   KeyRound,
   Loader2,
+  LogOut,
   Shield,
   Trash2,
+  UserCheck,
   X,
 } from "lucide-react";
 import {
@@ -22,7 +24,10 @@ import {
   type ProviderStatus,
   type WorkspaceSummary,
 } from "@/lib/api";
+import { API_URL, authClient } from "@/lib/auth-client";
 import {
+  buildAuthRedirectUrl,
+  formatAuthErrorMessage,
   formatPlanLabel,
   isFreeCloudWorkspace,
   isInactiveCloudSubscription,
@@ -33,13 +38,27 @@ import { CopyButton } from "@/components/app/copy-button";
 import { EmptyState } from "@/components/app/empty-state";
 import { SettingsSkeleton } from "@/components/app/skeletons";
 import { StatusBanner } from "@/components/app/status-banner";
+import { UserIdentityCard } from "@/components/app/user-badge";
+import { GitHubIcon, GoogleIcon } from "@/components/auth/social-icons";
 
 export default function SettingsPage() {
   const router = useRouter();
+  const { data: sessionData } = authClient.useSession();
+  const currentUser = sessionData?.user ?? null;
+
   const [mode, setMode] = useState<string>("self_hosted");
   const [workspace, setWorkspace] = useState<WorkspaceSummary | null>(null);
   const [providers, setProviders] = useState<ProviderStatus[]>([]);
   const [apiKeys, setApiKeys] = useState<ApiKeySummary[]>([]);
+  const [linkedProviders, setLinkedProviders] = useState<string[]>([]);
+  const [availableOAuth, setAvailableOAuth] = useState<{
+    google: boolean;
+    github: boolean;
+  }>({ google: false, github: false });
+  const [linkingProvider, setLinkingProvider] = useState<
+    "google" | "github" | null
+  >(null);
+  const [signingOut, setSigningOut] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const [draftKeys, setDraftKeys] = useState<Record<string, string>>({});
@@ -59,9 +78,10 @@ export default function SettingsPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const loadAll = useCallback(
+    async (initialError: string | null = null) => {
+      setLoading(true);
+      setError(initialError);
     try {
       const wsRes = await apiFetch<{
         mode?: string;
@@ -75,20 +95,38 @@ export default function SettingsPage() {
       }
       setWorkspace(active);
 
-      const [secRes, keysRes] = await Promise.all([
+      const [secRes, keysRes, accountsRes, authProvidersRes] = await Promise.all([
         apiFetch<{ providers: ProviderStatus[] }>(
           `/v1/workspaces/${active.id}/secrets`
         ),
         apiFetch<{ apiKeys: ApiKeySummary[] }>(
           `/v1/workspaces/${active.id}/api-keys`
         ),
+        authClient.listAccounts().catch(() => ({ data: null })),
+        fetch(`${API_URL}/v1/public/auth-providers`, {
+          method: "GET",
+          credentials: "include",
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
       ]);
       setProviders(secRes.providers);
       setApiKeys(keysRes.apiKeys);
+      if (Array.isArray(accountsRes?.data)) {
+        setLinkedProviders(
+          accountsRes.data.map((a: { providerId: string }) => a.providerId)
+        );
+      }
+      if (authProvidersRes?.providers) {
+        setAvailableOAuth({
+          google: Boolean(authProvidersRes.providers.google),
+          github: Boolean(authProvidersRes.providers.github),
+        });
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to load";
       if (msg.includes("Unauthorized") || msg.includes("401")) {
-        router.push("/auth");
+        router.push("/auth?next=/app/settings");
         return;
       }
       setError(msg);
@@ -121,8 +159,53 @@ export default function SettingsPage() {
   }, []);
 
   useEffect(() => {
-    void loadAll();
+    const params = new URLSearchParams(window.location.search);
+    const errCode = params.get("error");
+    const errDesc = params.get("error_description");
+    const initialError =
+      errCode || errDesc ? formatAuthErrorMessage(errCode, errDesc) : null;
+    if (!initialError && params.get("linked") === "1") {
+      setMessage("OAuth sign-in provider linked to your account.");
+    }
+    void loadAll(initialError);
   }, [loadAll]);
+
+  const handleLinkProvider = useCallback(async (provider: "google" | "github") => {
+    setLinkingProvider(provider);
+    setError(null);
+    setMessage(null);
+    try {
+      const origin = window.location.origin;
+      const res = await authClient.linkSocial({
+        provider,
+        callbackURL: buildAuthRedirectUrl(origin, "/app/settings?linked=1"),
+        errorCallbackURL: buildAuthRedirectUrl(origin, "/app/settings"),
+      });
+      if (res?.error) {
+        throw new Error(
+          res.error.message ?? `Failed to link ${provider} account.`
+        );
+      }
+      if (!res?.data?.url) {
+        setLinkingProvider(null);
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : `Unable to connect ${provider}`
+      );
+      setLinkingProvider(null);
+    }
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+      router.push("/auth");
+    } finally {
+      setSigningOut(false);
+    }
+  }, [router]);
 
   useEffect(() => {
     if (!showCancelModal) return;
@@ -742,6 +825,112 @@ export default function SettingsPage() {
                 </div>
               ) : null}
             </section>
+
+            {/* Account & Connected OAuth Sign-In */}
+            {currentUser ? (
+              <section
+                aria-labelledby="account-signin-heading"
+                className="mt-8 rounded-xl border border-teal-border bg-teal-surface/75 p-5 sm:p-6"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <h2
+                      id="account-signin-heading"
+                      className="flex items-center gap-2 text-sm font-semibold tracking-tight text-ivory"
+                    >
+                      <UserCheck
+                        className="h-4 w-4 text-lime-bright"
+                        aria-hidden="true"
+                      />
+                      Account &amp; Connected Sign-In
+                    </h2>
+                    <p className="mt-1 text-xs text-ivory-muted">
+                      Passwordless OAuth authentication. Link Google and GitHub
+                      when both share your verified email.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={signingOut}
+                    onClick={() => void handleSignOut()}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-teal-border bg-teal-deep px-3 py-1.5 text-xs font-medium text-ivory-muted transition hover:border-lime-core/50 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70 disabled:opacity-50"
+                  >
+                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                    {signingOut ? "Signing out..." : "Sign out"}
+                  </button>
+                </div>
+
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  <UserIdentityCard user={currentUser} className="p-3" />
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {(
+                      [
+                        {
+                          id: "google",
+                          label: "Google",
+                          available: availableOAuth.google,
+                          icon: <GoogleIcon className="h-4 w-4 shrink-0" />,
+                        },
+                        {
+                          id: "github",
+                          label: "GitHub",
+                          available: availableOAuth.github,
+                          icon: <GitHubIcon className="h-4 w-4 shrink-0" />,
+                        },
+                      ] as const
+                    ).map((item) => {
+                      const isConnected = linkedProviders.includes(item.id);
+                      if (isConnected) {
+                        return (
+                          <span
+                            key={item.id}
+                            className="inline-flex items-center gap-2 rounded-lg border border-lime-core/40 bg-lime-core/10 px-3 py-2 text-xs font-semibold text-lime-bright"
+                          >
+                            {item.icon}
+                            <span>{item.label} connected</span>
+                          </span>
+                        );
+                      }
+                      if (!item.available) {
+                        return (
+                          <span
+                            key={item.id}
+                            className="inline-flex items-center gap-2 rounded-lg border border-teal-border bg-teal-deep/70 px-3 py-2 text-xs text-ivory-subtle"
+                          >
+                            {item.icon}
+                            <span>{item.label} unavailable</span>
+                          </span>
+                        );
+                      }
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={linkingProvider !== null}
+                          onClick={() => void handleLinkProvider(item.id)}
+                          className="inline-flex items-center gap-2 rounded-lg border border-teal-border bg-teal-deep px-3 py-2 text-xs font-semibold text-ivory transition hover:border-lime-core/60 hover:text-lime-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70 disabled:opacity-50"
+                        >
+                          {linkingProvider === item.id ? (
+                            <Loader2
+                              className="h-4 w-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            item.icon
+                          )}
+                          <span>
+                            {linkingProvider === item.id
+                              ? `Connecting ${item.label}...`
+                              : `Connect ${item.label}`}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+            ) : null}
           </>
         )}
       </div>

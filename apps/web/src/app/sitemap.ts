@@ -24,6 +24,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${base}/privacy`,
+      lastModified: SITE_UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
+      url: `${base}/terms`,
+      lastModified: SITE_UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
       url: `${base}/tools`,
       lastModified: SITE_UPDATED_AT,
       changeFrequency: "weekly",

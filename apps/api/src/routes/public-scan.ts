@@ -5,6 +5,8 @@ import {
   extractJsonLdTypes,
   findBlockedAiBots,
   generateComparisonPage,
+  getParrotRankMode,
+  inspectAuthProviders,
   publicDomainSchema,
   runTechnicalAeoAudit,
   SafeFetchError,
@@ -460,6 +462,21 @@ export function createPublicScanRoutes(deps: PublicScanRouteDeps = {}) {
       slug: generated.slug,
       filePath: generated.filePath,
       markdownContent: generated.markdownContent,
+    });
+  });
+
+  /**
+   * Public Auth Config: exposes enabled OAuth social login providers without secrets.
+   */
+  routes.get("/public/auth-providers", (c) => {
+    const availability = inspectAuthProviders();
+    c.header("Cache-Control", "no-store");
+    return c.json({
+      mode: getParrotRankMode(),
+      providers: {
+        google: availability.google,
+        github: availability.github,
+      },
     });
   });
 

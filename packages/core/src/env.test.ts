@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateRuntimeEnv } from "./env.js";
+import { inspectAuthProviders, validateRuntimeEnv } from "./env.js";
 
 const VALID_ENV: Record<string, string> = {
   NODE_ENV: "production",
@@ -67,4 +67,37 @@ test("validateRuntimeEnv warns (does not fail) on placeholder secrets in develop
   assert.equal(report.ok, true);
   assert.ok(report.warnings.some((w) => w.includes("BETTER_AUTH_SECRET")));
   assert.ok(report.warnings.some((w) => w.includes("ENCRYPTION_KEY")));
+});
+
+test("inspectAuthProviders and validateRuntimeEnv track complete and partial Google/GitHub OAuth configs", () => {
+  const empty = inspectAuthProviders({});
+  assert.equal(empty.google, false);
+  assert.equal(empty.github, false);
+  assert.deepEqual(empty.configured, []);
+  assert.deepEqual(empty.partialProviders, []);
+
+  const partialReport = validateRuntimeEnv({
+    ...VALID_ENV,
+    GOOGLE_CLIENT_ID: "google-id-only",
+    GITHUB_CLIENT_SECRET: "github-secret-only",
+  });
+  assert.equal(partialReport.ok, true);
+  assert.deepEqual(partialReport.configuredAuthProviders, []);
+  assert.ok(
+    partialReport.warnings.some((w) => w.includes("GOOGLE_CLIENT_ID"))
+  );
+  assert.ok(
+    partialReport.warnings.some((w) => w.includes("GITHUB_CLIENT_ID"))
+  );
+
+  const fullReport = validateRuntimeEnv({
+    ...VALID_ENV,
+    GOOGLE_CLIENT_ID: " g-id ",
+    GOOGLE_CLIENT_SECRET: " g-secret ",
+    GITHUB_CLIENT_ID: " gh-id ",
+    GITHUB_CLIENT_SECRET: " gh-secret ",
+  });
+  assert.equal(fullReport.ok, true);
+  assert.equal(fullReport.warnings.length, 0);
+  assert.deepEqual(fullReport.configuredAuthProviders, ["google", "github"]);
 });

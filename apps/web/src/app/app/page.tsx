@@ -39,6 +39,7 @@ import {
   WorkspaceBadgeSkeleton,
 } from "@/components/app/skeletons";
 import { StatusBanner } from "@/components/app/status-banner";
+import { UserIdentityCard } from "@/components/app/user-badge";
 
 function normalizeDomain(raw: string): string {
   const trimmed = raw.trim().toLowerCase();
@@ -53,6 +54,9 @@ const DOMAIN_PATTERN =
 export default function DashboardPage() {
   const router = useRouter();
   const nameInputRef = useRef<HTMLInputElement | null>(null);
+
+  const { data: sessionData } = authClient.useSession();
+  const currentUser = sessionData?.user ?? null;
 
   const [mode, setMode] = useState<string>("self_hosted");
   const [workspace, setWorkspace] = useState<WorkspaceSummary | null>(null);
@@ -319,6 +323,7 @@ export default function DashboardPage() {
               </Link>
             </nav>
             {planSummaryCard}
+            {currentUser ? <UserIdentityCard user={currentUser} /> : null}
             <button
               type="button"
               disabled={signingOut}
@@ -370,6 +375,7 @@ export default function DashboardPage() {
 
         <div className="space-y-2.5 border-t border-teal-border/80 pt-4">
           {planSummaryCard}
+          {currentUser ? <UserIdentityCard user={currentUser} /> : null}
           <button
             type="button"
             disabled={signingOut}

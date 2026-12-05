@@ -1,111 +1,157 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  CheckCircle2,
-  Eye,
-  EyeOff,
+  ArrowRight,
   Loader2,
   Lock,
   ShieldCheck,
 } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
-import { getSafeNextPath } from "@/lib/url-safety";
+import { API_URL, authClient } from "@/lib/auth-client";
+import {
+  buildAuthRedirectUrl,
+  formatAuthErrorMessage,
+  getSafeNextPath,
+} from "@/lib/url-safety";
 import { BrandLogo } from "@/components/brand-logo";
 import { StatusBanner } from "@/components/app/status-banner";
+import { GitHubIcon, GoogleIcon } from "@/components/auth/social-icons";
 
-type AuthMode = "signup" | "signin";
+type SocialProviderId = "google" | "github";
+
+interface ProvidersAvailability {
+  loaded: boolean;
+  mode: string;
+  google: boolean;
+  github: boolean;
+}
 
 export default function AuthPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<AuthMode>("signup");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [nextPath, setNextPath] = useState<string>("/app");
+  const [error, setError] = useState<string | null>(null);
+  const [loadingProvider, setLoadingProvider] =
+    useState<SocialProviderId | null>(null);
+  const [redirectingSession, setRedirectingSession] = useState(false);
+  const [providers, setProviders] = useState<ProvidersAvailability>({
+    loaded: false,
+    mode: process.env.NEXT_PUBLIC_PARROTRANK_MODE ?? "self_hosted",
+    google: true,
+    github: true,
+  });
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const safeNext = getSafeNextPath(params.get("next"), "/app");
     setNextPath(safeNext);
-    const requestedMode = params.get("mode");
-    if (requestedMode === "signin" || requestedMode === "signup") {
-      setMode(requestedMode);
-    } else if (safeNext.startsWith("/oauth/consent")) {
-      setMode("signin");
+
+    const errCode = params.get("error");
+    const errDesc = params.get("error_description");
+    if (errCode || errDesc) {
+      setError(formatAuthErrorMessage(errCode, errDesc));
     }
-  }, []);
 
-  const switchMode = useCallback((nextMode: AuthMode) => {
-    setMode(nextMode);
-    setError(null);
-  }, []);
+    let cancelled = false;
+    const controller = new AbortController();
 
-  const handleTabKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLButtonElement>) => {
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        e.preventDefault();
-        const nextMode: AuthMode = mode === "signup" ? "signin" : "signup";
-        switchMode(nextMode);
-        document.getElementById(`auth-tab-${nextMode}`)?.focus();
-      }
-    },
-    [mode, switchMode]
-  );
-
-  const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      setError(null);
-
-      const trimmedEmail = email.trim();
-      if (!trimmedEmail) {
-        setError("Please enter your work email.");
-        return;
-      }
-      if (password.length < 8) {
-        setError("Password must be at least 8 characters.");
-        return;
-      }
-
-      setLoading(true);
+    async function loadAuthContext() {
+      // Discover enabled OAuth providers from API without exposing secrets.
       try {
-        if (mode === "signup") {
-          const res = await authClient.signUp.email({
-            email: trimmedEmail,
-            password,
-            name: name.trim() || trimmedEmail.split("@")[0] || "Builder",
+        const res = await fetch(`${API_URL}/v1/public/auth-providers`, {
+          method: "GET",
+          credentials: "include",
+          signal: controller.signal,
+        });
+        if (res.ok && !cancelled) {
+          const data = (await res.json()) as {
+            mode?: string;
+            providers?: { google?: boolean; github?: boolean };
+          };
+          setProviders({
+            loaded: true,
+            mode: data.mode ?? "self_hosted",
+            google: Boolean(data.providers?.google),
+            github: Boolean(data.providers?.github),
           });
-          if (res.error) throw new Error(res.error.message ?? "Sign up failed");
-        } else {
-          const res = await authClient.signIn.email({
-            email: trimmedEmail,
-            password,
-          });
-          if (res.error) throw new Error(res.error.message ?? "Sign in failed");
         }
-        const nextTarget =
-          typeof window !== "undefined"
-            ? new URLSearchParams(window.location.search).get("next")
-            : null;
-        router.push(getSafeNextPath(nextTarget, "/app"));
+      } catch {
+        // Keep optimistic UI state if discovery call is aborted or temporarily unavailable.
+      }
+
+      // Skip auto-redirect when surfacing an explicit OAuth callback error.
+      if (errCode || errDesc) return;
+
+      try {
+        const session = await authClient.getSession();
+        if (!cancelled && session.data?.user) {
+          setRedirectingSession(true);
+          router.replace(safeNext);
+        }
+      } catch {
+        // Ignore transient session lookup issues on unauthenticated visit.
+      }
+    }
+
+    void loadAuthContext();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [router]);
+
+  const handleSocialSignIn = useCallback(
+    async (provider: SocialProviderId) => {
+      setError(null);
+      setLoadingProvider(provider);
+
+      try {
+        const origin = window.location.origin;
+        const callbackURL = buildAuthRedirectUrl(origin, nextPath, "/app");
+        const errorPath =
+          nextPath !== "/app"
+            ? `/auth?next=${encodeURIComponent(nextPath)}`
+            : "/auth";
+        const errorCallbackURL = buildAuthRedirectUrl(origin, errorPath, "/auth");
+
+        const res = await authClient.signIn.social({
+          provider,
+          callbackURL,
+          errorCallbackURL,
+        });
+
+        if (res?.error) {
+          throw new Error(
+            res.error.message ?? `Unable to continue with ${provider}.`
+          );
+        }
+
+        if (!res?.data?.url) {
+          setLoadingProvider(null);
+        }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Authentication failed");
-      } finally {
-        setLoading(false);
+        const message =
+          err instanceof Error
+            ? err.message
+            : "Authentication could not be started.";
+        setError(
+          message.toLowerCase().includes("provider not found")
+            ? formatAuthErrorMessage("provider_not_found")
+            : message
+        );
+        setLoadingProvider(null);
       }
     },
-    [email, mode, name, password, router]
+    [nextPath]
   );
 
   const isOAuthReturn = nextPath.startsWith("/oauth/consent");
-  const passwordMeetsLength = password.length >= 8;
+  const noProvidersConfigured =
+    providers.loaded && !providers.google && !providers.github;
+  const isBusy = loadingProvider !== null || redirectingSession;
 
   return (
     <main
@@ -147,213 +193,120 @@ export default function AuthPage() {
             </div>
           ) : null}
 
-          {/* Mode Switcher Tabs */}
-          <div
-            role="tablist"
-            aria-label="Authentication mode"
-            className="mb-6 grid grid-cols-2 rounded-xl border border-teal-border bg-teal-deep p-1"
-          >
-            {(
-              [
-                { id: "signup", label: "Create Account" },
-                { id: "signin", label: "Sign In" },
-              ] as const
-            ).map((tab) => {
-              const selected = mode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  id={`auth-tab-${tab.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  aria-controls="auth-form-panel"
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => switchMode(tab.id)}
-                  onKeyDown={handleTabKeyDown}
-                  className={`rounded-lg py-2 text-xs font-semibold tracking-tight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70 ${
-                    selected
-                      ? "bg-teal-surface text-ivory ring-1 ring-teal-border"
-                      : "text-ivory-muted hover:text-ivory"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          <h1 className="text-2xl font-bold tracking-[-0.03em] text-ivory">
+            {isOAuthReturn
+              ? "Authorize agent access"
+              : "Sign in to ParrotRank"}
+          </h1>
+          <p className="mt-1.5 text-sm leading-relaxed text-ivory-muted">
+            One-click passwordless sign-in with Google or GitHub. Your workspace
+            is created automatically on first login.
+          </p>
 
-          <div
-            id="auth-form-panel"
-            role="tabpanel"
-            aria-labelledby={`auth-tab-${mode}`}
-          >
-            <h1 className="text-2xl font-bold tracking-[-0.03em] text-ivory">
-              {mode === "signup" ? "Create your workspace" : "Welcome back"}
-            </h1>
-            <p className="mt-1 text-sm text-ivory-muted">
-              {mode === "signup"
-                ? "Start monitoring AI search visibility and off-site citations."
-                : "Sign in to manage projects, prompts, and agent keys."}
-            </p>
+          {redirectingSession ? (
+            <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-lime-core/35 bg-lime-core/10 px-4 py-4 text-xs font-medium text-lime-bright">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>Already signed in — redirecting to your workspace...</span>
+            </div>
+          ) : null}
 
-            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-              {mode === "signup" ? (
-                <div>
-                  <label
-                    htmlFor="auth-name"
-                    className="block text-xs font-medium text-ivory-muted"
-                  >
-                    Full name
-                  </label>
-                  <input
-                    id="auth-name"
-                    type="text"
-                    required
-                    autoComplete="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Ada Lovelace"
-                    className="mt-1.5 w-full rounded-lg border border-teal-border bg-teal-deep px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
-                  />
-                </div>
-              ) : null}
+          {error ? (
+            <StatusBanner
+              variant="error"
+              message={error}
+              onDismiss={() => setError(null)}
+              className="mt-5"
+            />
+          ) : null}
 
-              <div>
-                <label
-                  htmlFor="auth-email"
-                  className="block text-xs font-medium text-ivory-muted"
-                >
-                  Work email
-                </label>
-                <input
-                  id="auth-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="founder@company.com"
-                  className="mt-1.5 w-full rounded-lg border border-teal-border bg-teal-deep px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
-                />
-              </div>
+          {noProvidersConfigured ? (
+            <StatusBanner
+              variant="warning"
+              message={
+                providers.mode === "cloud"
+                  ? "OAuth sign-in is temporarily unavailable while providers are being configured."
+                  : `No OAuth providers configured yet. Add GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET or GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET to .env (callback URLs: ${API_URL}/api/auth/callback/google and ${API_URL}/api/auth/callback/github).`
+              }
+              className="mt-5"
+            />
+          ) : null}
 
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="auth-password"
-                    className="block text-xs font-medium text-ivory-muted"
-                  >
-                    Password
-                  </label>
-                  {mode === "signup" && password.length > 0 ? (
-                    <span
-                      className={`inline-flex items-center gap-1 font-mono text-[11px] ${
-                        passwordMeetsLength
-                          ? "text-lime-bright"
-                          : "text-beak-amber"
-                      }`}
-                    >
-                      {passwordMeetsLength ? (
-                        <CheckCircle2
-                          className="h-3 w-3"
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                      {passwordMeetsLength
-                        ? "8+ characters"
-                        : `${8 - password.length} more needed`}
-                    </span>
-                  ) : null}
-                </div>
-                <div className="relative mt-1.5">
-                  <input
-                    id="auth-password"
-                    type={showPassword ? "text" : "password"}
-                    required
-                    minLength={8}
-                    autoComplete={
-                      mode === "signup" ? "new-password" : "current-password"
-                    }
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 8 characters"
-                    className="w-full rounded-lg border border-teal-border bg-teal-deep py-2.5 pl-3.5 pr-10 text-sm text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-ivory-subtle transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {error ? (
-                <StatusBanner
-                  variant="error"
-                  message={error}
-                  onDismiss={() => setError(null)}
-                />
-              ) : null}
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="bg-lime-gradient inline-flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-bold tracking-tight text-teal-deep transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:opacity-50"
-              >
-                {loading ? (
+          <div className="mt-6 space-y-3">
+            <button
+              type="button"
+              disabled={isBusy || (providers.loaded && !providers.google)}
+              onClick={() => void handleSocialSignIn("google")}
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-ivory/20 bg-ivory px-4 py-3 text-sm font-semibold tracking-tight text-teal-deep shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:cursor-not-allowed disabled:opacity-55"
+            >
+              <span className="flex items-center gap-3">
+                {loadingProvider === "google" ? (
                   <Loader2
-                    className="h-4 w-4 animate-spin"
+                    className="h-5 w-5 animate-spin text-teal-deep"
                     aria-hidden="true"
                   />
-                ) : null}
-                {loading
-                  ? mode === "signup"
-                    ? "Creating workspace..."
-                    : "Signing in..."
-                  : mode === "signup"
-                  ? "Create Workspace"
-                  : "Sign In"}
-              </button>
-            </form>
+                ) : (
+                  <GoogleIcon className="h-5 w-5 shrink-0" />
+                )}
+                <span>
+                  {loadingProvider === "google"
+                    ? "Connecting to Google..."
+                    : "Continue with Google"}
+                </span>
+              </span>
+              {providers.loaded && !providers.google ? (
+                <span className="rounded-full bg-teal-deep/10 px-2 py-0.5 font-mono text-[10px] font-medium text-teal-deep/75">
+                  Not configured
+                </span>
+              ) : (
+                <ArrowRight
+                  className="h-4 w-4 text-teal-deep/70"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+
+            <button
+              type="button"
+              disabled={isBusy || (providers.loaded && !providers.github)}
+              onClick={() => void handleSocialSignIn("github")}
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-teal-border bg-teal-deep px-4 py-3 text-sm font-semibold tracking-tight text-ivory transition hover:border-lime-core/55 hover:bg-teal-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:cursor-not-allowed disabled:opacity-55"
+            >
+              <span className="flex items-center gap-3">
+                {loadingProvider === "github" ? (
+                  <Loader2
+                    className="h-5 w-5 animate-spin text-lime-bright"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <GitHubIcon className="h-5 w-5 shrink-0 text-ivory" />
+                )}
+                <span>
+                  {loadingProvider === "github"
+                    ? "Connecting to GitHub..."
+                    : "Continue with GitHub"}
+                </span>
+              </span>
+              {providers.loaded && !providers.github ? (
+                <span className="rounded-full border border-teal-border bg-teal-surface px-2 py-0.5 font-mono text-[10px] font-medium text-ivory-subtle">
+                  Not configured
+                </span>
+              ) : (
+                <ArrowRight
+                  className="h-4 w-4 text-ivory-subtle"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
           </div>
 
-          <div className="mt-6 text-center text-xs text-ivory-muted">
-            {mode === "signup" ? (
-              <>
-                Already have an account?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("signin")}
-                  className="font-semibold text-lime-bright hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
-                >
-                  Sign in
-                </button>
-              </>
-            ) : (
-              <>
-                New to ParrotRank?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("signup")}
-                  className="font-semibold text-lime-bright hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
-                >
-                  Create workspace
-                </button>
-              </>
-            )}
-          </div>
+          <p className="mt-5 text-center text-xs leading-relaxed text-ivory-subtle">
+            Signing in with Google and GitHub using the same verified email
+            automatically links to the same workspace.
+          </p>
 
           <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-teal-border/70 pt-4 font-mono text-[11px] text-ivory-subtle">
             <Lock className="h-3 w-3 text-lime-core" aria-hidden="true" />
-            <span>Encrypted sessions · AGPLv3 open-source</span>
+            <span>Passwordless OAuth · Encrypted sessions · AGPLv3</span>
           </div>
         </div>
       </div>

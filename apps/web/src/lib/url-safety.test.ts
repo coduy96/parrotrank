@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildAuthRedirectUrl,
   escapeJsonLd,
+  formatAuthErrorMessage,
   formatPlanLabel,
   getSafeNextPath,
   isAllowedRedirectUri,
@@ -75,5 +77,24 @@ test("cloud free/inactive plan helpers handle free tier cleanly", () => {
   assert.equal(
     isInactiveCloudSubscription("cloud", { planTier: "free", status: "free" }),
     false
+  );
+});
+
+test("OAuth error formatting and callback redirect builders handle errors and open redirects safely", () => {
+  assert.match(formatAuthErrorMessage("access_denied"), /canceled/i);
+  assert.match(formatAuthErrorMessage("account_not_linked"), /linked/i);
+  assert.match(formatAuthErrorMessage("EMAIL_PASSWORD_DISABLED"), /Google or GitHub/i);
+  assert.equal(
+    formatAuthErrorMessage("unknown_err", "Line1\nLine2"),
+    "Line1 Line2"
+  );
+
+  assert.equal(
+    buildAuthRedirectUrl("https://parrotrank.com", "/app/settings"),
+    "https://parrotrank.com/app/settings"
+  );
+  assert.equal(
+    buildAuthRedirectUrl("https://parrotrank.com", "//evil.example/phish"),
+    "https://parrotrank.com/app"
   );
 });

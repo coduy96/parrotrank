@@ -1,13 +1,53 @@
 import { getParrotRankMode, type ParrotRankMode } from "./config.js";
 
+export type SocialAuthProvider = "google" | "github";
+
+export interface AuthProviderAvailability {
+  google: boolean;
+  github: boolean;
+  configured: SocialAuthProvider[];
+  partialProviders: SocialAuthProvider[];
+}
+
 export interface RuntimeEnvReport {
   ok: boolean;
   mode: ParrotRankMode;
   errors: string[];
   warnings: string[];
   configuredProviders: string[];
+  configuredAuthProviders: SocialAuthProvider[];
   githubAppConfigured: boolean;
   polarConfigured: boolean;
+}
+
+/**
+ * Checks whether Google and GitHub OAuth credentials are completely or partially configured.
+ */
+export function inspectAuthProviders(
+  env: Record<string, string | undefined> = process.env
+): AuthProviderAvailability {
+  const hasGoogleId = Boolean(env.GOOGLE_CLIENT_ID?.trim());
+  const hasGoogleSecret = Boolean(env.GOOGLE_CLIENT_SECRET?.trim());
+  const hasGithubId = Boolean(env.GITHUB_CLIENT_ID?.trim());
+  const hasGithubSecret = Boolean(env.GITHUB_CLIENT_SECRET?.trim());
+
+  const google = hasGoogleId && hasGoogleSecret;
+  const github = hasGithubId && hasGithubSecret;
+
+  const configured: SocialAuthProvider[] = [];
+  if (google) configured.push("google");
+  if (github) configured.push("github");
+
+  const partialProviders: SocialAuthProvider[] = [];
+  if (hasGoogleId !== hasGoogleSecret) partialProviders.push("google");
+  if (hasGithubId !== hasGithubSecret) partialProviders.push("github");
+
+  return {
+    google,
+    github,
+    configured,
+    partialProviders,
+  };
 }
 
 const DEFAULT_ENCRYPTION_KEY =
@@ -99,7 +139,20 @@ export function validateRuntimeEnv(
     );
   }
 
-  // 5. GitHub App & Polar Cloud billing
+  // 5. OAuth social login (Google & GitHub)
+  const authAvailability = inspectAuthProviders(env);
+  if (authAvailability.partialProviders.includes("google")) {
+    warnings.push(
+      "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must both be set to enable Google sign-in."
+    );
+  }
+  if (authAvailability.partialProviders.includes("github")) {
+    warnings.push(
+      "GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET must both be set to enable GitHub sign-in."
+    );
+  }
+
+  // 6. GitHub App & Polar Cloud billing
   const githubAppConfigured = Boolean(
     env.GITHUB_APP_ID?.trim() && env.GITHUB_APP_PRIVATE_KEY?.trim()
   );
@@ -119,6 +172,7 @@ export function validateRuntimeEnv(
     errors,
     warnings,
     configuredProviders,
+    configuredAuthProviders: authAvailability.configured,
     githubAppConfigured,
     polarConfigured,
   };

@@ -28,6 +28,7 @@ Zero Redis, zero RabbitMQ, zero Temporal — background queues run natively on P
 ```bash
 cp .env.example .env
 # Set BETTER_AUTH_SECRET and ENCRYPTION_KEY (openssl rand -hex 32)
+# Set Google and/or GitHub OAuth client ID + secret for sign-in
 # Optional: add OPENAI_API_KEY / PERPLEXITY_API_KEY / ANTHROPIC_API_KEY or enter BYOK keys in the UI
 docker compose -f docker/docker-compose.yml up -d
 ```

@@ -125,3 +125,70 @@ export function isInactiveCloudSubscription(
     !isFreeCloudWorkspace(mode, billing)
   );
 }
+
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  access_denied:
+    "Sign-in was canceled. Select Google or GitHub below to continue.",
+  account_not_linked:
+    "An unverified account with this email already exists and cannot be linked automatically.",
+  unable_to_link_account:
+    "Unable to link that OAuth provider to your account. Ensure both accounts use the same verified email.",
+  email_does_not_match:
+    "The email on that OAuth provider does not match your signed-in account email.",
+  email_not_found:
+    "No email address was returned by the provider. Make sure a verified email is attached to your account.",
+  email_not_verified:
+    "Your email address with that provider is not verified yet.",
+  state_mismatch:
+    "Your sign-in session expired or did not match. Please try again.",
+  state_not_found:
+    "Your sign-in session expired. Please try again.",
+  provider_not_found:
+    "That OAuth provider is not configured on this server.",
+  invalid_code:
+    "Authorization code exchange failed. Please try signing in again.",
+  email_password_disabled:
+    "Email and password login has been disabled. Continue with Google or GitHub.",
+  email_password_sign_up_disabled:
+    "Email and password registration has been disabled. Continue with Google or GitHub.",
+};
+
+/**
+ * Maps Better Auth OAuth error codes/descriptions to safe, human-readable UI feedback.
+ */
+export function formatAuthErrorMessage(
+  errorCode?: string | null,
+  errorDescription?: string | null
+): string {
+  const normalizedCode = (errorCode ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, "_");
+
+  if (normalizedCode && AUTH_ERROR_MESSAGES[normalizedCode]) {
+    return AUTH_ERROR_MESSAGES[normalizedCode];
+  }
+
+  const cleanedDesc = (errorDescription ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .trim()
+    .slice(0, 220);
+
+  if (cleanedDesc) {
+    return cleanedDesc;
+  }
+
+  return "Authentication could not be completed. Please try again.";
+}
+
+/**
+ * Builds a validated same-origin redirect URL for OAuth callbackURL / errorCallbackURL.
+ */
+export function buildAuthRedirectUrl(
+  origin: string,
+  nextPath: string | null | undefined,
+  fallback = "/app"
+): string {
+  const safePath = getSafeNextPath(nextPath, fallback);
+  return new URL(safePath, origin).toString();
+}

@@ -308,3 +308,39 @@ test("POST /public/tools/ai-crawlers and /public/tools/json-ld use safePublicFet
     502
   );
 });
+
+test("GET /public/auth-providers exposes only boolean provider availability without secrets", async () => {
+  const prevEnv = {
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+    GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID,
+    GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET,
+  };
+
+  try {
+    process.env.GOOGLE_CLIENT_ID = "test-google-id";
+    process.env.GOOGLE_CLIENT_SECRET = "test-google-secret";
+    delete process.env.GITHUB_CLIENT_ID;
+    delete process.env.GITHUB_CLIENT_SECRET;
+
+    const routes = createPublicScanRoutes();
+    const res = await routes.request("/public/auth-providers");
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("cache-control"), "no-store");
+
+    const body = (await res.json()) as {
+      mode: string;
+      providers: { google: boolean; github: boolean };
+    };
+    assert.equal(typeof body.mode, "string");
+    assert.deepEqual(body.providers, { google: true, github: false });
+  } finally {
+    for (const [k, v] of Object.entries(prevEnv)) {
+      if (v === undefined) {
+        delete process.env[k];
+      } else {
+        process.env[k] = v;
+      }
+    }
+  }
+});

@@ -37,7 +37,7 @@ ParrotRank is an open-source (AGPLv3), agent-first AI Search Visibility (AEO/GEO
 git clone https://github.com/parrotrank/parrotrank.git
 cd parrotrank
 cp .env.example .env
-# Set BETTER_AUTH_SECRET, ENCRYPTION_KEY, and at least 1 AI API key (or add BYOK keys in UI)
+# Set BETTER_AUTH_SECRET, ENCRYPTION_KEY, Google/GitHub OAuth credentials, and at least 1 AI API key (or add BYOK keys in UI)
 docker compose -f docker/docker-compose.yml up -d
 \`\`\`
 

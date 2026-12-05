@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import test from "node:test";
 import { isAllowedOAuthRedirectUri } from "@parrotrank/core";
-import { resolveBetterAuthSecret } from "./index.js";
+import {
+  AUTH_BEHAVIOR_CONFIG,
+  auth,
+  resolveAuthErrorUrl,
+  resolveBetterAuthSecret,
+  resolveSocialProviders,
+  resolveTrustedOrigins,
+} from "./index.js";
 import type { AuthUserContext } from "../middleware/auth.js";
 import {
   createOAuthRoutes,
@@ -316,4 +323,77 @@ test("PKCE RFC 7636 verifier validation, timingSafeEqual check, and token endpoi
     body: JSON.stringify({}),
   });
   assert.equal(emptyRevoke.status, 400);
+});
+
+test("Better Auth disables email/password auth and configures Google & GitHub OAuth securely", async () => {
+  assert.equal(AUTH_BEHAVIOR_CONFIG.emailAndPassword.enabled, false);
+  assert.equal(AUTH_BEHAVIOR_CONFIG.account.encryptOAuthTokens, true);
+  assert.equal(AUTH_BEHAVIOR_CONFIG.account.accountLinking.enabled, true);
+  assert.equal(
+    AUTH_BEHAVIOR_CONFIG.account.accountLinking.requireLocalEmailVerified,
+    true
+  );
+  assert.equal(AUTH_BEHAVIOR_CONFIG.session.cookieCache.enabled, true);
+
+  assert.equal(auth.options.emailAndPassword?.enabled, false);
+
+  const providers = resolveSocialProviders({
+    GOOGLE_CLIENT_ID: " google-id ",
+    GOOGLE_CLIENT_SECRET: " google-secret ",
+    GITHUB_CLIENT_ID: " github-id ",
+    GITHUB_CLIENT_SECRET: " github-secret ",
+  });
+  assert.deepEqual(providers, {
+    github: {
+      clientId: "github-id",
+      clientSecret: "github-secret",
+    },
+    google: {
+      clientId: "google-id",
+      clientSecret: "google-secret",
+      prompt: "select_account",
+    },
+  });
+
+  // Incomplete credentials are ignored instead of registering broken providers
+  const partialProviders = resolveSocialProviders({
+    GOOGLE_CLIENT_ID: "google-id-only",
+    GITHUB_CLIENT_ID: "   ",
+    GITHUB_CLIENT_SECRET: "github-secret",
+  });
+  assert.deepEqual(partialProviders, {});
+
+  assert.equal(
+    resolveAuthErrorUrl({ NEXT_PUBLIC_APP_URL: "https://parrotrank.com/" }),
+    "https://parrotrank.com/auth"
+  );
+
+  const prodOrigins = resolveTrustedOrigins({
+    NODE_ENV: "production",
+    NEXT_PUBLIC_APP_URL: "https://parrotrank.com/",
+    BETTER_AUTH_URL: "https://parrotrank.com/",
+    CORS_ORIGINS: "https://app.custom.example/, https://parrotrank.com",
+  });
+  assert.deepEqual(prodOrigins, [
+    "https://parrotrank.com",
+    "https://app.custom.example",
+  ]);
+
+  // Direct POST /api/auth/sign-in/email is rejected with EMAIL_PASSWORD_DISABLED
+  const signInRes = await auth.handler(
+    new Request("http://localhost:4000/api/auth/sign-in/email", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "http://localhost:3000",
+      },
+      body: JSON.stringify({
+        email: "user@example.com",
+        password: "password123",
+      }),
+    })
+  );
+  assert.equal(signInRes.status, 400);
+  const signInBody = (await signInRes.json()) as { code?: string };
+  assert.equal(signInBody.code, "EMAIL_PASSWORD_DISABLED");
 });
