@@ -25,6 +25,7 @@ export interface OpenAiResponsesPayload {
   }>;
 }
 
+export const DEFAULT_OPENAI_PROBE_MODEL = "gpt-4o-mini";
 const OPENAI_WEB_SEARCH_USD_PER_CALL = 0.01; // $10 / 1,000 web_search tool calls
 const OPENAI_PROBE_FALLBACK_FLOOR_USD = 0.015; // Safe floor when usage is absent
 
@@ -33,6 +34,10 @@ function getOpenAiTokenRatesPerMillion(model: string): {
   outputUsd: number;
 } {
   const m = model.toLowerCase();
+  if (m.includes("gpt-5.4-nano")) return { inputUsd: 0.2, outputUsd: 1.25 };
+  if (m.includes("gpt-5.4-mini")) return { inputUsd: 0.75, outputUsd: 4.5 };
+  if (m.includes("gpt-5-nano")) return { inputUsd: 0.05, outputUsd: 0.4 };
+  if (m.includes("gpt-5-mini")) return { inputUsd: 0.25, outputUsd: 2.0 };
   if (m.includes("gpt-4o-mini")) return { inputUsd: 0.15, outputUsd: 0.6 };
   if (m.includes("gpt-4.1-nano")) return { inputUsd: 0.1, outputUsd: 0.4 };
   if (m.includes("gpt-4.1-mini")) return { inputUsd: 0.4, outputUsd: 1.6 };
@@ -116,7 +121,9 @@ export function parseOpenAiResponsesPayload(payload: OpenAiResponsesPayload): {
   return {
     text: textParts.join("\n\n"),
     citations,
-    modelUsed: payload.model ?? process.env.OPENAI_PROBE_MODEL ?? "gpt-4o-mini",
+    modelUsed:
+      payload.model ??
+      (process.env.OPENAI_PROBE_MODEL?.trim() || DEFAULT_OPENAI_PROBE_MODEL),
   };
 }
 
@@ -125,7 +132,8 @@ export const openAiVisibilityAdapter: VisibilityProbeAdapter = {
   requiredProvider: "openai",
 
   async probe(input) {
-    const model = process.env.OPENAI_PROBE_MODEL ?? "gpt-4o-mini";
+    const model =
+      process.env.OPENAI_PROBE_MODEL?.trim() || DEFAULT_OPENAI_PROBE_MODEL;
     const started = Date.now();
     const res = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",

@@ -44,7 +44,7 @@ export interface GeneratedComparisonPage {
 }
 
 export const DEFAULT_ANTHROPIC_WRITER_MODEL = "claude-sonnet-5-5";
-export const DEFAULT_OPENAI_WRITER_MODEL = "gpt-4o";
+export const DEFAULT_OPENAI_WRITER_MODEL = "gpt-4.1-mini";
 
 const MAX_PROMPT_MEMORIES = 30;
 const MAX_PROMPT_MEMORY_CHARS = 2000;
@@ -266,20 +266,44 @@ function estimateWriterCostMicrocents(
   let inRate = 3.0;
   let outRate = 15.0;
   if (provider === "anthropic") {
-    if (m.includes("haiku")) {
+    if (m.includes("haiku-5")) {
+      inRate = 0.1;
+      outRate = 0.5;
+    } else if (m.includes("haiku")) {
       inRate = 1.0;
       outRate = 5.0;
+    } else if (m.includes("fable")) {
+      inRate = 8.0;
+      outRate = 40.0;
     } else if (m.includes("opus")) {
       inRate = 15.0;
       outRate = 75.0;
+    } else if (m.includes("sonnet-5")) {
+      inRate = 2.0;
+      outRate = 10.0;
     } else {
       inRate = 3.0;
       outRate = 15.0;
     }
   } else {
-    if (m.includes("gpt-4o-mini")) {
+    if (m.includes("gpt-5.4-nano")) {
+      inRate = 0.2;
+      outRate = 1.25;
+    } else if (m.includes("gpt-5.4-mini")) {
+      inRate = 0.75;
+      outRate = 4.5;
+    } else if (m.includes("gpt-5-nano")) {
+      inRate = 0.05;
+      outRate = 0.4;
+    } else if (m.includes("gpt-5-mini")) {
+      inRate = 0.25;
+      outRate = 2.0;
+    } else if (m.includes("gpt-4o-mini")) {
       inRate = 0.15;
       outRate = 0.6;
+    } else if (m.includes("gpt-4.1-nano")) {
+      inRate = 0.1;
+      outRate = 0.4;
     } else if (m.includes("gpt-4.1-mini")) {
       inRate = 0.4;
       outRate = 1.6;
@@ -481,20 +505,29 @@ async function requestComparisonLlm(
 
     const model =
       process.env.OPENAI_WRITER_MODEL?.trim() || DEFAULT_OPENAI_WRITER_MODEL;
+    const isReasoningModel = /^(?:gpt-5|o[1-9])/i.test(model);
+    const openAiBody: Record<string, unknown> = {
+      model,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+    };
+    if (isReasoningModel) {
+      openAiBody.max_completion_tokens = 3000;
+      if (/^gpt-5\.4/i.test(model)) {
+        openAiBody.reasoning_effort = "none";
+      }
+    } else {
+      openAiBody.max_tokens = 3000;
+    }
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${llmProvider.apiKey}`,
       },
-      body: JSON.stringify({
-        model,
-        max_tokens: 3000,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-      }),
+      body: JSON.stringify(openAiBody),
       signal: AbortSignal.timeout(60_000),
     });
     if (!res.ok) {

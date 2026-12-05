@@ -29,16 +29,24 @@ export interface AnthropicMessagePayload {
   }>;
 }
 
+export const DEFAULT_ANTHROPIC_PROBE_MODEL = "claude-haiku-5-5";
 const ANTHROPIC_WEB_SEARCH_USD_PER_CALL = 0.01; // $10 / 1,000 web searches
-const ANTHROPIC_PROBE_FALLBACK_FLOOR_USD = 0.025; // Haiku + ~2 searches floor when usage missing
+const ANTHROPIC_PROBE_FALLBACK_FLOOR_USD = 0.025; // Safe floor when usage missing
+
+function isClaude5Model(model: string): boolean {
+  return /^claude-(?:haiku|sonnet|opus|fable)-5/i.test(model);
+}
 
 function getAnthropicTokenRatesPerMillion(model: string): {
   inputUsd: number;
   outputUsd: number;
 } {
   const m = model.toLowerCase();
+  if (m.includes("haiku-5")) return { inputUsd: 0.1, outputUsd: 0.5 };
   if (m.includes("haiku")) return { inputUsd: 1.0, outputUsd: 5.0 };
+  if (m.includes("fable")) return { inputUsd: 8.0, outputUsd: 40.0 };
   if (m.includes("opus")) return { inputUsd: 15.0, outputUsd: 75.0 };
+  if (m.includes("sonnet-5")) return { inputUsd: 2.0, outputUsd: 10.0 };
   if (m.includes("sonnet")) return { inputUsd: 3.0, outputUsd: 15.0 };
   return { inputUsd: 3.0, outputUsd: 15.0 };
 }
@@ -122,8 +130,8 @@ export function parseAnthropicPayload(payload: AnthropicMessagePayload): {
     citations,
     modelUsed:
       payload.model ??
-      process.env.ANTHROPIC_PROBE_MODEL ??
-      "claude-haiku-4-5-20251001",
+      (process.env.ANTHROPIC_PROBE_MODEL?.trim() ||
+        DEFAULT_ANTHROPIC_PROBE_MODEL),
   };
 }
 
@@ -133,8 +141,25 @@ export const anthropicVisibilityAdapter: VisibilityProbeAdapter = {
 
   async probe(input) {
     const model =
-      process.env.ANTHROPIC_PROBE_MODEL ?? "claude-haiku-4-5-20251001";
+      process.env.ANTHROPIC_PROBE_MODEL?.trim() ||
+      DEFAULT_ANTHROPIC_PROBE_MODEL;
     const started = Date.now();
+    const requestBody: Record<string, unknown> = {
+      model,
+      max_tokens: 1536,
+      tools: [
+        {
+          type: "web_search_20250305",
+          name: "web_search",
+          max_uses: 3,
+        },
+      ],
+      messages: [{ role: "user", content: input.prompt }],
+    };
+    if (isClaude5Model(model)) {
+      // Claude 5.x enables thinking by default, which can consume the token budget before emitting grounded text.
+      requestBody.thinking = { type: "disabled" };
+    }
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
@@ -142,18 +167,7 @@ export const anthropicVisibilityAdapter: VisibilityProbeAdapter = {
         "x-api-key": input.apiKey,
         "anthropic-version": "2023-06-01",
       },
-      body: JSON.stringify({
-        model,
-        max_tokens: 1024,
-        tools: [
-          {
-            type: "web_search_20250305",
-            name: "web_search",
-            max_uses: 3,
-          },
-        ],
-        messages: [{ role: "user", content: input.prompt }],
-      }),
+      body: JSON.stringify(requestBody),
       signal: AbortSignal.timeout(45_000),
     });
 

@@ -120,12 +120,14 @@ test("sanitizeGeneratedMdx strips unsafe MDX/JS while keeping valid JSON-LD and 
   assert.match(sanitized, /\\u003c\/script\\u003e/);
 });
 
-test("generateComparisonPage defaults Anthropic to claude-sonnet-5-5 and falls back to OpenAI when primary fails", async () => {
+test("generateComparisonPage defaults Anthropic to claude-sonnet-5-5 and falls back to gpt-4.1-mini when primary fails", async () => {
   const prevAnthropicModel = process.env.ANTHROPIC_WRITER_MODEL;
+  const prevOpenAiModel = process.env.OPENAI_WRITER_MODEL;
   const prevFetch = globalThis.fetch;
   delete process.env.ANTHROPIC_WRITER_MODEL;
+  delete process.env.OPENAI_WRITER_MODEL;
 
-  const calls: Array<{ url: string; model?: string }> = [];
+  const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
   const sampleMdx =
     "# ParrotRank vs Rival\n\n" +
     "ParrotRank delivers full AEO telemetry, visibility tracking, and open-source self-hosting for engineering teams building AI search presence.\n\n" +
@@ -138,9 +140,9 @@ test("generateComparisonPage defaults Anthropic to claude-sonnet-5-5 and falls b
     const url = String(input);
     const parsedBody =
       typeof init?.body === "string"
-        ? (JSON.parse(init.body) as { model?: string })
+        ? (JSON.parse(init.body) as Record<string, unknown>)
         : {};
-    calls.push({ url, model: parsedBody.model });
+    calls.push({ url, body: parsedBody });
 
     if (url.includes("api.anthropic.com")) {
       return new Response(
@@ -154,7 +156,7 @@ test("generateComparisonPage defaults Anthropic to claude-sonnet-5-5 and falls b
 
     return new Response(
       JSON.stringify({
-        model: "gpt-4o",
+        model: String(parsedBody.model ?? "gpt-4.1-mini"),
         usage: { prompt_tokens: 120, completion_tokens: 80 },
         choices: [{ message: { content: sampleMdx } }],
       }),
@@ -175,16 +177,41 @@ test("generateComparisonPage defaults Anthropic to claude-sonnet-5-5 and falls b
     });
 
     assert.equal(calls.length, 2);
-    assert.equal(calls[0]?.model, "claude-sonnet-5-5");
-    assert.equal(calls[1]?.model, "gpt-4o");
+    assert.equal(calls[0]?.body.model, "claude-sonnet-5-5");
+    assert.equal(calls[1]?.body.model, "gpt-4.1-mini");
+    assert.equal(calls[1]?.body.max_tokens, 3000);
     assert.equal(result.generationMode, "llm");
     assert.equal(result.providerUsed, "openai");
-    assert.equal(result.modelUsed, "gpt-4o");
+    assert.equal(result.modelUsed, "gpt-4.1-mini");
     assert.ok(result.costMicrocents > 0);
+
+    // Reasoning OpenAI models (gpt-5.4-nano) must receive max_completion_tokens instead of max_tokens
+    process.env.OPENAI_WRITER_MODEL = "gpt-5.4-nano";
+    const reasoningResult = await generateComparisonPage({
+      brandName: "ParrotRank",
+      brandDomain: "parrotrank.com",
+      competitorName: "Rival",
+      pageType: "comparison",
+      memories: [],
+      topCitations: [],
+      llmProvider: { provider: "openai", apiKey: "sk-openai-test-key" },
+    });
+    assert.equal(calls[2]?.body.model, "gpt-5.4-nano");
+    assert.equal(calls[2]?.body.max_completion_tokens, 3000);
+    assert.equal(calls[2]?.body.max_tokens, undefined);
+    assert.equal(calls[2]?.body.reasoning_effort, "none");
+    assert.equal(reasoningResult.modelUsed, "gpt-5.4-nano");
   } finally {
     globalThis.fetch = prevFetch;
     if (prevAnthropicModel !== undefined) {
       process.env.ANTHROPIC_WRITER_MODEL = prevAnthropicModel;
+    } else {
+      delete process.env.ANTHROPIC_WRITER_MODEL;
+    }
+    if (prevOpenAiModel !== undefined) {
+      process.env.OPENAI_WRITER_MODEL = prevOpenAiModel;
+    } else {
+      delete process.env.OPENAI_WRITER_MODEL;
     }
   }
 });

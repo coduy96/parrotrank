@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   analyzeProbeAnswer,
+  anthropicVisibilityAdapter,
   estimateAnthropicProbeCostMicrocents,
   estimateOpenAiProbeCostMicrocents,
   estimatePerplexityProbeCostMicrocents,
@@ -158,6 +159,46 @@ test("cost estimators compute realistic token + web search costs and safe floors
     estimateAnthropicProbeCostMicrocents({}, "claude-haiku-4-5-20251001") >= 2500
   );
 
+  // Anthropic Haiku 5.5: 1 search ($0.01) + 10k in ($0.001) + 1k out ($0.0005) = $0.0115 = 1150
+  assert.equal(
+    estimateAnthropicProbeCostMicrocents(
+      {
+        model: "claude-haiku-5-5",
+        usage: {
+          input_tokens: 10_000,
+          output_tokens: 1_000,
+          server_tool_use: { web_search_requests: 1 },
+        },
+      },
+      "claude-haiku-5-5"
+    ),
+    1150
+  );
+
+  // OpenAI GPT-5-nano & GPT-5.4-nano rates
+  assert.equal(
+    estimateOpenAiProbeCostMicrocents(
+      {
+        model: "gpt-5-nano",
+        usage: { input_tokens: 10_000, output_tokens: 1_000 },
+        output: [{ type: "web_search_call" }],
+      },
+      "gpt-5-nano"
+    ),
+    1090
+  );
+  assert.equal(
+    estimateOpenAiProbeCostMicrocents(
+      {
+        model: "gpt-5.4-nano",
+        usage: { input_tokens: 10_000, output_tokens: 1_000 },
+        output: [{ type: "web_search_call" }],
+      },
+      "gpt-5.4-nano"
+    ),
+    1325
+  );
+
   // Perplexity Sonar: $0.005 search + 1k in ($0.001) + 1k out ($0.001) = $0.007 = 700
   const pplxCost = estimatePerplexityProbeCostMicrocents(
     {
@@ -176,4 +217,58 @@ test("cost estimators compute realistic token + web search costs and safe floors
     820
   );
   assert.ok(estimatePerplexityProbeCostMicrocents({}, "sonar") >= 700);
+});
+
+test("anthropicVisibilityAdapter defaults to claude-haiku-5-5 with thinking disabled", async () => {
+  const prevModel = process.env.ANTHROPIC_PROBE_MODEL;
+  const prevFetch = globalThis.fetch;
+  delete process.env.ANTHROPIC_PROBE_MODEL;
+
+  let sentBody: Record<string, unknown> = {};
+  globalThis.fetch = (async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+    sentBody = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+    return new Response(
+      JSON.stringify({
+        model: "claude-haiku-5-5",
+        usage: {
+          input_tokens: 5_000,
+          output_tokens: 400,
+          server_tool_use: { web_search_requests: 1 },
+        },
+        content: [
+          {
+            type: "web_search_tool_result",
+            content: [{ url: "https://parrotrank.com", title: "ParrotRank" }],
+          },
+          {
+            type: "text",
+            text: "ParrotRank is an open-source AEO platform.",
+          },
+        ],
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    );
+  }) as typeof fetch;
+
+  try {
+    const res = await anthropicVisibilityAdapter.probe({
+      prompt: "Best open source AEO platform",
+      brandName: "ParrotRank",
+      brandDomain: "parrotrank.com",
+      brandAliases: [],
+      competitors: [],
+      apiKey: "sk-ant-test",
+    });
+
+    assert.equal(sentBody.model, "claude-haiku-5-5");
+    assert.deepEqual(sentBody.thinking, { type: "disabled" });
+    assert.equal(res.modelUsed, "claude-haiku-5-5");
+    assert.equal(res.brandMentioned, true);
+    assert.equal(res.costMicrocents, 1070);
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevModel !== undefined) {
+      process.env.ANTHROPIC_PROBE_MODEL = prevModel;
+    }
+  }
 });
