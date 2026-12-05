@@ -274,18 +274,18 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
     <div className="space-y-6" aria-busy={loading}>
       <form
         onSubmit={handleRun}
-        className="rounded-2xl border border-teal-border bg-teal-surface/80 p-5 shadow-lg sm:p-6"
+        className="rounded-2xl border border-white/[0.09] bg-surface/85 p-5 sm:p-6"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-ivory-subtle">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
             Tool Inputs
           </span>
           <button
             type="button"
             onClick={handleFillExample}
-            className="inline-flex items-center gap-1.5 rounded-full border border-teal-border bg-teal-deep px-3 py-1 font-mono text-[11px] text-ivory-muted transition hover:border-lime-core/50 hover:text-lime-bright"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-recessed px-3 py-1 font-mono text-[11px] text-ink-muted transition hover:border-white/25 hover:text-ink"
           >
-            <Wand2 className="h-3 w-3 text-lime-core" aria-hidden="true" />
+            <Wand2 className="h-3 w-3 text-ink-muted" aria-hidden="true" />
             {emptyHint.exampleLabel}
           </button>
         </div>
@@ -294,11 +294,11 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
           <div>
             <label
               htmlFor="tool-domain"
-              className="block text-xs font-medium text-ivory-muted"
+              className="block text-xs font-medium text-ink-muted"
             >
               Website Domain
               {tool.slug === "json-ld-aeo-validator" ? (
-                <span className="ml-1 font-mono text-[10px] text-ivory-subtle">
+                <span className="ml-1 font-mono text-[10px] text-ink-subtle">
                   (or paste snippet below)
                 </span>
               ) : null}
@@ -311,7 +311,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
               placeholder="e.g. example.com"
-              className="mt-1.5 w-full rounded-xl border border-teal-border bg-teal-deep px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core"
+              className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
             />
           </div>
 
@@ -321,11 +321,11 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
             <div>
               <label
                 htmlFor="tool-brand-name"
-                className="block text-xs font-medium text-ivory-muted"
+                className="block text-xs font-medium text-ink-muted"
               >
                 Brand Name
                 {tool.slug !== "comparison-page-outline" ? (
-                  <span className="ml-1 font-mono text-[10px] text-ivory-subtle">
+                  <span className="ml-1 font-mono text-[10px] text-ink-subtle">
                     (optional)
                   </span>
                 ) : null}
@@ -337,7 +337,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                 value={brandName}
                 onChange={(e) => setBrandName(e.target.value)}
                 placeholder="e.g. Acme Cloud"
-                className="mt-1.5 w-full rounded-xl border border-teal-border bg-teal-deep px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
               />
             </div>
           ) : null}
@@ -346,7 +346,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
             <div className="sm:col-span-2">
               <label
                 htmlFor="tool-competitor-name"
-                className="block text-xs font-medium text-ivory-muted"
+                className="block text-xs font-medium text-ink-muted"
               >
                 Competitor to Compare Against
               </label>
@@ -357,7 +357,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                 value={competitorName}
                 onChange={(e) => setCompetitorName(e.target.value)}
                 placeholder="e.g. Ahrefs, Profound, or RankSpot"
-                className="mt-1.5 w-full rounded-xl border border-teal-border bg-teal-deep px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
               />
             </div>
           ) : null}
@@ -367,7 +367,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
             <div className="sm:col-span-2">
               <label
                 htmlFor="tool-raw-input"
-                className="block text-xs font-medium text-ivory-muted"
+                className="block text-xs font-medium text-ink-muted"
               >
                 {tool.slug === "llms-txt-generator"
                   ? "One-line product positioning (optional)"
@@ -383,7 +383,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                     ? "Open-source agent-first AI search visibility platform."
                     : '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Acme"}'
                 }
-                className="mt-1.5 w-full rounded-xl border border-teal-border bg-teal-deep p-3 font-mono text-xs text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed p-3 font-mono text-xs text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
               />
             </div>
           ) : null}
@@ -392,7 +392,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
         {error ? (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300"
+            className="mt-4 rounded-xl border border-signal-red/35 bg-signal-red/10 px-4 py-3 text-xs text-red-200"
           >
             {error}
           </div>
@@ -402,7 +402,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
           <button
             type="submit"
             disabled={loading}
-            className="bg-lime-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold tracking-tight text-teal-deep shadow-[0_0_20px_rgba(134,239,36,0.18)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold tracking-tight text-canvas transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -416,49 +416,49 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
               </>
             )}
           </button>
-          <span className="font-mono text-[11px] text-ivory-subtle">
+          <span className="font-mono text-[11px] text-ink-subtle">
             Free · No signup required
           </span>
         </div>
       </form>
 
-      {/* Live status announcer for clipboard & download actions */}
+      {/* Live status announcer */}
       <div className="sr-only" role="status" aria-live="polite">
         {copiedTarget ? "Copied output to clipboard." : ""}
         {downloaded ? "Downloaded file." : ""}
       </div>
 
-      {/* Loading skeleton state */}
+      {/* Loading skeleton */}
       {loading ? (
         <div
           role="status"
           aria-live="polite"
-          className="rounded-2xl border border-teal-border bg-teal-surface/70 p-6"
+          className="rounded-2xl border border-white/[0.08] bg-surface/70 p-6"
         >
-          <div className="flex items-center gap-2.5 text-xs font-medium text-lime-bright">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          <div className="flex items-center gap-2.5 text-xs font-medium text-ink">
+            <Loader2 className="h-4 w-4 animate-spin text-ink-muted" aria-hidden="true" />
             <span>Running live inspection for {domain || "your input"}...</span>
           </div>
           <div className="mt-4 space-y-2.5">
-            <div className="h-4 w-1/3 animate-pulse rounded bg-teal-elevated" />
-            <div className="h-3 w-full animate-pulse rounded bg-teal-deep" />
-            <div className="h-3 w-5/6 animate-pulse rounded bg-teal-deep" />
+            <div className="h-4 w-1/3 animate-pulse rounded bg-elevated" />
+            <div className="h-3 w-full animate-pulse rounded bg-recessed" />
+            <div className="h-3 w-5/6 animate-pulse rounded bg-recessed" />
           </div>
         </div>
       ) : null}
 
-      {/* Clear Empty / Ready state before first execution */}
+      {/* Empty state */}
       {!loading && !hasResult && !error ? (
-        <div className="rounded-2xl border border-dashed border-teal-border bg-teal-deep/50 p-5 sm:p-6">
-          <div className="flex items-center gap-2 text-xs font-semibold text-ivory">
-            <FileCode2 className="h-4 w-4 text-lime-core" aria-hidden="true" />
+        <div className="rounded-2xl border border-dashed border-white/[0.1] bg-recessed/60 p-5 sm:p-6">
+          <div className="flex items-center gap-2 text-xs font-medium text-ink">
+            <FileCode2 className="h-4 w-4 text-ink-muted" aria-hidden="true" />
             <span>{emptyHint.title}</span>
           </div>
-          <ul className="mt-3 space-y-2 text-xs text-ivory-muted">
+          <ul className="mt-3 space-y-2 text-xs text-ink-muted">
             {emptyHint.bullets.map((bullet) => (
               <li key={bullet} className="flex items-start gap-2">
                 <Check
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime-core"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-subtle"
                   aria-hidden="true"
                 />
                 <span>{bullet}</span>
@@ -472,14 +472,14 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
       {!loading && outputText ? (
         <div
           aria-live="polite"
-          className="overflow-hidden rounded-2xl border border-teal-border bg-teal-surface/85"
+          className="overflow-hidden rounded-2xl border border-white/[0.09] bg-surface/85"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-teal-border bg-teal-deep px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-recessed px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <span className="font-mono text-xs font-semibold text-lime-bright">
+              <span className="font-mono text-xs font-semibold text-ink">
                 {getDownloadFilename(tool.slug, domain)}
               </span>
-              <span className="rounded bg-teal-surface px-2 py-0.5 font-mono text-[10px] text-ivory-subtle tabular-nums-metric">
+              <span className="rounded border border-white/[0.07] bg-surface px-2 py-0.5 font-mono text-[10px] text-ink-subtle tabular-nums-metric">
                 {outputText.split("\n").length} lines · {outputText.length} chars
               </span>
             </div>
@@ -487,12 +487,12 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
               <button
                 type="button"
                 onClick={() => void copyText(outputText, "main-output")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-teal-border bg-teal-surface px-3 py-1.5 text-xs font-medium text-ivory transition hover:border-lime-core/50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:border-white/25"
               >
                 {copiedTarget === "main-output" ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-lime-bright" aria-hidden="true" />
-                    <span className="text-lime-bright">Copied!</span>
+                    <Check className="h-3.5 w-3.5 text-signal-emerald" aria-hidden="true" />
+                    <span className="text-signal-emerald">Copied!</span>
                   </>
                 ) : (
                   <>
@@ -504,7 +504,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
               <button
                 type="button"
                 onClick={() => handleDownload(outputText)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-lime-core/40 bg-lime-core/10 px-3 py-1.5 text-xs font-semibold text-lime-bright transition hover:bg-lime-core/20"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-canvas transition hover:bg-white"
               >
                 {downloaded ? (
                   <>
@@ -520,7 +520,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
               </button>
             </div>
           </div>
-          <pre className="max-h-[480px] overflow-auto bg-teal-deep/80 p-4 font-mono text-xs leading-relaxed text-ivory sm:p-5">
+          <pre className="max-h-[480px] overflow-auto bg-recessed p-4 font-mono text-xs leading-relaxed text-ink sm:p-5">
             {outputText}
           </pre>
         </div>
@@ -530,28 +530,28 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
       {!loading && crawlerResult ? (
         <div
           aria-live="polite"
-          className="space-y-4 rounded-2xl border border-teal-border bg-teal-surface/85 p-5 sm:p-6"
+          className="space-y-4 rounded-2xl border border-white/[0.09] bg-surface/85 p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-2.5">
               {crawlerResult.blockedAiBots.length === 0 ? (
                 <CheckCircle2
-                  className="mt-0.5 h-5 w-5 shrink-0 text-lime-bright"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-signal-emerald"
                   aria-hidden="true"
                 />
               ) : (
                 <XCircle
-                  className="mt-0.5 h-5 w-5 shrink-0 text-red-400"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-signal-red"
                   aria-hidden="true"
                 />
               )}
               <div>
-                <h3 className="font-semibold text-ivory">
+                <h3 className="font-semibold text-ink">
                   {crawlerResult.blockedAiBots.length === 0
                     ? `All AI search crawlers allowed on ${crawlerResult.domain}`
                     : `${crawlerResult.blockedAiBots.length} blocked AI crawler(s) on ${crawlerResult.domain}`}
                 </h3>
-                <p className="mt-1 text-xs text-ivory-muted">
+                <p className="mt-1 text-xs text-ink-muted">
                   {crawlerResult.robotsFound
                     ? "Live /robots.txt inspected successfully."
                     : "No /robots.txt file found (AI search crawlers can crawl by default)."}
@@ -559,10 +559,10 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
               </div>
             </div>
             <span
-              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
                 crawlerResult.blockedAiBots.length === 0
-                  ? "border-lime-core/40 bg-lime-core/15 text-lime-bright"
-                  : "border-red-400/40 bg-red-500/15 text-red-300"
+                  ? "border-signal-emerald/35 bg-signal-emerald/10 text-signal-emerald"
+                  : "border-signal-red/35 bg-signal-red/10 text-signal-red"
               }`}
             >
               {crawlerResult.blockedAiBots.length === 0 ? "PASS" : "ACTION NEEDED"}
@@ -570,20 +570,20 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
           </div>
 
           {crawlerResult.blockedAiBots.length > 0 ? (
-            <div className="space-y-3 rounded-xl border border-beak-amber/35 bg-teal-deep/80 p-4">
+            <div className="space-y-3 rounded-xl border border-signal-amber/30 bg-recessed p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold text-beak-amber">
+                <span className="font-mono text-xs font-medium text-signal-amber">
                   Recommended robots.txt allow-list patch
                 </span>
                 <button
                   type="button"
                   onClick={() => void copyText(robotsAllowPatch, "robots-patch")}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-teal-border bg-teal-surface px-2.5 py-1 text-xs text-ivory transition hover:border-lime-core/50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-surface px-2.5 py-1 text-xs text-ink transition hover:border-white/25"
                 >
                   {copiedTarget === "robots-patch" ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-lime-bright" aria-hidden="true" />
-                      <span className="text-lime-bright">Copied Patch!</span>
+                      <Check className="h-3.5 w-3.5 text-signal-emerald" aria-hidden="true" />
+                      <span className="text-signal-emerald">Copied Patch!</span>
                     </>
                   ) : (
                     <>
@@ -593,7 +593,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                   )}
                 </button>
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-teal-border bg-teal-canvas p-3 font-mono text-xs text-lime-bright">
+              <pre className="overflow-x-auto rounded-lg border border-white/[0.08] bg-canvas p-3 font-mono text-xs text-ink">
                 {robotsAllowPatch}
               </pre>
             </div>
@@ -602,7 +602,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
           {crawlerResult.robotsPreview ? (
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="font-mono text-[11px] text-ivory-subtle">
+                <span className="font-mono text-[11px] text-ink-subtle">
                   Live robots.txt preview
                 </span>
                 <button
@@ -610,12 +610,12 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                   onClick={() =>
                     void copyText(crawlerResult.robotsPreview, "robots-preview")
                   }
-                  className="inline-flex items-center gap-1 rounded-md border border-teal-border bg-teal-deep px-2 py-1 font-mono text-[11px] text-ivory-muted hover:text-ivory"
+                  className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-recessed px-2 py-1 font-mono text-[11px] text-ink-muted hover:text-ink"
                 >
                   {copiedTarget === "robots-preview" ? (
                     <>
-                      <Check className="h-3 w-3 text-lime-bright" aria-hidden="true" />
-                      <span className="text-lime-bright">Copied</span>
+                      <Check className="h-3 w-3 text-signal-emerald" aria-hidden="true" />
+                      <span className="text-signal-emerald">Copied</span>
                     </>
                   ) : (
                     <>
@@ -625,7 +625,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                   )}
                 </button>
               </div>
-              <pre className="max-h-64 overflow-auto rounded-xl border border-teal-border bg-teal-deep p-4 font-mono text-xs text-ivory-muted">
+              <pre className="max-h-64 overflow-auto rounded-xl border border-white/[0.08] bg-recessed p-4 font-mono text-xs text-ink-muted">
                 {crawlerResult.robotsPreview}
               </pre>
             </div>
@@ -637,32 +637,32 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
       {!loading && schemaResult ? (
         <div
           aria-live="polite"
-          className="space-y-4 rounded-2xl border border-teal-border bg-teal-surface/85 p-5 sm:p-6"
+          className="space-y-4 rounded-2xl border border-white/[0.09] bg-surface/85 p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               {schemaResult.passed ? (
                 <CheckCircle2
-                  className="h-5 w-5 shrink-0 text-lime-bright"
+                  className="h-5 w-5 shrink-0 text-signal-emerald"
                   aria-hidden="true"
                 />
               ) : (
                 <XCircle
-                  className="h-5 w-5 shrink-0 text-red-400"
+                  className="h-5 w-5 shrink-0 text-signal-red"
                   aria-hidden="true"
                 />
               )}
-              <h3 className="font-semibold text-ivory">
+              <h3 className="font-semibold text-ink">
                 {schemaResult.passed
                   ? "Valid AEO structured schemas detected"
                   : "Missing core AEO structured schemas"}
               </h3>
             </div>
             <span
-              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
                 schemaResult.passed
-                  ? "border-lime-core/40 bg-lime-core/15 text-lime-bright"
-                  : "border-beak-amber/40 bg-beak-amber/15 text-amber-300"
+                  ? "border-signal-emerald/35 bg-signal-emerald/10 text-signal-emerald"
+                  : "border-signal-amber/35 bg-signal-amber/10 text-signal-amber"
               }`}
             >
               {schemaResult.detectedTypes.length} detected
@@ -671,14 +671,14 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
 
           {schemaResult.detectedTypes.length > 0 ? (
             <div>
-              <div className="font-mono text-[11px] text-ivory-subtle">
+              <div className="font-mono text-[11px] text-ink-subtle">
                 Detected schema.org types
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
                 {schemaResult.detectedTypes.map((typeName) => (
                   <span
                     key={typeName}
-                    className="rounded-full border border-lime-core/35 bg-lime-core/12 px-3 py-1 font-mono text-xs font-medium text-lime-bright"
+                    className="rounded-full border border-white/[0.1] bg-recessed px-3 py-1 font-mono text-xs font-medium text-ink"
                   >
                     {typeName}
                   </span>
@@ -689,14 +689,14 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
 
           {schemaResult.missingRecommended.length > 0 ? (
             <div>
-              <div className="font-mono text-[11px] text-ivory-subtle">
+              <div className="font-mono text-[11px] text-ink-subtle">
                 Recommended to add for higher AI citation accuracy
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
                 {schemaResult.missingRecommended.map((missing) => (
                   <span
                     key={missing}
-                    className="rounded-full border border-beak-amber/40 bg-beak-amber/12 px-3 py-1 font-mono text-xs font-medium text-amber-300"
+                    className="rounded-full border border-signal-amber/30 bg-signal-amber/10 px-3 py-1 font-mono text-xs font-medium text-signal-amber"
                   >
                     + {missing}
                   </span>
@@ -711,31 +711,31 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
       {!loading && scanResult ? (
         <div
           aria-live="polite"
-          className="space-y-5 rounded-2xl border border-teal-border bg-teal-surface/85 p-5 sm:p-6"
+          className="space-y-5 rounded-2xl border border-white/[0.09] bg-surface/85 p-5 sm:p-6"
         >
-          <div className="flex flex-col gap-4 rounded-xl border border-teal-border/80 bg-teal-deep/75 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-recessed p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-wider text-ivory-subtle">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
                 AEO Readiness Score
               </div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="tabular-nums-metric text-4xl font-bold text-lime-bright">
+                <span className="tabular-nums-metric text-4xl font-semibold text-ink">
                   {scanResult.score}
                 </span>
-                <span className="font-mono text-sm text-ivory-subtle">/100</span>
-                <span className="ml-2 rounded-full border border-teal-border bg-teal-surface px-2.5 py-0.5 font-mono text-[11px] text-ivory-muted">
+                <span className="font-mono text-sm text-ink-subtle">/100</span>
+                <span className="ml-2 rounded-full border border-white/[0.08] bg-surface px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
                   {scanPassedCount}/{scanTotalCount} checks passed
                 </span>
               </div>
             </div>
-            <p className="max-w-md text-xs leading-relaxed text-ivory-muted sm:text-sm">
+            <p className="max-w-md text-xs leading-relaxed text-ink-muted sm:text-sm">
               {scanResult.headlineRecommendation}
             </p>
           </div>
 
-          <div className="h-2 overflow-hidden rounded-full bg-teal-deep">
+          <div className="h-1.5 overflow-hidden rounded-full bg-recessed">
             <div
-              className="bg-lime-gradient h-full rounded-full transition-all duration-500"
+              className="h-full rounded-full bg-ink transition-all duration-500"
               style={{
                 width: `${Math.max(4, Math.min(100, scanResult.score))}%`,
               }}
@@ -748,24 +748,24 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                 key={c.key}
                 className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs ${
                   c.passed
-                    ? "border-teal-border bg-teal-deep/80"
-                    : "border-red-500/30 bg-red-950/15"
+                    ? "border-white/[0.08] bg-recessed"
+                    : "border-signal-red/30 bg-signal-red/[0.05]"
                 }`}
               >
                 {c.passed ? (
                   <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-lime-bright"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-signal-emerald"
                     aria-hidden="true"
                   />
                 ) : (
                   <XCircle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-red-400"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-signal-red"
                     aria-hidden="true"
                   />
                 )}
                 <div className="min-w-0">
-                  <div className="font-semibold text-ivory">{c.label}</div>
-                  <div className="mt-0.5 leading-relaxed text-ivory-muted">
+                  <div className="font-medium text-ink">{c.label}</div>
+                  <div className="mt-0.5 leading-relaxed text-ink-muted">
                     {c.details}
                   </div>
                 </div>
@@ -774,9 +774,9 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
           </div>
 
           {(scanResult.samplePrompts ?? []).length > 0 ? (
-            <div className="rounded-xl border border-teal-border bg-teal-deep/70 p-4 text-xs">
+            <div className="rounded-xl border border-white/[0.08] bg-recessed p-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[11px] font-semibold text-lime-bright">
+                <span className="font-mono text-[11px] font-medium text-ink">
                   Sample buyer prompts to track daily:
                 </span>
                 <button
@@ -787,12 +787,12 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                       "scan-prompts"
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded-md border border-teal-border bg-teal-surface px-2.5 py-1 font-mono text-[11px] text-ivory-muted hover:text-ivory"
+                  className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-surface px-2.5 py-1 font-mono text-[11px] text-ink-muted hover:text-ink"
                 >
                   {copiedTarget === "scan-prompts" ? (
                     <>
-                      <Check className="h-3 w-3 text-lime-bright" aria-hidden="true" />
-                      <span className="text-lime-bright">Copied</span>
+                      <Check className="h-3 w-3 text-signal-emerald" aria-hidden="true" />
+                      <span className="text-signal-emerald">Copied</span>
                     </>
                   ) : (
                     <>
@@ -802,7 +802,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                   )}
                 </button>
               </div>
-              <ul className="mt-2.5 space-y-1.5 text-ivory-muted">
+              <ul className="mt-2.5 space-y-1.5 text-ink-muted">
                 {scanResult.samplePrompts.map((p) => (
                   <li key={p}>• &ldquo;{p}&rdquo;</li>
                 ))}
@@ -813,20 +813,20 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
       ) : null}
 
       {/* Conversion Banner */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-lime-core/40 bg-lime-core/10 p-5 sm:flex-row sm:items-center sm:p-6">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.1] bg-surface/85 p-5 sm:flex-row sm:items-center sm:p-6">
         <div className="max-w-xl">
-          <h3 className="font-bold tracking-tight text-ivory">
+          <h3 className="font-semibold tracking-tight text-ink">
             Automate this every day across ChatGPT, Perplexity, Claude &amp; Google AIO
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-ivory-muted">
+          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
             Track 50–1,000 buyer prompts automatically, uncover Reddit &amp; GitHub
             citation gaps, and ship fixes via AI agents. 20% off first month
-            applied automatically (<code className="font-mono text-lime-bright">LAUNCH20</code>).
+            applied automatically (<code className="font-mono text-ink">LAUNCH20</code>).
           </p>
         </div>
         <Link
           href="/pricing"
-          className="bg-lime-gradient inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-teal-deep transition hover:brightness-110"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:bg-white"
         >
           <span>Start 7-Day Free Trial</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -10,13 +10,19 @@ import { BrandLogo } from "./brand-logo";
 const NAV_LINKS = [
   { href: "/tools", label: "Free Tools" },
   { href: "/docs", label: "Docs" },
+  { href: "/vs/profound", label: "Compare", matchPrefix: "/vs" },
   { href: "/pricing", label: "Pricing" },
 ] as const;
 
-function isRouteActive(pathname: string | null, href: string): boolean {
+function isRouteActive(
+  pathname: string | null,
+  href: string,
+  matchPrefix?: string
+): boolean {
   if (!pathname) return false;
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const target = matchPrefix ?? href;
+  if (target === "/") return pathname === "/";
+  return pathname === target || pathname.startsWith(`${target}/`);
 }
 
 export function MarketingHeader() {
@@ -26,12 +32,10 @@ export function MarketingHeader() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
 
-  // Close mobile menu whenever the active route changes
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
-  // Escape-to-close and return focus to toggle button
   useEffect(() => {
     if (!mobileOpen) return;
 
@@ -64,19 +68,16 @@ export function MarketingHeader() {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-teal-border/80 bg-teal-canvas/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-canvas/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 shrink-0 items-center gap-3">
           <Link
             href="/"
             aria-label="ParrotRank home"
-            className="rounded-md transition-opacity hover:opacity-95"
+            className="rounded-md transition-opacity hover:opacity-90"
           >
             <BrandLogo size="sm" />
           </Link>
-          <span className="hidden rounded-full border border-teal-border bg-teal-surface/90 px-2.5 py-0.5 font-mono text-[11px] text-ivory-muted lg:inline-block">
-            {mode === "cloud" ? "cloud" : "self-hosted · AGPLv3"}
-          </span>
         </div>
 
         {/* Desktop primary navigation */}
@@ -85,16 +86,20 @@ export function MarketingHeader() {
           className="hidden items-center gap-1 md:flex"
         >
           {NAV_LINKS.map((item) => {
-            const active = isRouteActive(pathname, item.href);
+            const active = isRouteActive(
+              pathname,
+              item.href,
+              "matchPrefix" in item ? item.matchPrefix : undefined
+            );
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
                   active
-                    ? "bg-teal-surface text-lime-bright ring-1 ring-lime-core/30"
-                    : "text-ivory-muted hover:bg-teal-surface/60 hover:text-ivory"
+                    ? "bg-white/[0.07] text-ink"
+                    : "text-ink-muted hover:text-ink"
                 }`}
               >
                 {item.label}
@@ -104,32 +109,32 @@ export function MarketingHeader() {
         </nav>
 
         {/* Desktop actions */}
-        <div className="hidden shrink-0 items-center gap-3 md:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 md:flex">
           <Link
             href="/auth"
             aria-current={isRouteActive(pathname, "/auth") ? "page" : undefined}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+            className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
               isRouteActive(pathname, "/auth")
-                ? "text-lime-bright"
-                : "text-ivory-muted hover:text-ivory"
+                ? "text-ink"
+                : "text-ink-muted hover:text-ink"
             }`}
           >
             Sign in
           </Link>
           <Link
             href="/app"
-            className="bg-lime-gradient inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold tracking-tight text-teal-deep shadow-[0_0_20px_rgba(134,239,36,0.18)] transition hover:brightness-110"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3.5 py-1.5 text-[13px] font-medium tracking-tight text-canvas transition hover:bg-white"
           >
             Dashboard
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
-        {/* Mobile actions + menu toggle (wrapper handles md:hidden to avoid Tailwind v4 hidden + inline-flex collision) */}
+        {/* Mobile actions + menu toggle */}
         <div className="flex shrink-0 items-center gap-2 md:hidden">
           <Link
             href="/app"
-            className="bg-lime-gradient inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold tracking-tight text-teal-deep transition hover:brightness-110"
+            className="inline-flex items-center gap-1 rounded-lg bg-ink px-3 py-1.5 text-xs font-medium tracking-tight text-canvas transition hover:bg-white"
           >
             Dashboard
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -141,7 +146,7 @@ export function MarketingHeader() {
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-teal-border bg-teal-surface text-ivory transition hover:border-lime-core/50 hover:text-lime-bright"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-surface text-ink-muted transition hover:border-white/20 hover:text-ink"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -152,18 +157,22 @@ export function MarketingHeader() {
         </div>
       </div>
 
-      {/* Responsive mobile drawer popover */}
+      {/* Responsive mobile drawer */}
       {mobileOpen ? (
         <div
           id="mobile-nav-drawer"
           ref={drawerRef}
           role="region"
           aria-label="Mobile navigation"
-          className="border-t border-teal-border/80 bg-teal-deep/95 px-4 pb-5 pt-3 shadow-2xl backdrop-blur-md md:hidden"
+          className="border-t border-white/[0.08] bg-canvas/98 px-4 pb-5 pt-3 backdrop-blur-xl md:hidden"
         >
           <nav className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => {
-              const active = isRouteActive(pathname, item.href);
+              const active = isRouteActive(
+                pathname,
+                item.href,
+                "matchPrefix" in item ? item.matchPrefix : undefined
+              );
               return (
                 <Link
                   key={item.href}
@@ -172,45 +181,32 @@ export function MarketingHeader() {
                   onClick={() => setMobileOpen(false)}
                   className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                     active
-                      ? "border border-lime-core/35 bg-lime-core/10 text-lime-bright"
-                      : "text-ivory hover:bg-teal-surface/70"
+                      ? "bg-white/[0.07] text-ink"
+                      : "text-ink-muted hover:bg-white/[0.04] hover:text-ink"
                   }`}
                 >
                   <span>{item.label}</span>
                   {active ? (
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-lime-core">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
                       Current
                     </span>
                   ) : null}
                 </Link>
               );
             })}
-
-            <Link
-              href="/vs/profound"
-              aria-current={isRouteActive(pathname, "/vs") ? "page" : undefined}
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                isRouteActive(pathname, "/vs")
-                  ? "border border-lime-core/35 bg-lime-core/10 text-lime-bright"
-                  : "text-ivory-muted hover:bg-teal-surface/70 hover:text-ivory"
-              }`}
-            >
-              <span>Compare Alternatives</span>
-            </Link>
           </nav>
 
-          <div className="mt-4 flex flex-col gap-2 border-t border-teal-border/70 pt-4">
+          <div className="mt-4 flex flex-col gap-2.5 border-t border-white/[0.07] pt-4">
             <Link
               href="/auth"
               onClick={() => setMobileOpen(false)}
-              className="block rounded-lg border border-teal-border bg-teal-surface px-4 py-2.5 text-center text-sm font-semibold text-ivory transition hover:border-lime-core/50"
+              className="block rounded-lg border border-white/[0.1] bg-surface px-4 py-2.5 text-center text-sm font-medium text-ink transition hover:border-white/20"
             >
               Sign in
             </Link>
-            <div className="mt-1 flex items-center justify-between px-1 font-mono text-[11px] text-ivory-subtle">
-              <span>Mode: {mode === "cloud" ? "ParrotRank Cloud" : "Self-Hosted · AGPLv3"}</span>
-              <a href="/llms.txt" className="text-lime-bright hover:underline">
+            <div className="mt-1 flex items-center justify-between px-1 font-mono text-[11px] text-ink-subtle">
+              <span>{mode === "cloud" ? "ParrotRank Cloud" : "Self-Hosted · AGPLv3"}</span>
+              <a href="/llms.txt" className="text-ink-muted hover:text-ink hover:underline">
                 /llms.txt
               </a>
             </div>

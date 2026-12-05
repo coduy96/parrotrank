@@ -194,20 +194,20 @@ function renderMatrixCell(val: string | boolean, highlight = false) {
     return val ? (
       <span className="inline-flex items-center justify-center">
         <Check
-          className={`h-4 w-4 ${highlight ? "text-lime-bright" : "text-lime-core"}`}
+          className={`h-4 w-4 ${highlight ? "text-ink" : "text-ink-muted"}`}
           aria-label="Included"
         />
       </span>
     ) : (
       <span className="inline-flex items-center justify-center">
-        <Minus className="h-4 w-4 text-ivory-subtle/70" aria-label="Not included" />
+        <Minus className="h-4 w-4 text-ink-subtle/50" aria-label="Not included" />
       </span>
     );
   }
   return (
     <span
       className={`tabular-nums-metric text-xs font-medium ${
-        highlight ? "text-ivory" : "text-ivory-muted"
+        highlight ? "text-ink" : "text-ink-muted"
       }`}
     >
       {val}
@@ -217,7 +217,7 @@ function renderMatrixCell(val: string | boolean, highlight = false) {
 
 export default function PricingPage() {
   return (
-    <div className="min-h-screen bg-teal-canvas bg-teal-radial text-ivory">
+    <div className="min-h-screen bg-canvas bg-obsidian-spotlight text-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: escapeJsonLd(PRICING_JSON_LD) }}
@@ -227,88 +227,88 @@ export default function PricingPage() {
 
       <main
         id="main-content"
-        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
+        className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
       >
         <PricingClient />
 
         {/* Scannable Feature Comparison Matrix */}
         <section
           aria-labelledby="compare-plans-heading"
-          className="mt-20 border-t border-teal-border/70 pt-14"
+          className="mt-24 border-t border-white/[0.06] pt-16"
         >
           <div className="mb-8 max-w-2xl">
-            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-lime-bright">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">
               Feature Breakdown
             </p>
             <h2
               id="compare-plans-heading"
-              className="heading-display mt-2 text-2xl font-bold text-ivory sm:text-3xl"
+              className="heading-display text-display-gradient mt-2 text-2xl font-semibold sm:text-3xl"
             >
               Compare Self-Hosted vs. Cloud Plans
             </h2>
-            <p className="mt-2 text-sm text-ivory-muted">
+            <p className="mt-2 text-sm text-ink-muted">
               Every plan runs the same open-source core engine — pick self-host
               for BYOK sovereignty or Cloud for turnkey bundled telemetry.
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-teal-border bg-teal-surface/65">
+          <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-recessed">
             <table className="w-full min-w-[680px] border-collapse text-left text-xs sm:text-sm">
               <thead>
-                <tr className="border-b border-teal-border bg-teal-deep/85">
+                <tr className="border-b border-white/[0.08] bg-surface/80">
                   <th
                     scope="col"
-                    className="px-4 py-4 font-semibold text-ivory sm:px-6"
+                    className="px-4 py-4 font-semibold text-ink sm:px-6"
                   >
                     Capability
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-4 text-center font-semibold text-ivory-muted"
+                    className="px-4 py-4 text-center font-semibold text-ink-muted"
                   >
                     Self-Host
-                    <span className="mt-0.5 block font-mono text-[10px] font-normal text-ivory-subtle">
+                    <span className="mt-0.5 block font-mono text-[10px] font-normal text-ink-subtle">
                       AGPLv3
                     </span>
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-4 text-center font-semibold text-ivory"
+                    className="px-4 py-4 text-center font-semibold text-ink"
                   >
                     Starter
-                    <span className="mt-0.5 block font-mono text-[10px] font-normal text-ivory-subtle">
+                    <span className="mt-0.5 block font-mono text-[10px] font-normal text-ink-subtle">
                       $39/mo
                     </span>
                   </th>
                   <th
                     scope="col"
-                    className="bg-lime-core/10 px-4 py-4 text-center font-bold text-lime-bright"
+                    className="bg-white/[0.04] px-4 py-4 text-center font-semibold text-ink"
                   >
                     Growth
-                    <span className="mt-0.5 block font-mono text-[10px] font-medium text-lime-bright/85">
+                    <span className="mt-0.5 block font-mono text-[10px] font-normal text-ink-muted">
                       $99/mo · Popular
                     </span>
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-4 text-center font-semibold text-ivory"
+                    className="px-4 py-4 text-center font-semibold text-ink"
                   >
                     Agency
-                    <span className="mt-0.5 block font-mono text-[10px] font-normal text-ivory-subtle">
+                    <span className="mt-0.5 block font-mono text-[10px] font-normal text-ink-subtle">
                       $249/mo
                     </span>
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-teal-border/70">
+              <tbody className="divide-y divide-white/[0.06]">
                 {COMPARISON_ROWS.map((row) => (
                   <tr
                     key={row.feature}
-                    className="transition-colors hover:bg-teal-elevated/40"
+                    className="transition-colors hover:bg-white/[0.02]"
                   >
                     <th
                       scope="row"
-                      className="px-4 py-3.5 font-medium text-ivory sm:px-6"
+                      className="px-4 py-3.5 font-medium text-ink sm:px-6"
                     >
                       {row.feature}
                     </th>
@@ -318,7 +318,7 @@ export default function PricingPage() {
                     <td className="px-4 py-3.5 text-center">
                       {renderMatrixCell(row.starter)}
                     </td>
-                    <td className="bg-lime-core/5 px-4 py-3.5 text-center">
+                    <td className="bg-white/[0.03] px-4 py-3.5 text-center">
                       {renderMatrixCell(row.growth, true)}
                     </td>
                     <td className="px-4 py-3.5 text-center">
@@ -334,15 +334,15 @@ export default function PricingPage() {
         {/* Pricing FAQ Section */}
         <section
           aria-labelledby="pricing-faq-heading"
-          className="mt-20 border-t border-teal-border/70 pt-14"
+          className="mt-24 border-t border-white/[0.06] pt-16"
         >
           <div className="mb-8 max-w-2xl">
-            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-lime-bright">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">
               Pricing &amp; Billing FAQ
             </p>
             <h2
               id="pricing-faq-heading"
-              className="heading-display mt-2 text-2xl font-bold text-ivory sm:text-3xl"
+              className="heading-display text-display-gradient mt-2 text-2xl font-semibold sm:text-3xl"
             >
               Common questions about plans, trials &amp; self-hosting
             </h2>

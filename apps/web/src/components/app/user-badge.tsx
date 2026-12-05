@@ -22,7 +22,7 @@ export function UserIdentityCard({
 
   return (
     <div
-      className={`flex items-center gap-2.5 rounded-lg border border-teal-border/80 bg-teal-surface/65 px-2.5 py-2 ${className}`}
+      className={`flex items-center gap-2.5 rounded-lg border border-white/[0.08] bg-surface/70 px-2.5 py-2 ${className}`}
     >
       {safeImage ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -30,19 +30,19 @@ export function UserIdentityCard({
           src={safeImage}
           alt={displayName}
           referrerPolicy="no-referrer"
-          className="h-7 w-7 shrink-0 rounded-full border border-teal-border object-cover"
+          className="h-7 w-7 shrink-0 rounded-full border border-white/[0.1] object-cover"
         />
       ) : (
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lime-core/15 font-mono text-xs font-bold text-lime-bright">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-elevated font-mono text-xs font-semibold text-ink">
           {initial}
         </span>
       )}
       <div className="min-w-0">
-        <div className="truncate text-xs font-semibold text-ivory">
+        <div className="truncate text-xs font-medium text-ink">
           {displayName}
         </div>
         {displayEmail ? (
-          <div className="truncate font-mono text-[10px] text-ivory-subtle">
+          <div className="truncate font-mono text-[10px] text-ink-subtle">
             {displayEmail}
           </div>
         ) : null}

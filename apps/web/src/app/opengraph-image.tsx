@@ -9,7 +9,7 @@ export const size = {
 export const contentType = "image/png";
 
 const FEATURES = [
-  "Daily Multi-LLM SOV",
+  "Daily Multi-LLM SoV",
   "Off-Site Citation Radar",
   "Hosted /llms.txt + Bot Logs",
   "MCP · CLI · n8n · Auto-PR",
@@ -26,14 +26,14 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "56px 64px",
-          backgroundColor: "#041E1D",
+          backgroundColor: "#09090B",
           backgroundImage:
-            "radial-gradient(circle at 88% 16%, rgba(134, 239, 36, 0.22), transparent 46%), radial-gradient(circle at 12% 92%, rgba(46, 201, 40, 0.14), transparent 42%)",
-          color: "#F7F6EE",
+            "radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08), transparent 55%)",
+          color: "#FAFAFA",
           fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
         }}
       >
-        {/* Top bar: brand mark + open-source pill */}
+        {/* Top bar */}
         <div
           style={{
             display: "flex",
@@ -41,47 +41,47 @@ export default function OpenGraphImage() {
             justifyContent: "space-between",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
             <div
               style={{
-                width: "60px",
-                height: "60px",
-                borderRadius: "16px",
-                backgroundColor: "#072B2A",
-                border: "2px solid rgba(198, 255, 77, 0.45)",
+                width: "52px",
+                height: "52px",
+                borderRadius: "12px",
+                backgroundColor: "#111114",
+                border: "1px solid rgba(255, 255, 255, 0.14)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
               <svg
-                width="36"
-                height="36"
+                width="30"
+                height="30"
                 viewBox="0 0 36 36"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <path
                   d="M8 26C8 14.5 14.5 7 24 7C26.5 7 28.5 8.8 28.5 11.2C28.5 13.8 26.8 15.8 24.4 16.5C21.2 17.4 19 20 19 23.4V29H11.5C9.5 29 8 27.6 8 26Z"
-                  fill="#86EF24"
+                  fill="#FAFAFA"
                 />
                 <path
                   d="M24.2 11.4C27.2 11.4 29.8 13 30.8 15.6C28.3 15.9 26.1 15.2 24.4 13.8L24.2 11.4Z"
-                  fill="#F59E0B"
+                  fill="#A1A1AA"
                 />
-                <circle cx="21.2" cy="12.2" r="2.1" fill="#041E1D" />
+                <circle cx="21.2" cy="12.2" r="2.1" fill="#09090B" />
               </svg>
             </div>
             <div
               style={{
                 display: "flex",
-                fontSize: "34px",
-                fontWeight: 800,
+                fontSize: "32px",
+                fontWeight: 700,
                 letterSpacing: "-0.035em",
               }}
             >
-              <span style={{ color: "#F7F6EE" }}>Parrot</span>
-              <span style={{ color: "#C6FF4D" }}>Rank</span>
+              <span style={{ color: "#FAFAFA" }}>Parrot</span>
+              <span style={{ color: "#A1A1AA" }}>Rank</span>
             </div>
           </div>
 
@@ -90,12 +90,12 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               borderRadius: "999px",
-              border: "1px solid rgba(134, 239, 36, 0.4)",
-              backgroundColor: "rgba(134, 239, 36, 0.12)",
-              padding: "10px 20px",
-              fontSize: "18px",
-              fontWeight: 700,
-              color: "#C6FF4D",
+              border: "1px solid rgba(255, 255, 255, 0.14)",
+              backgroundColor: "rgba(255, 255, 255, 0.04)",
+              padding: "9px 18px",
+              fontSize: "16px",
+              fontWeight: 600,
+              color: "#D4D4D8",
               letterSpacing: "0.02em",
             }}
           >
@@ -103,7 +103,7 @@ export default function OpenGraphImage() {
           </div>
         </div>
 
-        {/* Center headline + subtitle */}
+        {/* Center headline */}
         <div
           style={{
             display: "flex",
@@ -117,16 +117,16 @@ export default function OpenGraphImage() {
               display: "flex",
               flexDirection: "column",
               fontSize: "64px",
-              fontWeight: 800,
+              fontWeight: 700,
               lineHeight: 1.06,
               letterSpacing: "-0.04em",
             }}
           >
-            <span style={{ color: "#F7F6EE" }}>
-              Get cited #1 in ChatGPT,
+            <span style={{ color: "#FAFAFA" }}>
+              Own how AI search
             </span>
-            <span style={{ color: "#C6FF4D" }}>
-              Perplexity, Claude &amp; Google AIO.
+            <span style={{ color: "#A1A1AA" }}>
+              recommends your brand.
             </span>
           </div>
           <div
@@ -134,17 +134,16 @@ export default function OpenGraphImage() {
               display: "flex",
               fontSize: "24px",
               lineHeight: 1.4,
-              color: "#9EB9B6",
+              color: "#A1A1AA",
               maxWidth: "900px",
             }}
           >
-            Daily multi-LLM Share-of-Voice monitoring, off-site Reddit &amp;
-            GitHub citation radar, dynamic /llms.txt bot analytics, and safe
-            GitHub PR execution.
+            Daily ChatGPT, Perplexity, Claude &amp; Google AIO Share-of-Voice,
+            off-site citation radar, hosted /llms.txt, and safe GitHub PRs.
           </div>
         </div>
 
-        {/* Bottom feature pills + domain */}
+        {/* Bottom feature pills */}
         <div
           style={{
             display: "flex",
@@ -160,13 +159,13 @@ export default function OpenGraphImage() {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  borderRadius: "12px",
-                  border: "1px solid #124846",
-                  backgroundColor: "#072B2A",
+                  borderRadius: "10px",
+                  border: "1px solid #232329",
+                  backgroundColor: "#111114",
                   padding: "10px 16px",
-                  fontSize: "17px",
-                  fontWeight: 600,
-                  color: "#F7F6EE",
+                  fontSize: "16px",
+                  fontWeight: 500,
+                  color: "#E4E4E7",
                 }}
               >
                 {feat}
@@ -177,8 +176,8 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               fontSize: "20px",
-              fontWeight: 700,
-              color: "#C6FF4D",
+              fontWeight: 600,
+              color: "#FAFAFA",
             }}
           >
             parrotrank.com

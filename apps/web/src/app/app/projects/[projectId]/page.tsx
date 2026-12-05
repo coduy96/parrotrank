@@ -69,7 +69,6 @@ export default function ProjectDetailPage() {
   const [banner, setBanner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Prompt form state
   const [promptText, setPromptText] = useState("");
   const [intentTag, setIntentTag] = useState<
     "commercial" | "comparison" | "informational"
@@ -80,7 +79,6 @@ export default function ProjectDetailPage() {
   ]);
   const [addingPrompt, setAddingPrompt] = useState(false);
 
-  // Radar filter state
   const [sourceFilter, setSourceFilter] = useState("");
   const [onlyHighPriority, setOnlyHighPriority] = useState(false);
 
@@ -227,7 +225,7 @@ export default function ProjectDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-teal-canvas text-sm text-ivory-muted">
+      <div className="flex min-h-screen items-center justify-center bg-canvas text-sm text-ink-muted">
         Loading project intelligence...
       </div>
     );
@@ -235,11 +233,11 @@ export default function ProjectDetailPage() {
 
   if (!detail) {
     return (
-      <div className="min-h-screen bg-teal-canvas p-8 text-ivory">
-        <Link href="/app" className="text-xs text-lime-bright hover:underline">
+      <div className="min-h-screen bg-canvas p-8 text-ink">
+        <Link href="/app" className="text-xs text-ink hover:underline">
           ← Back to Projects
         </Link>
-        <p className="mt-4 text-sm text-red-300">{error ?? "Project not found"}</p>
+        <p className="mt-4 text-sm text-signal-red">{error ?? "Project not found"}</p>
       </div>
     );
   }
@@ -247,27 +245,27 @@ export default function ProjectDetailPage() {
   const { project, prompts, latestAudit, recentBotEvents } = detail;
 
   return (
-    <div className="min-h-screen bg-teal-canvas text-ivory">
-      <header className="border-b border-teal-border/80 bg-teal-deep/90 px-4 py-4 sm:px-6 lg:px-8 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+    <div className="min-h-screen bg-canvas text-ink">
+      <header className="border-b border-white/[0.07] bg-recessed/90 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link
               href="/app"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-teal-border bg-teal-surface px-2.5 py-1.5 text-xs font-medium text-ivory-muted hover:border-lime-core/50 hover:text-ivory"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:border-white/25 hover:text-ink"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Projects
             </Link>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-[-0.03em] text-ivory">
+                <h1 className="text-lg font-semibold tracking-[-0.03em] text-ink">
                   {project.name}
                 </h1>
-                <span className="rounded-full border border-teal-border bg-teal-surface px-2 py-0.5 font-mono text-[11px] text-lime-bright">
+                <span className="rounded-full border border-white/[0.08] bg-surface px-2 py-0.5 font-mono text-[11px] text-ink-muted">
                   {project.domain}
                 </span>
               </div>
-              <p className="font-mono text-[11px] text-ivory-subtle">
+              <p className="font-mono text-[11px] text-ink-subtle">
                 slug: {project.slug} · {prompts.length} prompt(s) tracked
               </p>
             </div>
@@ -277,15 +275,15 @@ export default function ProjectDetailPage() {
             <button
               type="button"
               onClick={handleQueueAudit}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-teal-border bg-teal-surface px-3.5 py-2 text-xs font-semibold text-ivory transition hover:border-lime-core/50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] bg-surface px-3.5 py-2 text-xs font-medium text-ink transition hover:border-white/25"
             >
-              <ShieldAlert className="h-3.5 w-3.5 text-beak-amber" />
+              <ShieldAlert className="h-3.5 w-3.5 text-ink-muted" />
               Run Technical Audit
             </button>
             <button
               type="button"
               onClick={handleQueueSweep}
-              className="bg-lime-gradient inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold tracking-tight text-teal-deep transition hover:brightness-110"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white"
             >
               <Play className="h-3.5 w-3.5" />
               Run Visibility Sweep
@@ -294,7 +292,7 @@ export default function ProjectDetailPage() {
               type="button"
               onClick={() => void loadAll()}
               aria-label="Refresh"
-              className="rounded-lg border border-teal-border bg-teal-surface p-2 text-ivory-muted hover:text-ivory"
+              className="rounded-lg border border-white/[0.09] bg-surface p-2 text-ink-muted hover:text-ink"
             >
               <RefreshCw className="h-3.5 w-3.5" />
             </button>
@@ -303,91 +301,91 @@ export default function ProjectDetailPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         {banner ? (
-          <div className="mb-6 rounded-lg border border-lime-core/40 bg-lime-core/10 px-4 py-3 text-sm text-lime-bright">
+          <div className="mb-6 rounded-xl border border-signal-emerald/30 bg-signal-emerald/[0.08] px-4 py-3 text-sm text-ink">
             {banner}
           </div>
         ) : null}
         {error ? (
-          <div className="mb-6 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div className="mb-6 rounded-xl border border-signal-red/35 bg-signal-red/10 px-4 py-3 text-sm text-red-200">
             {error}
           </div>
         ) : null}
 
         {/* KPI Strip */}
         <section className="grid grid-cols-2 gap-4 md:grid-cols-5">
-          <div className="rounded-xl border border-teal-border bg-teal-surface/80 p-4">
-            <div className="text-xs font-medium text-ivory-muted">
+          <div className="rounded-xl border border-white/[0.08] bg-surface/80 p-4">
+            <div className="text-xs font-medium text-ink-muted">
               AI Share-of-Voice (30d)
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-bold tracking-tight text-lime-bright">
+              <span className="tabular-nums-metric text-2xl font-semibold tracking-tight text-ink">
                 {visibility?.summary.mentionRate ?? 0}%
               </span>
-              <span className="font-mono text-[11px] text-ivory-subtle">
+              <span className="font-mono text-[11px] text-ink-subtle">
                 {visibility?.summary.totalChecks ?? 0} checks
               </span>
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-teal-deep">
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-recessed">
               <div
-                className="bg-lime-gradient h-full"
+                className="h-full bg-ink"
                 style={{ width: `${visibility?.summary.mentionRate ?? 0}%` }}
               />
             </div>
           </div>
 
-          <div className="rounded-xl border border-teal-border bg-teal-surface/80 p-4">
-            <div className="text-xs font-medium text-ivory-muted">
+          <div className="rounded-xl border border-white/[0.08] bg-surface/80 p-4">
+            <div className="text-xs font-medium text-ink-muted">
               Direct Citation Rate
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-bold tracking-tight text-ivory">
+              <span className="tabular-nums-metric text-2xl font-semibold tracking-tight text-ink">
                 {visibility?.summary.citationRate ?? 0}%
               </span>
-              <span className="font-mono text-[11px] text-ivory-subtle">
+              <span className="font-mono text-[11px] text-ink-subtle">
                 avg rank {visibility?.summary.avgRank ?? "—"}
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-teal-border bg-teal-surface/80 p-4">
-            <div className="text-xs font-medium text-ivory-muted">
+          <div className="rounded-xl border border-white/[0.08] bg-surface/80 p-4">
+            <div className="text-xs font-medium text-ink-muted">
               Technical AEO Score
             </div>
-            <div className="mt-2 text-2xl font-bold tracking-tight text-ivory">
+            <div className="tabular-nums-metric mt-2 text-2xl font-semibold tracking-tight text-ink">
               {latestAudit ? `${latestAudit.score}/100` : "—"}
             </div>
-            <div className="mt-0.5 font-mono text-[11px] text-ivory-subtle">
+            <div className="mt-0.5 font-mono text-[11px] text-ink-subtle">
               {latestAudit
                 ? `${latestAudit.suggestedPatches.length} patch(es)`
                 : "Not run yet"}
             </div>
           </div>
 
-          <div className="rounded-xl border border-teal-border bg-teal-surface/80 p-4">
-            <div className="text-xs font-medium text-ivory-muted">
+          <div className="rounded-xl border border-white/[0.08] bg-surface/80 p-4">
+            <div className="text-xs font-medium text-ink-muted">
               Off-Site Citation Gaps
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-bold tracking-tight text-beak-amber">
+              <span className="tabular-nums-metric text-2xl font-semibold tracking-tight text-signal-amber">
                 {radar?.openHighPriority ?? 0}
               </span>
-              <span className="font-mono text-[11px] text-ivory-subtle">
+              <span className="font-mono text-[11px] text-ink-subtle">
                 of {radar?.total ?? 0} sources
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-teal-border bg-teal-surface/80 p-4">
-            <div className="text-xs font-medium text-ivory-muted">
+          <div className="rounded-xl border border-white/[0.08] bg-surface/80 p-4">
+            <div className="text-xs font-medium text-ink-muted">
               AI Bot Crawls Logged
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-bold tracking-tight text-ivory">
+              <span className="tabular-nums-metric text-2xl font-semibold tracking-tight text-ink">
                 {recentBotEvents.length}
               </span>
-              <span className="font-mono text-[11px] text-ivory-subtle">
+              <span className="font-mono text-[11px] text-ink-subtle">
                 recent events
               </span>
             </div>
@@ -395,7 +393,7 @@ export default function ProjectDetailPage() {
         </section>
 
         {/* Navigation Tabs */}
-        <div className="mt-8 flex flex-wrap items-center gap-1.5 border-b border-teal-border pb-3">
+        <div className="mt-8 flex flex-wrap items-center gap-1.5 border-b border-white/[0.07] pb-3">
           {[
             { id: "visibility", label: "Visibility", icon: Activity },
             {
@@ -428,10 +426,10 @@ export default function ProjectDetailPage() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id as TabId)}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold tracking-tight transition ${
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium tracking-tight transition ${
                 tab === item.id
-                  ? "bg-lime-gradient text-teal-deep"
-                  : "border border-teal-border bg-teal-surface/70 text-ivory-muted hover:text-ivory"
+                  ? "bg-ink font-semibold text-canvas"
+                  : "border border-white/[0.08] bg-surface/70 text-ink-muted hover:text-ink"
               }`}
             >
               <item.icon className="h-3.5 w-3.5" />
@@ -444,13 +442,12 @@ export default function ProjectDetailPage() {
         {tab === "visibility" ? (
           <div className="mt-6 space-y-6">
             <div className="grid gap-6 lg:grid-cols-3">
-              {/* Daily Share-of-Voice Trend */}
-              <div className="rounded-xl border border-teal-border bg-teal-surface/75 p-5 lg:col-span-2">
-                <h2 className="text-sm font-semibold tracking-tight text-ivory">
+              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-surface/75 p-5 lg:col-span-2">
+                <h2 className="text-sm font-medium tracking-tight text-ink">
                   Share-of-Voice Trend (Last 30 Days)
                 </h2>
                 {visibility && visibility.dailyTrend.length > 0 ? (
-                  <div className="mt-5 flex h-44 items-end gap-2 border-b border-teal-border pb-2">
+                  <div className="mt-5 flex h-44 items-end gap-2 border-b border-white/[0.07] pb-2">
                     {visibility.dailyTrend.map((d) => (
                       <div
                         key={d.date}
@@ -459,23 +456,23 @@ export default function ProjectDetailPage() {
                         <div className="flex h-36 w-full items-end justify-center gap-1">
                           <div
                             title={`${d.date}: ${d.mentionRate}% mentioned (${d.checks} checks)`}
-                            className="bg-lime-gradient w-full max-w-[26px] rounded-t transition-all"
+                            className="w-full max-w-[26px] rounded-t bg-gradient-to-t from-white/30 to-white/90 transition-all"
                             style={{
                               height: `${Math.max(8, d.mentionRate)}%`,
                             }}
                           />
                         </div>
-                        <span className="font-mono text-[10px] text-ivory-subtle">
+                        <span className="font-mono text-[10px] text-ink-subtle">
                           {d.date.slice(5)}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-4 rounded-lg border border-dashed border-teal-border p-8 text-center text-xs text-ivory-muted">
+                  <div className="mt-4 rounded-lg border border-dashed border-white/[0.1] p-8 text-center text-xs text-ink-muted">
                     No visibility probe history yet. Add a buyer prompt below,
                     connect at least one BYOK key in Settings, and click{" "}
-                    <strong className="text-lime-bright">
+                    <strong className="text-ink">
                       Run Visibility Sweep
                     </strong>
                     .
@@ -483,10 +480,9 @@ export default function ProjectDetailPage() {
                 )}
               </div>
 
-              {/* Per-Engine & Competitor Breakdown */}
-              <div className="space-y-4 rounded-xl border border-teal-border bg-teal-surface/75 p-5">
+              <div className="space-y-4 rounded-xl border border-white/[0.08] bg-surface/75 p-5">
                 <div>
-                  <h2 className="text-sm font-semibold tracking-tight text-ivory">
+                  <h2 className="text-sm font-medium tracking-tight text-ink">
                     By AI Engine
                   </h2>
                   <div className="mt-3 space-y-2.5">
@@ -494,29 +490,29 @@ export default function ProjectDetailPage() {
                       visibility.byEngine.map((eng) => (
                         <div key={eng.engine} className="text-xs">
                           <div className="flex justify-between font-mono">
-                            <span className="text-ivory">{eng.engine}</span>
-                            <span className="text-lime-bright">
+                            <span className="text-ink-muted">{eng.engine}</span>
+                            <span className="text-ink">
                               {eng.mentionRate}% ({eng.checks})
                             </span>
                           </div>
-                          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-teal-deep">
+                          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-recessed">
                             <div
-                              className="bg-lime-gradient h-full"
+                              className="h-full bg-ink"
                               style={{ width: `${eng.mentionRate}%` }}
                             />
                           </div>
                         </div>
                       ))
                     ) : (
-                      <p className="text-xs text-ivory-subtle">
+                      <p className="text-xs text-ink-subtle">
                         Awaiting engine checks.
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="border-t border-teal-border pt-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-ivory-muted">
+                <div className="border-t border-white/[0.07] pt-4">
+                  <h3 className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-subtle">
                     Competitor Mentions
                   </h3>
                   <div className="mt-2 space-y-2 text-xs">
@@ -526,14 +522,14 @@ export default function ProjectDetailPage() {
                           key={comp.name}
                           className="flex items-center justify-between"
                         >
-                          <span className="text-ivory">{comp.name}</span>
-                          <span className="font-mono text-beak-amber">
+                          <span className="text-ink">{comp.name}</span>
+                          <span className="font-mono text-signal-amber">
                             {comp.shareRate}% ({comp.mentions})
                           </span>
                         </div>
                       ))
                     ) : (
-                      <p className="text-ivory-subtle">
+                      <p className="text-ink-subtle">
                         No competitor mentions recorded yet.
                       </p>
                     )}
@@ -542,13 +538,12 @@ export default function ProjectDetailPage() {
               </div>
             </div>
 
-            {/* Add Tracked Prompt */}
             <form
               onSubmit={handleAddPrompt}
-              className="rounded-xl border border-teal-border bg-teal-surface/75 p-5"
+              className="rounded-xl border border-white/[0.08] bg-surface/75 p-5"
             >
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ivory">
-                <Plus className="h-4 w-4 text-lime-bright" />
+              <div className="mb-3 flex items-center gap-2 text-sm font-medium text-ink">
+                <Plus className="h-4 w-4 text-ink-muted" />
                 Track Daily Buyer Prompt
               </div>
               <div className="flex flex-col gap-3 sm:flex-row">
@@ -558,7 +553,7 @@ export default function ProjectDetailPage() {
                   value={promptText}
                   onChange={(e) => setPromptText(e.target.value)}
                   placeholder="e.g. What is the best open-source AI search visibility tool?"
-                  className="flex-1 rounded-lg border border-teal-border bg-teal-deep px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-subtle outline-none focus:border-lime-core"
+                  className="flex-1 rounded-lg border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none focus:border-white/30"
                 />
                 <select
                   value={intentTag}
@@ -570,7 +565,7 @@ export default function ProjectDetailPage() {
                         | "informational"
                     )
                   }
-                  className="rounded-lg border border-teal-border bg-teal-deep px-3 py-2.5 text-xs text-ivory outline-none focus:border-lime-core"
+                  className="rounded-lg border border-white/[0.09] bg-recessed px-3 py-2.5 text-xs text-ink outline-none focus:border-white/30"
                 >
                   <option value="commercial">Commercial</option>
                   <option value="comparison">Comparison</option>
@@ -579,13 +574,13 @@ export default function ProjectDetailPage() {
                 <button
                   type="submit"
                   disabled={addingPrompt}
-                  className="bg-lime-gradient rounded-lg px-4 py-2.5 text-xs font-bold text-teal-deep transition hover:brightness-110 disabled:opacity-50"
+                  className="rounded-lg bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
                 >
                   {addingPrompt ? "Adding..." : "Add Prompt"}
                 </button>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-ivory-subtle">Engines:</span>
+                <span className="text-ink-subtle">Engines:</span>
                 {ENGINE_OPTIONS.map((eng) => {
                   const active = selectedEngines.includes(eng.id);
                   return (
@@ -595,8 +590,8 @@ export default function ProjectDetailPage() {
                       onClick={() => toggleEngine(eng.id)}
                       className={`rounded-full px-2.5 py-1 font-mono text-[11px] transition ${
                         active
-                          ? "border border-lime-core/60 bg-lime-core/15 text-lime-bright"
-                          : "border border-teal-border bg-teal-deep text-ivory-subtle"
+                          ? "border border-white/25 bg-elevated text-ink"
+                          : "border border-white/[0.08] bg-recessed text-ink-subtle hover:text-ink-muted"
                       }`}
                     >
                       {eng.label}
@@ -606,14 +601,13 @@ export default function ProjectDetailPage() {
               </div>
             </form>
 
-            {/* Tracked Prompts List */}
-            <div className="rounded-xl border border-teal-border bg-teal-surface/75 p-5">
-              <h2 className="text-sm font-semibold text-ivory">
+            <div className="rounded-xl border border-white/[0.08] bg-surface/75 p-5">
+              <h2 className="text-sm font-medium text-ink">
                 Active Tracked Prompts ({prompts.length})
               </h2>
-              <div className="mt-3 divide-y divide-teal-border/70">
+              <div className="mt-3 divide-y divide-white/[0.06]">
                 {prompts.length === 0 ? (
-                  <p className="py-4 text-xs text-ivory-muted">
+                  <p className="py-4 text-xs text-ink-muted">
                     No tracked prompts yet.
                   </p>
                 ) : (
@@ -623,17 +617,17 @@ export default function ProjectDetailPage() {
                       className="flex flex-wrap items-center justify-between gap-3 py-3"
                     >
                       <div>
-                        <div className="text-sm font-medium text-ivory">
+                        <div className="text-sm font-medium text-ink">
                           {p.promptText}
                         </div>
-                        <div className="mt-1 flex flex-wrap gap-2 font-mono text-[11px] text-ivory-subtle">
-                          <span className="rounded bg-teal-deep px-1.5 py-0.5 text-ivory-muted">
+                        <div className="mt-1 flex flex-wrap gap-2 font-mono text-[11px] text-ink-subtle">
+                          <span className="rounded border border-white/[0.07] bg-recessed px-1.5 py-0.5 text-ink-muted">
                             {p.intentTag}
                           </span>
                           {p.engines.map((e) => (
                             <span
                               key={e}
-                              className="rounded bg-lime-core/10 px-1.5 py-0.5 text-lime-bright"
+                              className="rounded border border-white/[0.07] bg-recessed px-1.5 py-0.5 text-ink-muted"
                             >
                               {e}
                             </span>
@@ -643,7 +637,7 @@ export default function ProjectDetailPage() {
                       <button
                         type="button"
                         onClick={() => handleDeletePrompt(p.id)}
-                        className="rounded-lg border border-teal-border p-1.5 text-ivory-subtle hover:border-red-500/40 hover:text-red-300"
+                        className="rounded-lg border border-white/[0.08] p-1.5 text-ink-subtle hover:border-signal-red/40 hover:text-signal-red"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -653,31 +647,30 @@ export default function ProjectDetailPage() {
               </div>
             </div>
 
-            {/* Recent AI Answers */}
             {visibility && visibility.recentChecks.length > 0 ? (
-              <div className="rounded-xl border border-teal-border bg-teal-surface/75 p-5">
-                <h2 className="text-sm font-semibold text-ivory">
+              <div className="rounded-xl border border-white/[0.08] bg-surface/75 p-5">
+                <h2 className="text-sm font-medium text-ink">
                   Recent Grounded AI Answers
                 </h2>
                 <div className="mt-4 space-y-3">
                   {visibility.recentChecks.slice(0, 10).map((chk) => (
                     <div
                       key={chk.id}
-                      className="rounded-lg border border-teal-border bg-teal-deep/80 p-4"
+                      className="rounded-lg border border-white/[0.08] bg-recessed p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-ivory">
+                        <span className="font-medium text-ink">
                           {chk.promptText ?? "Tracked prompt"}
                         </span>
                         <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                          <span className="rounded bg-teal-surface px-2 py-0.5 text-ivory-muted">
+                          <span className="rounded border border-white/[0.08] bg-surface px-2 py-0.5 text-ink-muted">
                             {chk.engine}
                           </span>
                           <span
                             className={`rounded px-2 py-0.5 ${
                               chk.brandMentioned
-                                ? "bg-lime-core/15 text-lime-bright"
-                                : "bg-red-500/15 text-red-300"
+                                ? "bg-signal-emerald/15 text-signal-emerald"
+                                : "bg-signal-red/15 text-signal-red"
                             }`}
                           >
                             {chk.brandMentioned
@@ -685,13 +678,13 @@ export default function ProjectDetailPage() {
                               : "Missed"}
                           </span>
                           {chk.brandCited ? (
-                            <span className="rounded bg-lime-core/20 px-2 py-0.5 text-lime-bright">
+                            <span className="rounded border border-white/15 bg-surface px-2 py-0.5 text-ink">
                               Direct URL Cited
                             </span>
                           ) : null}
                         </div>
                       </div>
-                      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-ivory-muted">
+                      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-ink-muted">
                         {chk.rawAnswer}
                       </p>
                     </div>
@@ -714,8 +707,8 @@ export default function ProjectDetailPage() {
                     onClick={() => setSourceFilter(sf.id)}
                     className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                       sourceFilter === sf.id
-                        ? "bg-lime-gradient font-bold text-teal-deep"
-                        : "border border-teal-border bg-teal-surface text-ivory-muted hover:text-ivory"
+                        ? "bg-ink font-semibold text-canvas"
+                        : "border border-white/[0.08] bg-surface text-ink-muted hover:text-ink"
                     }`}
                   >
                     {sf.label}
@@ -725,19 +718,19 @@ export default function ProjectDetailPage() {
                   </button>
                 ))}
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-ivory-muted">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-ink-muted">
                 <input
                   type="checkbox"
                   checked={onlyHighPriority}
                   onChange={(e) => setOnlyHighPriority(e.target.checked)}
-                  className="accent-lime-core"
+                  className="accent-white"
                 />
                 High-priority gaps only (score ≥ 65)
               </label>
             </div>
 
             {filteredCitations.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-teal-border p-10 text-center text-sm text-ivory-muted">
+              <div className="rounded-xl border border-dashed border-white/[0.1] p-10 text-center text-sm text-ink-muted">
                 No off-site citation sources discovered yet. Run a Visibility
                 Sweep to extract exact Reddit, GitHub, X, and LinkedIn URLs
                 cited by AI engines.
@@ -747,38 +740,38 @@ export default function ProjectDetailPage() {
                 {filteredCitations.map((c) => (
                   <div
                     key={c.id}
-                    className="rounded-xl border border-teal-border bg-teal-surface/75 p-4"
+                    className="rounded-xl border border-white/[0.08] bg-surface/75 p-4"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
-                            className={`rounded-md px-2 py-0.5 font-mono text-xs font-bold ${
+                            className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
                               c.opportunityScore >= 70
-                                ? "bg-beak-amber/20 text-beak-amber"
+                                ? "bg-signal-amber/15 text-signal-amber"
                                 : c.opportunityScore > 0
-                                ? "bg-lime-core/15 text-lime-bright"
-                                : "bg-teal-deep text-ivory-subtle"
+                                ? "border border-white/15 bg-recessed text-ink"
+                                : "bg-recessed text-ink-subtle"
                             }`}
                           >
                             Score {c.opportunityScore}
                           </span>
-                          <span className="rounded-full border border-teal-border bg-teal-deep px-2.5 py-0.5 font-mono text-[11px] uppercase text-ivory-muted">
+                          <span className="rounded-full border border-white/[0.08] bg-recessed px-2.5 py-0.5 font-mono text-[11px] uppercase text-ink-muted">
                             {c.sourceType}
                           </span>
                           {c.citesBrand ? (
-                            <span className="rounded-full bg-lime-core/15 px-2 py-0.5 text-[11px] text-lime-bright">
+                            <span className="rounded-full bg-signal-emerald/15 px-2 py-0.5 text-[11px] text-signal-emerald">
                               Cites you
                             </span>
                           ) : (
-                            <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] text-red-300">
+                            <span className="rounded-full bg-signal-red/15 px-2 py-0.5 text-[11px] text-signal-red">
                               Brand missing
                             </span>
                           )}
                           {c.citesCompetitors.map((comp) => (
                             <span
                               key={comp}
-                              className="rounded-full bg-teal-deep px-2 py-0.5 font-mono text-[11px] text-beak-amber"
+                              className="rounded-full bg-recessed px-2 py-0.5 font-mono text-[11px] text-signal-amber"
                             >
                               Competitor: {comp}
                             </span>
@@ -789,17 +782,17 @@ export default function ProjectDetailPage() {
                             href={c.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-2 inline-flex items-center gap-1.5 break-all text-sm font-semibold text-ivory hover:text-lime-bright"
+                            className="mt-2 inline-flex items-center gap-1.5 break-all text-sm font-medium text-ink hover:underline"
                           >
                             {c.pageTitle || c.url}
-                            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-ink-subtle" />
                           </a>
                         ) : (
-                          <span className="mt-2 inline-flex items-center gap-1.5 break-all text-sm font-semibold text-ivory-muted">
+                          <span className="mt-2 inline-flex items-center gap-1.5 break-all text-sm font-medium text-ink-muted">
                             {c.pageTitle || c.url}
                           </span>
                         )}
-                        <div className="mt-0.5 font-mono text-[11px] text-ivory-subtle">
+                        <div className="mt-0.5 font-mono text-[11px] text-ink-subtle">
                           {c.url}
                         </div>
                       </div>
@@ -816,7 +809,7 @@ export default function ProjectDetailPage() {
                               | "ignored"
                           )
                         }
-                        className="rounded-lg border border-teal-border bg-teal-deep px-2.5 py-1.5 text-xs text-ivory outline-none focus:border-lime-core"
+                        className="rounded-lg border border-white/[0.09] bg-recessed px-2.5 py-1.5 text-xs text-ink outline-none focus:border-white/30"
                       >
                         <option value="open">Open</option>
                         <option value="in_progress">In Progress</option>
@@ -835,15 +828,15 @@ export default function ProjectDetailPage() {
         {tab === "audit" ? (
           <div className="mt-6 space-y-6">
             {!latestAudit ? (
-              <div className="rounded-xl border border-dashed border-teal-border p-10 text-center">
-                <p className="text-sm text-ivory-muted">
+              <div className="rounded-xl border border-dashed border-white/[0.1] p-10 text-center">
+                <p className="text-sm text-ink-muted">
                   No Technical AEO Audit has been executed for{" "}
-                  <strong className="text-ivory">{project.domain}</strong> yet.
+                  <strong className="text-ink">{project.domain}</strong> yet.
                 </p>
                 <button
                   type="button"
                   onClick={handleQueueAudit}
-                  className="bg-lime-gradient mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold text-teal-deep"
+                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white"
                 >
                   <ShieldAlert className="h-4 w-4" />
                   Run Live Technical Audit Now
@@ -855,24 +848,24 @@ export default function ProjectDetailPage() {
                   {latestAudit.checks.map((chk) => (
                     <div
                       key={chk.key}
-                      className="rounded-xl border border-teal-border bg-teal-surface/75 p-4"
+                      className="rounded-xl border border-white/[0.08] bg-surface/75 p-4"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2">
                           {chk.passed ? (
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-lime-bright" />
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-signal-emerald" />
                           ) : (
-                            <XCircle className="h-4 w-4 shrink-0 text-red-400" />
+                            <XCircle className="h-4 w-4 shrink-0 text-signal-red" />
                           )}
-                          <h3 className="text-sm font-semibold text-ivory">
+                          <h3 className="text-sm font-medium text-ink">
                             {chk.label}
                           </h3>
                         </div>
-                        <span className="rounded bg-teal-deep px-2 py-0.5 font-mono text-[10px] uppercase text-ivory-subtle">
+                        <span className="rounded bg-recessed px-2 py-0.5 font-mono text-[10px] uppercase text-ink-subtle">
                           {chk.severity}
                         </span>
                       </div>
-                      <p className="mt-2 text-xs leading-relaxed text-ivory-muted">
+                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">
                         {chk.details}
                       </p>
                     </div>
@@ -881,23 +874,23 @@ export default function ProjectDetailPage() {
 
                 {latestAudit.suggestedPatches.length > 0 ? (
                   <div className="space-y-4">
-                    <h2 className="text-sm font-semibold text-ivory">
+                    <h2 className="text-sm font-medium text-ink">
                       Auto-Generated Fix Patches (Queued in Approval Queue)
                     </h2>
                     {latestAudit.suggestedPatches.map((patch) => (
                       <div
                         key={patch.filePath}
-                        className="overflow-hidden rounded-xl border border-teal-border bg-teal-surface/75"
+                        className="overflow-hidden rounded-xl border border-white/[0.08] bg-surface/75"
                       >
-                        <div className="flex items-center justify-between border-b border-teal-border bg-teal-deep px-4 py-2.5">
-                          <span className="font-mono text-xs font-semibold text-lime-bright">
+                        <div className="flex items-center justify-between border-b border-white/[0.07] bg-recessed px-4 py-2.5">
+                          <span className="font-mono text-xs font-medium text-ink">
                             {patch.filePath}
                           </span>
-                          <span className="text-xs text-ivory-muted">
+                          <span className="text-xs text-ink-muted">
                             {patch.description}
                           </span>
                         </div>
-                        <pre className="overflow-x-auto bg-teal-deep/70 p-4 font-mono text-xs leading-relaxed text-ivory">
+                        <pre className="overflow-x-auto bg-recessed/70 p-4 font-mono text-xs leading-relaxed text-ink">
                           {patch.unifiedDiff}
                         </pre>
                       </div>

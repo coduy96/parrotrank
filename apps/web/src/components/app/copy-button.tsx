@@ -56,14 +56,14 @@ export function CopyButton({
       type="button"
       onClick={() => void handleCopy()}
       aria-label={ariaLabel ?? (copied ? copiedLabel : label)}
-      className={`inline-flex shrink-0 items-center rounded-lg border font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70 ${
+      className={`inline-flex shrink-0 items-center rounded-lg border font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
         copied
-          ? "border-lime-core/50 bg-lime-core/15 text-lime-bright"
-          : "border-teal-border bg-teal-deep text-ivory-muted hover:border-lime-core/50 hover:text-ivory"
+          ? "border-signal-emerald/40 bg-signal-emerald/10 text-signal-emerald"
+          : "border-white/[0.1] bg-recessed text-ink-muted hover:border-white/20 hover:text-ink"
       } ${sizeClass} ${className}`}
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-lime-bright" aria-hidden="true" />
+        <Check className="h-3.5 w-3.5 text-signal-emerald" aria-hidden="true" />
       ) : (
         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
       )}

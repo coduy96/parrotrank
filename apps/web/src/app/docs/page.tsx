@@ -12,6 +12,7 @@ import {
 import { DOC_PAGES } from "@/lib/docs-content";
 import { COMPARISONS } from "@/lib/comparisons";
 import { MarketingHeader } from "@/components/marketing-header";
+import { SiteFooter } from "@/components/marketing/site-footer";
 import { escapeJsonLd } from "@/lib/url-safety";
 
 const APP_URL = (
@@ -104,7 +105,7 @@ export default function DocsIndexPage() {
   };
 
   return (
-    <div className="min-h-screen bg-teal-canvas bg-teal-radial text-ivory">
+    <div className="flex min-h-screen flex-col bg-canvas bg-obsidian-spotlight text-ink">
       <MarketingHeader />
 
       <script
@@ -112,32 +113,35 @@ export default function DocsIndexPage() {
         dangerouslySetInnerHTML={{ __html: escapeJsonLd(structuredData) }}
       />
 
-      <main id="main-content" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-12">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-6xl flex-1 space-y-12 px-4 py-12 sm:px-6 lg:px-8"
+      >
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 text-xs text-ivory-muted"
+          className="flex items-center gap-1.5 text-xs text-ink-muted"
         >
-          <Link href="/" className="hover:text-ivory">
+          <Link href="/" className="hover:text-ink">
             Home
           </Link>
-          <ChevronRight className="h-3.5 w-3.5 text-ivory-subtle" />
-          <span className="font-medium text-lime-bright">Documentation</span>
+          <ChevronRight className="h-3.5 w-3.5 text-ink-subtle" />
+          <span className="font-medium text-ink">Documentation</span>
         </nav>
 
         <header className="max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-lime-core/30 bg-lime-core/10 px-3 py-1 text-xs font-semibold text-lime-bright">
-            <BookOpen className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-surface px-3 py-1 text-xs font-medium text-ink-muted">
+            <BookOpen className="h-3.5 w-3.5 text-ink" />
             Developer &amp; AI Agent Documentation
           </div>
-          <h1 className="text-3xl font-bold tracking-[-0.035em] text-ivory sm:text-5xl">
+          <h1 className="heading-display text-display-gradient text-3xl font-semibold sm:text-5xl">
             ParrotRank Documentation
           </h1>
-          <p className="text-sm leading-relaxed text-ivory-muted sm:text-base">
+          <p className="text-sm leading-relaxed text-ink-muted sm:text-base">
             ParrotRank is an open-source (AGPLv3), agent-first AI Search
             Visibility (AEO/GEO) &amp; SEO engine. Follow these guides to deploy
             with 2-container Docker Compose, connect Claude Code or ChatGPT via
             OAuth 2.1 MCP and the npm CLI, serve dynamic{" "}
-            <code className="rounded bg-teal-deep px-1.5 py-0.5 font-mono text-xs text-lime-bright">
+            <code className="rounded border border-white/[0.08] bg-recessed px-1.5 py-0.5 font-mono text-xs text-ink">
               /llms.txt
             </code>{" "}
             with live AI bot logs, or automate via n8n and REST API v1.
@@ -145,7 +149,7 @@ export default function DocsIndexPage() {
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               href="/docs/quickstart"
-              className="bg-lime-gradient inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold tracking-tight text-teal-deep transition hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white"
             >
               <Terminal className="h-3.5 w-3.5" />
               Start 60-Second Quickstart
@@ -153,7 +157,7 @@ export default function DocsIndexPage() {
             </Link>
             <Link
               href="/tools"
-              className="inline-flex items-center gap-2 rounded-lg border border-teal-border bg-teal-surface px-4 py-2.5 text-xs font-semibold text-ivory transition hover:border-lime-core/50 hover:text-lime-bright"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.1] bg-surface px-4 py-2.5 text-xs font-medium text-ink transition hover:border-white/25"
             >
               Try 5 Free AEO Tools
             </Link>
@@ -163,7 +167,7 @@ export default function DocsIndexPage() {
         <section aria-labelledby="guides-heading" className="space-y-5">
           <h2
             id="guides-heading"
-            className="text-xl font-bold tracking-tight text-ivory"
+            className="text-xl font-semibold tracking-tight text-ink"
           >
             Core Guides &amp; References
           </h2>
@@ -172,24 +176,24 @@ export default function DocsIndexPage() {
               <Link
                 key={doc.slug}
                 href={`/docs/${doc.slug}`}
-                className="group flex flex-col rounded-2xl border border-teal-border bg-teal-surface/75 p-6 transition hover:border-lime-core/60"
+                className="surface-card group flex flex-col rounded-2xl p-6"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-teal-deep px-2.5 py-0.5 font-mono text-[11px] text-lime-bright">
+                  <span className="rounded-md border border-white/[0.08] bg-recessed px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
                     {doc.category}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-ivory-subtle">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-ink-subtle">
                     <Clock className="h-3 w-3" />
                     {doc.readingTimeMinutes} min
                   </span>
                 </div>
-                <h3 className="mt-4 text-base font-bold tracking-tight text-ivory group-hover:text-lime-bright">
+                <h3 className="mt-4 text-base font-semibold tracking-tight text-ink">
                   {doc.title}
                 </h3>
-                <p className="mt-2 flex-1 text-xs leading-relaxed text-ivory-muted">
+                <p className="mt-2 flex-1 text-xs leading-relaxed text-ink-muted">
                   {doc.summary}
                 </p>
-                <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-lime-bright">
+                <div className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-ink group-hover:underline">
                   Read guide
                   <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                 </div>
@@ -200,21 +204,21 @@ export default function DocsIndexPage() {
 
         <section
           aria-labelledby="ai-docs-heading"
-          className="rounded-2xl border border-lime-core/35 bg-teal-surface/80 p-6 sm:p-8"
+          className="rounded-2xl border border-white/[0.09] bg-surface/75 p-6 sm:p-8"
         >
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="max-w-2xl space-y-2">
-              <div className="inline-flex items-center gap-1.5 font-mono text-xs text-lime-bright">
+              <div className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-muted">
                 <FileText className="h-3.5 w-3.5" />
                 Machine-Readable Context
               </div>
               <h2
                 id="ai-docs-heading"
-                className="text-xl font-bold tracking-tight text-ivory"
+                className="text-xl font-semibold tracking-tight text-ink"
               >
                 Feed ParrotRank Docs Directly to Your AI Coding Agent
               </h2>
-              <p className="text-sm leading-relaxed text-ivory-muted">
+              <p className="text-sm leading-relaxed text-ink-muted">
                 Every guide on this site is mirrored in plain Markdown for
                 Claude Code, Cursor, ChatGPT, and Perplexity — zero HTML
                 scraping required.
@@ -232,10 +236,10 @@ export default function DocsIndexPage() {
                   href={item.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-between gap-2 rounded-lg border border-teal-border bg-teal-deep px-3.5 py-2 text-lime-bright transition hover:border-lime-core/60"
+                  className="inline-flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-recessed px-3.5 py-2 text-ink transition hover:border-white/25"
                 >
                   <span>{item.label}</span>
-                  <ExternalLink className="h-3 w-3 shrink-0" />
+                  <ExternalLink className="h-3 w-3 shrink-0 text-ink-subtle" />
                 </a>
               ))}
             </div>
@@ -244,16 +248,16 @@ export default function DocsIndexPage() {
 
         <section
           aria-labelledby="explore-more-heading"
-          className="grid gap-6 border-t border-teal-border/80 pt-10 md:grid-cols-2"
+          className="grid gap-6 border-t border-white/[0.07] pt-10 md:grid-cols-2"
         >
-          <div className="rounded-2xl border border-teal-border bg-teal-surface/55 p-6">
+          <div className="rounded-2xl border border-white/[0.08] bg-surface/55 p-6">
             <h2
               id="explore-more-heading"
-              className="text-base font-bold text-ivory"
+              className="text-base font-semibold text-ink"
             >
               Compare AEO Platforms
             </h2>
-            <p className="mt-1.5 text-xs text-ivory-muted">
+            <p className="mt-1.5 text-xs text-ink-muted">
               See how ParrotRank&apos;s open-source agentic workflow compares to
               closed monitoring suites:
             </p>
@@ -262,7 +266,7 @@ export default function DocsIndexPage() {
                 <Link
                   key={cmp.slug}
                   href={`/vs/${cmp.slug}`}
-                  className="rounded-lg border border-teal-border bg-teal-deep px-3 py-1.5 text-xs font-medium text-ivory transition hover:border-lime-core/50 hover:text-lime-bright"
+                  className="rounded-lg border border-white/[0.08] bg-recessed px-3 py-1.5 text-xs font-medium text-ink transition hover:border-white/25"
                 >
                   ParrotRank vs. {cmp.competitor}
                 </Link>
@@ -270,25 +274,25 @@ export default function DocsIndexPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-teal-border bg-teal-surface/55 p-6">
-            <h2 className="text-base font-bold text-ivory">
+          <div className="rounded-2xl border border-white/[0.08] bg-surface/55 p-6">
+            <h2 className="text-base font-semibold text-ink">
               Ready to Track Daily AI Citations?
             </h2>
-            <p className="mt-1.5 text-xs text-ivory-muted">
+            <p className="mt-1.5 text-xs text-ink-muted">
               Run our free 0–100 AEO homepage scan or start a 7-day ParrotRank
               Cloud trial with code{" "}
-              <code className="text-lime-bright">LAUNCH20</code> (-20% month 1).
+              <code className="font-mono text-ink">LAUNCH20</code> (-20% month 1).
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
                 href="/"
-                className="rounded-lg bg-lime-gradient px-3.5 py-2 text-xs font-bold text-teal-deep transition hover:brightness-110"
+                className="rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-canvas transition hover:bg-white"
               >
                 Run Instant Free Scan
               </Link>
               <Link
                 href="/pricing"
-                className="rounded-lg border border-teal-border bg-teal-deep px-3.5 py-2 text-xs font-semibold text-ivory transition hover:border-lime-core/50 hover:text-lime-bright"
+                className="rounded-lg border border-white/[0.1] bg-recessed px-3.5 py-2 text-xs font-medium text-ink transition hover:border-white/25"
               >
                 View Pricing
               </Link>
@@ -296,6 +300,8 @@ export default function DocsIndexPage() {
           </div>
         </section>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

@@ -38,31 +38,31 @@ export const metadata: Metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-teal-canvas text-ivory">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <MarketingHeader />
       <main
         id="main-content"
         className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
       >
-        <div className="rounded-2xl border border-teal-border bg-teal-surface/75 p-6 sm:p-10">
-          <p className="font-mono text-xs uppercase tracking-wider text-lime-bright">
+        <div className="rounded-2xl border border-white/[0.08] bg-surface/75 p-6 sm:p-10">
+          <p className="font-mono text-xs uppercase tracking-wider text-ink-subtle">
             Legal · Effective December 5, 2026
           </p>
-          <h1 className="heading-display mt-2 text-3xl font-bold text-ivory sm:text-4xl">
+          <h1 className="heading-display mt-2 text-3xl font-semibold text-ink sm:text-4xl">
             Terms of Service
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-ivory-muted">
+          <p className="mt-3 text-sm leading-relaxed text-ink-muted">
             By accessing or using ParrotRank Cloud at{" "}
-            <Link href="/" className="text-lime-bright hover:underline">
+            <Link href="/" className="text-ink underline underline-offset-4 hover:text-white">
               https://parrotrank.com
             </Link>
             , you agree to these Terms of Service. Self-hosted installations are
             governed by the GNU Affero General Public License v3 (AGPLv3).
           </p>
 
-          <div className="mt-8 space-y-7 text-sm leading-relaxed text-ivory-muted">
+          <div className="mt-8 space-y-7 text-sm leading-relaxed text-ink-muted">
             <section>
-              <h2 className="text-lg font-semibold text-ivory">
+              <h2 className="text-lg font-semibold text-ink">
                 1. Accounts &amp; Authentication
               </h2>
               <p className="mt-2">
@@ -74,7 +74,7 @@ export default function TermsOfServicePage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-semibold text-ivory">
+              <h2 className="text-lg font-semibold text-ink">
                 2. Acceptable Use
               </h2>
               <ul className="mt-2 list-disc space-y-2 pl-5">
@@ -94,7 +94,7 @@ export default function TermsOfServicePage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-semibold text-ivory">
+              <h2 className="text-lg font-semibold text-ink">
                 3. Subscriptions, Trials &amp; Billing
               </h2>
               <p className="mt-2">
@@ -104,7 +104,7 @@ export default function TermsOfServicePage() {
                 Plan quotas and daily prompt limits are listed on{" "}
                 <Link
                   href="/pricing"
-                  className="text-lime-bright hover:underline"
+                  className="text-ink underline underline-offset-4 hover:text-white"
                 >
                   /pricing
                 </Link>
@@ -113,7 +113,7 @@ export default function TermsOfServicePage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-semibold text-ivory">
+              <h2 className="text-lg font-semibold text-ink">
                 4. Disclaimer &amp; Contact
               </h2>
               <p className="mt-2">
@@ -123,7 +123,7 @@ export default function TermsOfServicePage() {
                 measurement. Questions can be sent to{" "}
                 <a
                   href="mailto:support@parrotrank.com"
-                  className="text-lime-bright hover:underline"
+                  className="text-ink underline underline-offset-4 hover:text-white"
                 >
                   support@parrotrank.com
                 </a>

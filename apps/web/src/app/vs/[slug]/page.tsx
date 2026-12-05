@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { MarketingHeader } from "@/components/marketing-header";
+import { SiteFooter } from "@/components/marketing/site-footer";
 import { COMPARISONS, getComparison } from "@/lib/comparisons";
 import { escapeJsonLd } from "@/lib/url-safety";
 
@@ -135,7 +136,7 @@ export default async function ComparisonPage({
   };
 
   return (
-    <div className="min-h-screen bg-teal-canvas bg-teal-radial text-ivory">
+    <div className="flex min-h-screen flex-col bg-canvas bg-obsidian-spotlight text-ink">
       <MarketingHeader />
 
       <script
@@ -145,53 +146,53 @@ export default async function ComparisonPage({
 
       <main
         id="main-content"
-        className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-10"
+        className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 py-12 sm:px-6 lg:px-8"
       >
         <nav
           aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-1.5 text-xs text-ivory-muted"
+          className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted"
         >
-          <Link href="/" className="hover:text-ivory">
+          <Link href="/" className="hover:text-ink">
             Home
           </Link>
-          <ChevronRight className="h-3.5 w-3.5 text-ivory-subtle" />
-          <span className="font-medium text-lime-bright">
+          <ChevronRight className="h-3.5 w-3.5 text-ink-subtle" />
+          <span className="font-medium text-ink">
             ParrotRank vs. {spec.competitor}
           </span>
         </nav>
 
         <header className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-teal-border bg-teal-surface/90 px-3 py-1 text-xs font-medium text-lime-bright">
-              <Sparkles className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-surface px-3 py-1 text-xs font-medium text-ink-muted">
+              <Sparkles className="h-3.5 w-3.5 text-ink" />
               2026 AEO Platform Comparison
             </div>
             <time
               dateTime={spec.updatedAt}
-              className="font-mono text-xs text-ivory-subtle"
+              className="font-mono text-xs text-ink-subtle"
             >
               Updated {spec.updatedAt}
             </time>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="heading-display text-display-gradient text-3xl font-semibold sm:text-5xl">
             {spec.headline}
           </h1>
-          <p className="max-w-3xl text-base leading-relaxed text-ivory-muted">
+          <p className="max-w-3xl text-base leading-relaxed text-ink-muted">
             {spec.quickAnswer}
           </p>
         </header>
 
         <section
           aria-labelledby="quick-verdict-heading"
-          className="rounded-2xl border border-lime-core/40 bg-teal-surface p-6"
+          className="rounded-2xl border border-white/[0.12] bg-surface p-6"
         >
           <h2
             id="quick-verdict-heading"
-            className="text-xs font-semibold uppercase tracking-wider text-lime-bright"
+            className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-subtle"
           >
             Quick Verdict
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-ivory">
+          <p className="mt-2 text-sm leading-relaxed text-ink">
             {spec.verdict}
           </p>
         </section>
@@ -202,49 +203,49 @@ export default async function ComparisonPage({
         >
           <h2
             id="comparison-table-heading"
-            className="text-2xl font-bold tracking-tight text-ivory"
+            className="text-2xl font-semibold tracking-tight text-ink"
           >
             Side-by-Side Feature Comparison
           </h2>
-          <div className="overflow-hidden rounded-2xl border border-teal-border bg-teal-surface">
+          <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-recessed">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">
                   ParrotRank vs. {spec.competitor} feature and pricing
                   comparison
                 </caption>
-                <thead className="border-b border-teal-border bg-teal-deep text-xs uppercase tracking-wider text-ivory-subtle">
+                <thead className="border-b border-white/[0.08] bg-surface/80 font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
                   <tr>
-                    <th scope="col" className="px-5 py-3.5 font-semibold">
+                    <th scope="col" className="px-5 py-3.5 font-medium">
                       Capability
                     </th>
                     <th
                       scope="col"
-                      className="px-5 py-3.5 font-semibold text-lime-bright"
+                      className="px-5 py-3.5 font-semibold text-ink"
                     >
                       ParrotRank
                     </th>
-                    <th scope="col" className="px-5 py-3.5 font-semibold">
+                    <th scope="col" className="px-5 py-3.5 font-medium">
                       {spec.competitor}
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-teal-border/70">
+                <tbody className="divide-y divide-white/[0.06]">
                   {spec.rows.map((row) => (
-                    <tr key={row.feature}>
+                    <tr key={row.feature} className="hover:bg-white/[0.02]">
                       <th
                         scope="row"
-                        className="px-5 py-4 font-medium text-ivory"
+                        className="px-5 py-4 font-medium text-ink"
                       >
                         {row.feature}
                       </th>
-                      <td className="px-5 py-4 text-lime-bright">
+                      <td className="px-5 py-4 text-ink">
                         <span className="inline-flex items-start gap-2">
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-core" />
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-signal-emerald" />
                           <span>{row.parrotrank}</span>
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-ivory-muted">
+                      <td className="px-5 py-4 text-ink-muted">
                         {row.competitor}
                       </td>
                     </tr>
@@ -261,30 +262,30 @@ export default async function ComparisonPage({
         >
           <h2
             id="who-should-choose-heading"
-            className="text-2xl font-bold tracking-tight text-ivory"
+            className="text-2xl font-semibold tracking-tight text-ink"
           >
             Who Should Choose Which Platform?
           </h2>
           <div className="grid gap-5 md:grid-cols-2">
-            <div className="rounded-2xl border border-lime-core/40 bg-teal-surface/80 p-6">
-              <h3 className="text-base font-bold text-lime-bright">
+            <div className="rounded-2xl border border-white/[0.12] bg-surface p-6">
+              <h3 className="text-base font-semibold text-ink">
                 Choose ParrotRank if you need…
               </h3>
-              <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-ivory-muted">
+              <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-ink-muted">
                 {spec.bestForParrotRank.map((item) => (
                   <li key={item} className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-core" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-signal-emerald" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-teal-border bg-teal-surface/60 p-6">
-              <h3 className="text-base font-bold text-ivory">
+            <div className="rounded-2xl border border-white/[0.08] bg-recessed p-6">
+              <h3 className="text-base font-semibold text-ink">
                 Consider {spec.competitor} if you need…
               </h3>
-              <ul className="mt-3 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-ivory-muted">
+              <ul className="mt-3 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-ink-muted">
                 {spec.bestForCompetitor.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
@@ -296,7 +297,7 @@ export default async function ComparisonPage({
         <section aria-labelledby="vs-faq-heading" className="space-y-4">
           <h2
             id="vs-faq-heading"
-            className="text-2xl font-bold tracking-tight"
+            className="text-2xl font-semibold tracking-tight text-ink"
           >
             Frequently Asked Questions
           </h2>
@@ -304,12 +305,12 @@ export default async function ComparisonPage({
             {spec.faqs.map((faq) => (
               <div
                 key={faq.question}
-                className="rounded-xl border border-teal-border bg-teal-surface p-5"
+                className="rounded-xl border border-white/[0.08] bg-surface/70 p-5"
               >
-                <h3 className="text-base font-semibold text-ivory">
+                <h3 className="text-base font-medium text-ink">
                   {faq.question}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ivory-muted">
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                   {faq.answer}
                 </p>
               </div>
@@ -319,11 +320,11 @@ export default async function ComparisonPage({
 
         <section
           aria-labelledby="more-comparisons-heading"
-          className="rounded-2xl border border-teal-border bg-teal-surface/55 p-6"
+          className="rounded-2xl border border-white/[0.08] bg-surface/55 p-6"
         >
           <h2
             id="more-comparisons-heading"
-            className="text-base font-bold text-ivory"
+            className="text-base font-semibold text-ink"
           >
             Compare Other AEO Platforms &amp; Resources
           </h2>
@@ -332,53 +333,55 @@ export default async function ComparisonPage({
               <Link
                 key={cmp.slug}
                 href={`/vs/${cmp.slug}`}
-                className="rounded-lg border border-teal-border bg-teal-deep px-3.5 py-2 text-xs font-medium text-ivory transition hover:border-lime-core/50 hover:text-lime-bright"
+                className="rounded-lg border border-white/[0.08] bg-recessed px-3.5 py-2 text-xs font-medium text-ink transition hover:border-white/25"
               >
                 ParrotRank vs. {cmp.competitor}
               </Link>
             ))}
             <Link
               href="/tools"
-              className="rounded-lg border border-teal-border bg-teal-deep px-3.5 py-2 text-xs font-medium text-ivory-muted transition hover:border-lime-core/50 hover:text-lime-bright"
+              className="rounded-lg border border-white/[0.08] bg-recessed px-3.5 py-2 text-xs font-medium text-ink-muted transition hover:border-white/25 hover:text-ink"
             >
               5 Free AEO Tools
             </Link>
             <Link
               href="/docs"
-              className="rounded-lg border border-teal-border bg-teal-deep px-3.5 py-2 text-xs font-medium text-ivory-muted transition hover:border-lime-core/50 hover:text-lime-bright"
+              className="rounded-lg border border-white/[0.08] bg-recessed px-3.5 py-2 text-xs font-medium text-ink-muted transition hover:border-white/25 hover:text-ink"
             >
               Docker &amp; MCP Docs
             </Link>
           </div>
         </section>
 
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal-border bg-teal-deep p-6">
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.09] bg-surface p-6">
           <div>
-            <h2 className="text-lg font-bold text-ivory">
+            <h2 className="text-lg font-semibold text-ink">
               Benchmark your domain against {spec.competitor} in 10 seconds
             </h2>
-            <p className="mt-1 text-sm text-ivory-muted">
+            <p className="mt-1 text-sm text-ink-muted">
               Run our free homepage AEO scan or start a 7-day Cloud trial with
-              code <code className="text-lime-bright">LAUNCH20</code>.
+              code <code className="font-mono text-ink">LAUNCH20</code>.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 rounded-xl bg-lime-gradient px-5 py-2.5 text-sm font-semibold text-teal-deep shadow-lg shadow-lime-core/20 transition hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-canvas transition hover:bg-white"
             >
               Run Free AI Search Scan
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/pricing"
-              className="inline-flex items-center gap-2 rounded-xl border border-teal-border bg-teal-surface px-5 py-2.5 text-sm font-medium text-ivory transition hover:border-lime-core/50 hover:text-lime-bright"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.1] bg-recessed px-5 py-2.5 text-sm font-medium text-ink transition hover:border-white/25"
             >
               View Pricing
             </Link>
           </div>
         </section>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

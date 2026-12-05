@@ -58,7 +58,6 @@ export default function AuthPage() {
     const controller = new AbortController();
 
     async function loadAuthContext() {
-      // Discover enabled OAuth providers from API without exposing secrets.
       try {
         const res = await fetch(`${API_URL}/v1/public/auth-providers`, {
           method: "GET",
@@ -78,10 +77,9 @@ export default function AuthPage() {
           });
         }
       } catch {
-        // Keep optimistic UI state if discovery call is aborted or temporarily unavailable.
+        // Keep optimistic UI state
       }
 
-      // Skip auto-redirect when surfacing an explicit OAuth callback error.
       if (errCode || errDesc) return;
 
       try {
@@ -91,7 +89,7 @@ export default function AuthPage() {
           router.replace(safeNext);
         }
       } catch {
-        // Ignore transient session lookup issues on unauthenticated visit.
+        // Ignore transient lookup issues
       }
     }
 
@@ -156,31 +154,28 @@ export default function AuthPage() {
   return (
     <main
       id="main-content"
-      className="flex min-h-screen flex-col items-center justify-center bg-teal-canvas bg-teal-radial px-4 py-8 text-ivory"
+      className="flex min-h-screen flex-col items-center justify-center bg-canvas bg-obsidian-spotlight px-4 py-8 text-ink"
     >
       <div className="w-full max-w-md">
         <div className="mb-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-ivory-muted transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted transition hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to ParrotRank
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-teal-border bg-teal-surface/90 p-6 shadow-2xl sm:p-8">
-          <Link
-            href="/"
-            className="mb-6 inline-block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
-          >
+        <div className="rounded-2xl border border-white/[0.1] bg-surface p-6 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.95)] sm:p-8">
+          <Link href="/" className="mb-6 inline-block rounded-md">
             <BrandLogo size="md" />
           </Link>
 
           {isOAuthReturn ? (
-            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-lime-core/35 bg-lime-core/10 px-3.5 py-2.5 text-xs text-lime-bright">
+            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-white/[0.12] bg-recessed px-3.5 py-2.5 text-xs text-ink">
               <ShieldCheck
-                className="mt-0.5 h-4 w-4 shrink-0"
+                className="mt-0.5 h-4 w-4 shrink-0 text-signal-emerald"
                 aria-hidden="true"
               />
               <span>
@@ -193,19 +188,19 @@ export default function AuthPage() {
             </div>
           ) : null}
 
-          <h1 className="text-2xl font-bold tracking-[-0.03em] text-ivory">
+          <h1 className="text-2xl font-semibold tracking-[-0.03em] text-ink">
             {isOAuthReturn
               ? "Authorize agent access"
               : "Sign in to ParrotRank"}
           </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-ivory-muted">
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
             One-click passwordless sign-in with Google or GitHub. Your workspace
             is created automatically on first login.
           </p>
 
           {redirectingSession ? (
-            <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-lime-core/35 bg-lime-core/10 px-4 py-4 text-xs font-medium text-lime-bright">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <div className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-recessed px-4 py-4 text-xs font-medium text-ink">
+              <Loader2 className="h-4 w-4 animate-spin text-ink-muted" aria-hidden="true" />
               <span>Already signed in — redirecting to your workspace...</span>
             </div>
           ) : null}
@@ -236,12 +231,12 @@ export default function AuthPage() {
               type="button"
               disabled={isBusy || (providers.loaded && !providers.google)}
               onClick={() => void handleSocialSignIn("google")}
-              className="flex w-full items-center justify-between gap-3 rounded-xl border border-ivory/20 bg-ivory px-4 py-3 text-sm font-semibold tracking-tight text-teal-deep shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:cursor-not-allowed disabled:opacity-55"
+              className="flex w-full items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-sm font-semibold tracking-tight text-canvas transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-55"
             >
               <span className="flex items-center gap-3">
                 {loadingProvider === "google" ? (
                   <Loader2
-                    className="h-5 w-5 animate-spin text-teal-deep"
+                    className="h-5 w-5 animate-spin text-canvas"
                     aria-hidden="true"
                   />
                 ) : (
@@ -254,12 +249,12 @@ export default function AuthPage() {
                 </span>
               </span>
               {providers.loaded && !providers.google ? (
-                <span className="rounded-full bg-teal-deep/10 px-2 py-0.5 font-mono text-[10px] font-medium text-teal-deep/75">
+                <span className="rounded-full bg-canvas/10 px-2 py-0.5 font-mono text-[10px] font-medium text-canvas/75">
                   Not configured
                 </span>
               ) : (
                 <ArrowRight
-                  className="h-4 w-4 text-teal-deep/70"
+                  className="h-4 w-4 text-canvas/70"
                   aria-hidden="true"
                 />
               )}
@@ -269,16 +264,16 @@ export default function AuthPage() {
               type="button"
               disabled={isBusy || (providers.loaded && !providers.github)}
               onClick={() => void handleSocialSignIn("github")}
-              className="flex w-full items-center justify-between gap-3 rounded-xl border border-teal-border bg-teal-deep px-4 py-3 text-sm font-semibold tracking-tight text-ivory transition hover:border-lime-core/55 hover:bg-teal-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:cursor-not-allowed disabled:opacity-55"
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/[0.1] bg-recessed px-4 py-3 text-sm font-semibold tracking-tight text-ink transition hover:border-white/25 hover:bg-elevated disabled:cursor-not-allowed disabled:opacity-55"
             >
               <span className="flex items-center gap-3">
                 {loadingProvider === "github" ? (
                   <Loader2
-                    className="h-5 w-5 animate-spin text-lime-bright"
+                    className="h-5 w-5 animate-spin text-ink"
                     aria-hidden="true"
                   />
                 ) : (
-                  <GitHubIcon className="h-5 w-5 shrink-0 text-ivory" />
+                  <GitHubIcon className="h-5 w-5 shrink-0 text-ink" />
                 )}
                 <span>
                   {loadingProvider === "github"
@@ -287,26 +282,26 @@ export default function AuthPage() {
                 </span>
               </span>
               {providers.loaded && !providers.github ? (
-                <span className="rounded-full border border-teal-border bg-teal-surface px-2 py-0.5 font-mono text-[10px] font-medium text-ivory-subtle">
+                <span className="rounded-full border border-white/[0.08] bg-surface px-2 py-0.5 font-mono text-[10px] font-medium text-ink-subtle">
                   Not configured
                 </span>
               ) : (
                 <ArrowRight
-                  className="h-4 w-4 text-ivory-subtle"
+                  className="h-4 w-4 text-ink-subtle"
                   aria-hidden="true"
                 />
               )}
             </button>
           </div>
 
-          <p className="mt-5 text-center text-xs leading-relaxed text-ivory-subtle">
+          <p className="mt-5 text-center text-xs leading-relaxed text-ink-subtle">
             Signing in with Google and GitHub using the same verified email
             automatically links to the same workspace.
           </p>
 
-          <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-teal-border/70 pt-4 font-mono text-[11px] text-ivory-subtle">
-            <Lock className="h-3 w-3 text-lime-core" aria-hidden="true" />
-            <span>Passwordless OAuth · Encrypted sessions · AGPLv3</span>
+          <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-white/[0.07] pt-4 font-mono text-[11px] text-ink-subtle">
+            <Lock className="h-3 w-3 shrink-0 text-ink-muted" aria-hidden="true" />
+            <span>Passwordless OAuth · Encrypted · AGPLv3</span>
           </div>
         </div>
       </div>

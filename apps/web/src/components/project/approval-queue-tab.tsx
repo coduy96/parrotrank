@@ -220,26 +220,25 @@ export function ApprovalQueueTab({
 
   return (
     <div className="mt-6 space-y-6">
-      {/* Comparison Page Generator */}
       <form
         onSubmit={handleGenerate}
-        className="rounded-xl border border-teal-border bg-teal-surface/75 p-5"
+        className="rounded-xl border border-white/[0.08] bg-surface/75 p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ivory">
+          <div className="flex items-center gap-2 text-sm font-medium text-ink">
             <Sparkles
-              className="h-4 w-4 shrink-0 text-lime-bright"
+              className="h-4 w-4 shrink-0 text-ink-muted"
               aria-hidden="true"
             />
             Generate High-Citation Comparison / Alternative Page
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-core/30 bg-lime-core/10 px-2.5 py-0.5 font-mono text-[11px] text-lime-bright">
-            <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-recessed px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
+            <ShieldCheck className="h-3 w-3 shrink-0 text-signal-emerald" aria-hidden="true" />
             Human approval required · Never auto-merges
           </span>
         </div>
 
-        <p className="mt-1 text-xs text-ivory-muted">
+        <p className="mt-1 text-xs text-ink-muted">
           Uses your Brand Memory and top off-site citations to generate an MDX
           draft that pauses in the Approval Queue below.
         </p>
@@ -248,7 +247,7 @@ export function ApprovalQueueTab({
           <div>
             <label
               htmlFor="queue-competitor-name"
-              className="mb-1 block text-[11px] font-medium text-ivory-muted"
+              className="mb-1 block text-[11px] font-medium text-ink-muted"
             >
               Competitor name
             </label>
@@ -259,16 +258,16 @@ export function ApprovalQueueTab({
               value={competitorName}
               onChange={(e) => setCompetitorName(e.target.value)}
               placeholder="e.g. RankSpot"
-              className="w-full rounded-lg border border-teal-border bg-teal-deep px-3 py-2 text-sm text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
+              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
             />
           </div>
           <div>
             <label
               htmlFor="queue-competitor-domain"
-              className="mb-1 block text-[11px] font-medium text-ivory-muted"
+              className="mb-1 block text-[11px] font-medium text-ink-muted"
             >
               Competitor domain{" "}
-              <span className="font-normal text-ivory-subtle">(optional)</span>
+              <span className="font-normal text-ink-subtle">(optional)</span>
             </label>
             <input
               id="queue-competitor-domain"
@@ -276,13 +275,13 @@ export function ApprovalQueueTab({
               value={competitorDomain}
               onChange={(e) => setCompetitorDomain(e.target.value)}
               placeholder="e.g. rankspot.ai"
-              className="w-full rounded-lg border border-teal-border bg-teal-deep px-3 py-2 text-sm text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
+              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
             />
           </div>
           <div>
             <label
               htmlFor="queue-page-type"
-              className="mb-1 block text-[11px] font-medium text-ivory-muted"
+              className="mb-1 block text-[11px] font-medium text-ink-muted"
             >
               Template format
             </label>
@@ -292,7 +291,7 @@ export function ApprovalQueueTab({
               onChange={(e) =>
                 setPageType(e.target.value as "comparison" | "alternative")
               }
-              className="w-full rounded-lg border border-teal-border bg-teal-deep px-3 py-2 text-xs text-ivory outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
+              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-xs text-ink outline-none transition focus:border-white/30"
             >
               <option value="comparison">Brand vs Competitor (.mdx)</option>
               <option value="alternative">
@@ -304,7 +303,7 @@ export function ApprovalQueueTab({
             <button
               type="submit"
               disabled={generating || !competitorName.trim()}
-              className="bg-lime-gradient inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold tracking-tight text-teal-deep transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white disabled:opacity-50"
             >
               {generating ? (
                 <Loader2
@@ -319,7 +318,7 @@ export function ApprovalQueueTab({
 
         {project.competitors.length > 0 ? (
           <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-ivory-subtle">Quick pick:</span>
+            <span className="text-ink-subtle">Quick pick:</span>
             {project.competitors.map((comp) => (
               <button
                 key={comp.name}
@@ -328,10 +327,10 @@ export function ApprovalQueueTab({
                   setCompetitorName(comp.name);
                   setCompetitorDomain(comp.domain);
                 }}
-                className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70 ${
+                className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition ${
                   competitorName === comp.name
-                    ? "border-lime-core/60 bg-lime-core/15 text-lime-bright"
-                    : "border-teal-border bg-teal-deep text-ivory-muted hover:border-lime-core/50 hover:text-lime-bright"
+                    ? "border-white/25 bg-elevated text-ink"
+                    : "border-white/[0.08] bg-recessed text-ink-muted hover:border-white/20 hover:text-ink"
                 }`}
               >
                 {comp.name}
@@ -360,10 +359,10 @@ export function ApprovalQueueTab({
               tabIndex={selected ? 0 : -1}
               onClick={() => setFilter(f.id)}
               onKeyDown={(e) => handleFilterKeyDown(e, index)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70 ${
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 selected
-                  ? "bg-lime-gradient font-bold text-teal-deep"
-                  : "border border-teal-border bg-teal-surface text-ivory-muted hover:text-ivory"
+                  ? "bg-ink font-semibold text-canvas"
+                  : "border border-white/[0.08] bg-surface text-ink-muted hover:text-ink"
               }`}
             >
               {f.label}
@@ -396,7 +395,7 @@ export function ApprovalQueueTab({
                 <button
                   type="button"
                   onClick={() => setFilter("all")}
-                  className="rounded-lg border border-teal-border bg-teal-surface px-3.5 py-2 text-xs font-semibold text-ivory transition hover:border-lime-core/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                  className="rounded-lg border border-white/[0.1] bg-surface px-3.5 py-2 text-xs font-medium text-ink transition hover:border-white/25"
                 >
                   Show all actions ({actions.length})
                 </button>
@@ -430,41 +429,41 @@ export function ApprovalQueueTab({
               return (
                 <article
                   key={action.id}
-                  className="overflow-hidden rounded-xl border border-teal-border bg-teal-surface/75"
+                  className="overflow-hidden rounded-xl border border-white/[0.08] bg-surface/75"
                 >
                   <div className="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-start">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                          className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase ${
                             action.status === "pending_approval"
-                              ? "bg-beak-amber/20 text-beak-amber"
+                              ? "bg-signal-amber/15 text-signal-amber"
                               : action.status === "completed"
-                              ? "bg-lime-core/15 text-lime-bright"
+                              ? "bg-signal-emerald/15 text-signal-emerald"
                               : action.status === "failed"
-                              ? "bg-red-500/20 text-red-300"
-                              : "bg-teal-deep text-ivory-subtle"
+                              ? "bg-signal-red/15 text-signal-red"
+                              : "bg-recessed text-ink-subtle"
                           }`}
                         >
                           {action.status.replaceAll("_", " ")}
                         </span>
-                        <span className="rounded border border-teal-border bg-teal-deep px-2 py-0.5 font-mono text-[11px] text-ivory-muted">
+                        <span className="rounded border border-white/[0.08] bg-recessed px-2 py-0.5 font-mono text-[11px] text-ink-muted">
                           {action.actionType}
                         </span>
                         {filePath ? (
-                          <span className="break-all font-mono text-[11px] text-lime-bright">
+                          <span className="break-all font-mono text-[11px] text-ink">
                             {filePath}
                           </span>
                         ) : null}
                       </div>
-                      <h3 className="mt-2 break-words text-sm font-semibold text-ivory">
+                      <h3 className="mt-2 break-words text-sm font-medium text-ink">
                         {action.title}
                       </h3>
-                      <p className="mt-1 break-words text-xs leading-relaxed text-ivory-muted">
+                      <p className="mt-1 break-words text-xs leading-relaxed text-ink-muted">
                         {action.summary}
                       </p>
                       {executionNote ? (
-                        <p className="mt-2 break-words font-mono text-[11px] text-lime-bright/90">
+                        <p className="mt-2 break-words font-mono text-[11px] text-signal-emerald">
                           ✓ {executionNote}
                         </p>
                       ) : null}
@@ -480,7 +479,7 @@ export function ApprovalQueueTab({
                             onClick={() =>
                               setExpandedId(isExpanded ? null : action.id)
                             }
-                            className="inline-flex items-center gap-1 rounded-lg border border-teal-border bg-teal-deep px-3 py-1.5 text-xs font-medium text-ivory-muted transition hover:border-lime-core/50 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                            className="inline-flex items-center gap-1 rounded-lg border border-white/[0.09] bg-recessed px-3 py-1.5 text-xs font-medium text-ink-muted transition hover:border-white/25 hover:text-ink"
                           >
                             {isExpanded ? (
                               <ChevronUp
@@ -510,7 +509,7 @@ export function ApprovalQueueTab({
                           href={action.githubPrUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg bg-lime-core/15 px-3 py-1.5 text-xs font-semibold text-lime-bright transition hover:bg-lime-core/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                          className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-recessed px-3 py-1.5 text-xs font-medium text-ink transition hover:border-white/25"
                         >
                           <GitPullRequest
                             className="h-3.5 w-3.5"
@@ -530,7 +529,7 @@ export function ApprovalQueueTab({
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleApprove(action.id)}
-                            className="bg-lime-gradient inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold text-teal-deep transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
                           >
                             {isBusy && busyAction?.kind === "approve" ? (
                               <Loader2
@@ -551,7 +550,7 @@ export function ApprovalQueueTab({
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleReject(action.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-red-500/40 bg-red-500/10 px-2.5 py-1.5 text-xs font-medium text-red-300 transition hover:bg-red-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-signal-red/35 bg-signal-red/10 px-2.5 py-1.5 text-xs font-medium text-red-200 transition hover:bg-signal-red/20 disabled:opacity-50"
                           >
                             {isBusy && busyAction?.kind === "reject" ? (
                               <Loader2
@@ -573,15 +572,15 @@ export function ApprovalQueueTab({
                   {isExpanded && previewText ? (
                     <div
                       id={previewPanelId}
-                      className="border-t border-teal-border bg-teal-deep/90"
+                      className="border-t border-white/[0.08] bg-recessed"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-teal-border/70 px-4 py-2 font-mono text-[11px] text-ivory-subtle">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-2 font-mono text-[11px] text-ink-subtle">
                         <span className="truncate">
                           {filePath ?? "Draft preview"}
                         </span>
                         <span>{previewLineCount} lines</span>
                       </div>
-                      <pre className="max-h-96 overflow-auto p-4 font-mono text-xs leading-relaxed text-ivory">
+                      <pre className="max-h-96 overflow-auto p-4 font-mono text-xs leading-relaxed text-ink">
                         {previewText}
                       </pre>
                     </div>

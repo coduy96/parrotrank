@@ -8,9 +8,9 @@ interface BrandLogoProps {
 }
 
 const SIZE_MAP = {
-  sm: { icon: 28, text: "text-lg" },
-  md: { icon: 34, text: "text-xl" },
-  lg: { icon: 44, text: "text-2xl" },
+  sm: { icon: 24, text: "text-[16px]" },
+  md: { icon: 30, text: "text-lg" },
+  lg: { icon: 38, text: "text-2xl" },
 } as const;
 
 export function BrandLogo({
@@ -32,14 +32,14 @@ export function BrandLogo({
         sizes={`${dims.icon}px`}
         priority={priority}
         decoding="async"
-        className="shrink-0 object-contain drop-shadow-[0_2px_10px_rgba(134,239,36,0.22)]"
+        className="shrink-0 object-contain grayscale-[20%] brightness-95"
       />
       {showWordmark ? (
         <span
-          className={`${dims.text} font-bold tracking-[-0.035em] leading-none`}
+          className={`${dims.text} font-semibold tracking-[-0.035em] leading-none`}
         >
-          <span className="text-ivory">Parrot</span>
-          <span className="text-lime-gradient">Rank</span>
+          <span className="text-ink">Parrot</span>
+          <span className="text-ink-muted">Rank</span>
         </span>
       ) : null}
     </span>

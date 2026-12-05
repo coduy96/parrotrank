@@ -82,58 +82,61 @@ export default function SettingsPage() {
     async (initialError: string | null = null) => {
       setLoading(true);
       setError(initialError);
-    try {
-      const wsRes = await apiFetch<{
-        mode?: string;
-        workspaces: WorkspaceSummary[];
-      }>("/v1/workspaces");
-      if (wsRes.mode) setMode(wsRes.mode);
-      const active = wsRes.workspaces[0];
-      if (!active) {
-        setWorkspace(null);
-        return;
-      }
-      setWorkspace(active);
+      try {
+        const wsRes = await apiFetch<{
+          mode?: string;
+          workspaces: WorkspaceSummary[];
+        }>("/v1/workspaces");
+        if (wsRes.mode) setMode(wsRes.mode);
+        const active = wsRes.workspaces[0];
+        if (!active) {
+          setWorkspace(null);
+          return;
+        }
+        setWorkspace(active);
 
-      const [secRes, keysRes, accountsRes, authProvidersRes] = await Promise.all([
-        apiFetch<{ providers: ProviderStatus[] }>(
-          `/v1/workspaces/${active.id}/secrets`
-        ),
-        apiFetch<{ apiKeys: ApiKeySummary[] }>(
-          `/v1/workspaces/${active.id}/api-keys`
-        ),
-        authClient.listAccounts().catch(() => ({ data: null })),
-        fetch(`${API_URL}/v1/public/auth-providers`, {
-          method: "GET",
-          credentials: "include",
-        })
-          .then((r) => (r.ok ? r.json() : null))
-          .catch(() => null),
-      ]);
-      setProviders(secRes.providers);
-      setApiKeys(keysRes.apiKeys);
-      if (Array.isArray(accountsRes?.data)) {
-        setLinkedProviders(
-          accountsRes.data.map((a: { providerId: string }) => a.providerId)
-        );
+        const [secRes, keysRes, accountsRes, authProvidersRes] =
+          await Promise.all([
+            apiFetch<{ providers: ProviderStatus[] }>(
+              `/v1/workspaces/${active.id}/secrets`
+            ),
+            apiFetch<{ apiKeys: ApiKeySummary[] }>(
+              `/v1/workspaces/${active.id}/api-keys`
+            ),
+            authClient.listAccounts().catch(() => ({ data: null })),
+            fetch(`${API_URL}/v1/public/auth-providers`, {
+              method: "GET",
+              credentials: "include",
+            })
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null),
+          ]);
+        setProviders(secRes.providers);
+        setApiKeys(keysRes.apiKeys);
+        if (Array.isArray(accountsRes?.data)) {
+          setLinkedProviders(
+            accountsRes.data.map((a: { providerId: string }) => a.providerId)
+          );
+        }
+        if (authProvidersRes?.providers) {
+          setAvailableOAuth({
+            google: Boolean(authProvidersRes.providers.google),
+            github: Boolean(authProvidersRes.providers.github),
+          });
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Failed to load";
+        if (msg.includes("Unauthorized") || msg.includes("401")) {
+          router.push("/auth?next=/app/settings");
+          return;
+        }
+        setError(msg);
+      } finally {
+        setLoading(false);
       }
-      if (authProvidersRes?.providers) {
-        setAvailableOAuth({
-          google: Boolean(authProvidersRes.providers.google),
-          github: Boolean(authProvidersRes.providers.github),
-        });
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to load";
-      if (msg.includes("Unauthorized") || msg.includes("401")) {
-        router.push("/auth?next=/app/settings");
-        return;
-      }
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  }, [router]);
+    },
+    [router]
+  );
 
   const refreshSecrets = useCallback(async (workspaceId: string) => {
     const secRes = await apiFetch<{ providers: ProviderStatus[] }>(
@@ -344,30 +347,27 @@ export default function SettingsPage() {
   return (
     <main
       id="main-content"
-      className="min-h-screen bg-teal-canvas px-4 py-6 text-ivory sm:px-6 lg:p-8"
+      className="min-h-screen bg-canvas px-4 py-6 text-ink sm:px-6 lg:p-8"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-5xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/app"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-border bg-teal-surface/70 px-3 py-1.5 text-xs font-medium text-ivory-muted transition hover:border-lime-core/50 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition hover:border-white/25 hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to Dashboard
           </Link>
-          <Link
-            href="/app"
-            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
-          >
+          <Link href="/app" className="rounded-md">
             <BrandLogo size="sm" />
           </Link>
         </div>
 
         <div className="mt-6">
-          <h1 className="text-2xl font-bold tracking-[-0.03em] text-ivory">
+          <h1 className="text-2xl font-semibold tracking-[-0.03em] text-ink">
             BYOK Provider Keys &amp; Agent API Keys
           </h1>
-          <p className="mt-1 text-sm text-ivory-muted">
+          <p className="mt-1 text-sm text-ink-muted">
             In self-hosted mode, connect at least one AI provider key below. All
             secrets are encrypted at rest with AES-256-GCM in PostgreSQL.
           </p>
@@ -402,12 +402,12 @@ export default function SettingsPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2
                   id="byok-providers-heading"
-                  className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ivory-muted"
+                  className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-wider text-ink-muted"
                 >
-                  <Shield className="h-4 w-4 text-lime-bright" aria-hidden="true" />
+                  <Shield className="h-4 w-4 text-ink" aria-hidden="true" />
                   AI &amp; SERP Data Providers (BYOK)
                 </h2>
-                <span className="font-mono text-[11px] text-ivory-subtle">
+                <span className="font-mono text-[11px] text-ink-subtle">
                   {configuredCount} of {providers.length} configured
                 </span>
               </div>
@@ -423,16 +423,16 @@ export default function SettingsPage() {
                 return (
                   <div
                     key={p.key}
-                    className="rounded-xl border border-teal-border bg-teal-surface/75 p-5"
+                    className="rounded-xl border border-white/[0.08] bg-surface/75 p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-semibold tracking-tight text-ivory">
+                          <h3 className="font-medium tracking-tight text-ink">
                             {p.label}
                           </h3>
                           {p.configured ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-lime-core/15 px-2.5 py-0.5 text-[11px] font-semibold text-lime-bright">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-signal-emerald/30 bg-signal-emerald/10 px-2.5 py-0.5 text-[11px] font-medium text-signal-emerald">
                               <CheckCircle2
                                 className="h-3 w-3"
                                 aria-hidden="true"
@@ -440,7 +440,7 @@ export default function SettingsPage() {
                               {p.source === "env" ? "From .env" : p.keyPreview}
                             </span>
                           ) : (
-                            <span className="rounded-full border border-teal-border bg-teal-deep px-2.5 py-0.5 text-[11px] text-ivory-subtle">
+                            <span className="rounded-full border border-white/[0.08] bg-recessed px-2.5 py-0.5 text-[11px] text-ink-subtle">
                               Not configured
                             </span>
                           )}
@@ -449,7 +449,7 @@ export default function SettingsPage() {
                               href={p.docsUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] font-medium text-ivory-muted transition hover:text-lime-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted transition hover:text-ink"
                             >
                               Get key
                               <ExternalLink
@@ -459,7 +459,7 @@ export default function SettingsPage() {
                             </a>
                           ) : null}
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-ivory-muted">
+                        <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                           {p.description}
                         </p>
                         {p.engines.length > 0 ? (
@@ -467,7 +467,7 @@ export default function SettingsPage() {
                             {p.engines.map((engine) => (
                               <span
                                 key={engine}
-                                className="rounded border border-teal-border/80 bg-teal-deep px-2 py-0.5 font-mono text-[10px] text-ivory-subtle"
+                                className="rounded border border-white/[0.08] bg-recessed px-2 py-0.5 font-mono text-[10px] text-ink-subtle"
                               >
                                 {engine}
                               </span>
@@ -483,7 +483,7 @@ export default function SettingsPage() {
                               type="button"
                               disabled={isDeleting}
                               onClick={() => void handleDeleteProvider(p.key)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-red-500/50 bg-red-500/15 px-2.5 py-1.5 text-xs font-semibold text-red-200 transition hover:bg-red-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-signal-red/40 bg-signal-red/15 px-2.5 py-1.5 text-xs font-medium text-red-200 transition hover:bg-signal-red/25 disabled:opacity-50"
                             >
                               {isDeleting ? (
                                 <Loader2
@@ -497,7 +497,7 @@ export default function SettingsPage() {
                               type="button"
                               disabled={isDeleting}
                               onClick={() => setConfirmDeleteProvider(null)}
-                              className="rounded-lg border border-teal-border px-2.5 py-1.5 text-xs text-ivory-muted transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                              className="rounded-lg border border-white/[0.1] px-2.5 py-1.5 text-xs text-ink-muted transition hover:text-ink"
                             >
                               Cancel
                             </button>
@@ -506,7 +506,7 @@ export default function SettingsPage() {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteProvider(p.key)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-teal-border px-2.5 py-1.5 text-xs text-ivory-muted transition hover:border-red-500/40 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                            className="inline-flex items-center gap-1 rounded-lg border border-white/[0.09] px-2.5 py-1.5 text-xs text-ink-muted transition hover:border-signal-red/40 hover:text-signal-red"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             Remove
@@ -543,7 +543,7 @@ export default function SettingsPage() {
                               [p.key]: e.target.value,
                             }))
                           }
-                          className="w-full rounded-lg border border-teal-border bg-teal-deep py-2 pl-3 pr-9 font-mono text-xs text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
+                          className="w-full rounded-lg border border-white/[0.09] bg-recessed py-2 pl-3 pr-9 font-mono text-xs text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
                         />
                         <button
                           type="button"
@@ -558,7 +558,7 @@ export default function SettingsPage() {
                               ? `Hide ${p.label} API key`
                               : `Show ${p.label} API key`
                           }
-                          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-ivory-subtle transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-ink-subtle transition hover:text-ink"
                         >
                           {isVisible ? (
                             <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -570,7 +570,7 @@ export default function SettingsPage() {
                       <button
                         type="submit"
                         disabled={isSaving || !draftValue.trim()}
-                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-ivory px-4 py-2 text-xs font-bold tracking-tight text-teal-deep transition hover:bg-lime-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isSaving ? (
                           <Loader2
@@ -592,21 +592,21 @@ export default function SettingsPage() {
 
             <section
               aria-labelledby="workspace-api-keys-heading"
-              className="mt-10 rounded-xl border border-teal-border bg-teal-surface/75 p-5 sm:p-6"
+              className="mt-10 rounded-xl border border-white/[0.08] bg-surface/75 p-5 sm:p-6"
             >
               <h2
                 id="workspace-api-keys-heading"
-                className="flex items-center gap-2 text-sm font-semibold tracking-tight text-ivory"
+                className="flex items-center gap-2 text-sm font-medium tracking-tight text-ink"
               >
                 <KeyRound
-                  className="h-4 w-4 text-lime-bright"
+                  className="h-4 w-4 text-ink-muted"
                   aria-hidden="true"
                 />
                 Workspace API Keys (CLI, n8n &amp; Headless Agents)
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-ivory-muted">
+              <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                 Use with{" "}
-                <code className="font-mono text-lime-bright">
+                <code className="font-mono text-ink">
                   PARROTRANK_API_KEY
                 </code>{" "}
                 in your terminal or n8n credentials so keys never enter LLM
@@ -627,12 +627,12 @@ export default function SettingsPage() {
                   value={newKeyName}
                   onChange={(e) => setNewKeyName(e.target.value)}
                   placeholder="Key label (e.g. GitHub Actions CI)"
-                  className="flex-1 rounded-lg border border-teal-border bg-teal-deep px-3 py-2 text-sm text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
+                  className="flex-1 rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
                 />
                 <button
                   type="submit"
                   disabled={creatingKey || !newKeyName.trim()}
-                  className="bg-lime-gradient inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold tracking-tight text-teal-deep transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:opacity-50"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white disabled:opacity-50"
                 >
                   {creatingKey ? (
                     <Loader2
@@ -648,10 +648,10 @@ export default function SettingsPage() {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="mt-4 rounded-xl border border-beak-amber/50 bg-beak-amber/10 p-3.5"
+                  className="mt-4 rounded-xl border border-signal-amber/40 bg-signal-amber/10 p-3.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-amber-200">
+                    <span className="font-mono text-xs font-medium text-amber-200">
                       Copy this token now (it will not be shown again):
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -665,13 +665,13 @@ export default function SettingsPage() {
                         type="button"
                         onClick={() => setRevealedToken(null)}
                         aria-label="Hide revealed API token"
-                        className="rounded-lg border border-beak-amber/40 p-1.5 text-amber-200 transition hover:bg-teal-deep/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                        className="rounded-lg border border-signal-amber/35 p-1.5 text-amber-200 transition hover:bg-black/30"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
-                  <div className="mt-2 break-all rounded-lg border border-beak-amber/30 bg-teal-deep/80 px-3 py-2 font-mono text-xs select-all text-ivory">
+                  <div className="mt-2 break-all rounded-lg border border-signal-amber/25 bg-recessed px-3 py-2 font-mono text-xs select-all text-ink">
                     {revealedToken}
                   </div>
                 </div>
@@ -685,18 +685,18 @@ export default function SettingsPage() {
                   className="mt-5 py-7"
                 />
               ) : (
-                <div className="mt-4 divide-y divide-teal-border/70">
+                <div className="mt-4 divide-y divide-white/[0.06]">
                   {apiKeys.map((k) => (
                     <div
                       key={k.id}
                       className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
                     >
                       <div className="min-w-0">
-                        <span className="font-medium text-ivory">
+                        <span className="font-medium text-ink">
                           {k.name ?? "Unnamed key"}
                         </span>
                       </div>
-                      <span className="font-mono text-ivory-subtle">
+                      <span className="font-mono text-ink-subtle">
                         {k.start ?? "pr_"}••••
                       </span>
                     </div>
@@ -705,49 +705,49 @@ export default function SettingsPage() {
               )}
             </section>
 
-            {/* Subscription, Burst Credits & Cancellation Save Flow (Polar.sh) */}
+            {/* Subscription, Burst Credits & Cancellation Save Flow */}
             <section
               aria-labelledby="billing-heading"
-              className="mt-8 rounded-xl border border-teal-border bg-teal-surface/75 p-5 sm:p-6"
+              className="mt-8 rounded-xl border border-white/[0.08] bg-surface/75 p-5 sm:p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2
                     id="billing-heading"
-                    className="flex items-center gap-2 text-sm font-semibold tracking-tight text-ivory"
+                    className="flex items-center gap-2 text-sm font-medium tracking-tight text-ink"
                   >
                     <CreditCard
-                      className="h-4 w-4 text-lime-bright"
+                      className="h-4 w-4 text-ink-muted"
                       aria-hidden="true"
                     />
                     Subscription &amp; Burst Credits (Polar.sh)
                   </h2>
-                  <p className="mt-1 text-xs text-ivory-muted">
+                  <p className="mt-1 text-xs text-ink-muted">
                     Active Plan:{" "}
                     <span
                       className={`font-mono font-semibold ${
                         isFreePlan || isInactivePlan
-                          ? "text-beak-amber"
-                          : "text-lime-bright"
+                          ? "text-signal-amber"
+                          : "text-ink"
                       }`}
                     >
                       {formatPlanLabel(workspace?.billing.planTier)}
                     </span>{" "}
                     · Status:{" "}
-                    <span className="font-mono text-ivory">
+                    <span className="font-mono text-ink">
                       {workspace?.billing.status ?? "active"}
                     </span>{" "}
                     · Burst Credits:{" "}
-                    <span className="font-mono text-beak-amber">
+                    <span className="font-mono text-ink">
                       {workspace?.billing.burstCreditsBalance ?? 0}
                     </span>
                   </p>
                   {isFreePlan ? (
-                    <div className="mt-2 inline-flex items-center rounded-full border border-beak-amber/40 bg-beak-amber/10 px-2.5 py-0.5 text-[11px] font-semibold text-beak-amber">
+                    <div className="mt-2 inline-flex items-center rounded-full border border-signal-amber/35 bg-signal-amber/10 px-2.5 py-0.5 text-[11px] font-medium text-signal-amber">
                       Free Plan — Upgrade to enable live AI tracking
                     </div>
                   ) : isInactivePlan ? (
-                    <div className="mt-2 inline-flex items-center rounded-full border border-beak-amber/40 bg-beak-amber/10 px-2.5 py-0.5 text-[11px] font-semibold text-beak-amber">
+                    <div className="mt-2 inline-flex items-center rounded-full border border-signal-amber/35 bg-signal-amber/10 px-2.5 py-0.5 text-[11px] font-medium text-signal-amber">
                       Subscription inactive — Upgrade to resume live AI tracking
                     </div>
                   ) : null}
@@ -755,7 +755,7 @@ export default function SettingsPage() {
                 <div className="flex flex-wrap gap-2">
                   <Link
                     href="/pricing"
-                    className="bg-lime-gradient rounded-lg px-4 py-2 text-xs font-bold text-teal-deep transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright"
+                    className="rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white"
                   >
                     {isFreePlan
                       ? "Upgrade to Cloud Plan"
@@ -767,7 +767,7 @@ export default function SettingsPage() {
                       onClick={() => setShowCancelModal(true)}
                       aria-expanded={showCancelModal}
                       aria-controls="retention-offer-panel"
-                      className="rounded-lg border border-teal-border bg-teal-deep px-3.5 py-2 text-xs font-medium text-ivory-muted transition hover:border-beak-amber/50 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                      className="rounded-lg border border-white/[0.1] bg-recessed px-3.5 py-2 text-xs font-medium text-ink-muted transition hover:border-signal-amber/50 hover:text-ink"
                     >
                       Manage / Cancel Plan
                     </button>
@@ -780,19 +780,19 @@ export default function SettingsPage() {
                   id="retention-offer-panel"
                   role="region"
                   aria-labelledby="cancel-save-heading"
-                  className="mt-5 rounded-xl border border-beak-amber/50 bg-teal-deep p-5"
+                  className="mt-5 rounded-xl border border-signal-amber/35 bg-recessed p-5"
                 >
-                  <div className="font-mono text-[11px] uppercase text-beak-amber">
+                  <div className="font-mono text-[11px] uppercase text-signal-amber">
                     Before you leave — Exclusive Retention Offer
                   </div>
                   <h3
                     id="cancel-save-heading"
-                    className="mt-1 text-base font-bold text-ivory"
+                    className="mt-1 text-base font-semibold text-ink"
                   >
                     Keep your historical AI citation data &amp; get 50% off the
                     next 3 months
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-ivory-muted">
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                     Stay subscribed at half price for 3 billing cycles so your
                     daily Share-of-Voice history and hosted /llms.txt stay live
                     without interruption.
@@ -802,7 +802,7 @@ export default function SettingsPage() {
                       type="button"
                       disabled={savingOffer}
                       onClick={() => void handleAcceptSaveOffer()}
-                      className="bg-lime-gradient inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold text-teal-deep transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
                     >
                       {savingOffer ? (
                         <Loader2
@@ -817,7 +817,7 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => setShowCancelModal(false)}
-                      className="rounded-lg border border-teal-border px-3.5 py-2 text-xs text-ivory-muted transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                      className="rounded-lg border border-white/[0.1] px-3.5 py-2 text-xs text-ink-muted transition hover:text-ink"
                     >
                       Close
                     </button>
@@ -830,21 +830,21 @@ export default function SettingsPage() {
             {currentUser ? (
               <section
                 aria-labelledby="account-signin-heading"
-                className="mt-8 rounded-xl border border-teal-border bg-teal-surface/75 p-5 sm:p-6"
+                className="mt-8 rounded-xl border border-white/[0.08] bg-surface/75 p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <h2
                       id="account-signin-heading"
-                      className="flex items-center gap-2 text-sm font-semibold tracking-tight text-ivory"
+                      className="flex items-center gap-2 text-sm font-medium tracking-tight text-ink"
                     >
                       <UserCheck
-                        className="h-4 w-4 text-lime-bright"
+                        className="h-4 w-4 text-ink-muted"
                         aria-hidden="true"
                       />
                       Account &amp; Connected Sign-In
                     </h2>
-                    <p className="mt-1 text-xs text-ivory-muted">
+                    <p className="mt-1 text-xs text-ink-muted">
                       Passwordless OAuth authentication. Link Google and GitHub
                       when both share your verified email.
                     </p>
@@ -853,7 +853,7 @@ export default function SettingsPage() {
                     type="button"
                     disabled={signingOut}
                     onClick={() => void handleSignOut()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-teal-border bg-teal-deep px-3 py-1.5 text-xs font-medium text-ivory-muted transition hover:border-lime-core/50 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] bg-recessed px-3 py-1.5 text-xs font-medium text-ink-muted transition hover:border-white/25 hover:text-ink disabled:opacity-50"
                   >
                     <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                     {signingOut ? "Signing out..." : "Sign out"}
@@ -885,7 +885,7 @@ export default function SettingsPage() {
                         return (
                           <span
                             key={item.id}
-                            className="inline-flex items-center gap-2 rounded-lg border border-lime-core/40 bg-lime-core/10 px-3 py-2 text-xs font-semibold text-lime-bright"
+                            className="inline-flex items-center gap-2 rounded-lg border border-signal-emerald/35 bg-signal-emerald/10 px-3 py-2 text-xs font-medium text-signal-emerald"
                           >
                             {item.icon}
                             <span>{item.label} connected</span>
@@ -896,7 +896,7 @@ export default function SettingsPage() {
                         return (
                           <span
                             key={item.id}
-                            className="inline-flex items-center gap-2 rounded-lg border border-teal-border bg-teal-deep/70 px-3 py-2 text-xs text-ivory-subtle"
+                            className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-recessed px-3 py-2 text-xs text-ink-subtle"
                           >
                             {item.icon}
                             <span>{item.label} unavailable</span>
@@ -909,7 +909,7 @@ export default function SettingsPage() {
                           type="button"
                           disabled={linkingProvider !== null}
                           onClick={() => void handleLinkProvider(item.id)}
-                          className="inline-flex items-center gap-2 rounded-lg border border-teal-border bg-teal-deep px-3 py-2 text-xs font-semibold text-ivory transition hover:border-lime-core/60 hover:text-lime-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70 disabled:opacity-50"
+                          className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-recessed px-3 py-2 text-xs font-medium text-ink transition hover:border-white/25 disabled:opacity-50"
                         >
                           {linkingProvider === item.id ? (
                             <Loader2

@@ -195,22 +195,21 @@ export default withParrotRankCloudflareWorker(
   return (
     <div className="mt-6 space-y-6">
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Hosted /llms.txt Live Editor */}
         <form
           onSubmit={handleSaveLlms}
-          className="flex flex-col rounded-xl border border-teal-border bg-teal-surface/75 p-5"
+          className="flex min-w-0 flex-col rounded-xl border border-white/[0.08] bg-surface/75 p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-ivory">
+              <h2 className="flex items-center gap-2 text-sm font-medium text-ink">
                 <Globe
-                  className="h-4 w-4 text-lime-bright"
+                  className="h-4 w-4 text-ink-muted"
                   aria-hidden="true"
                 />
                 Hosted Dynamic /llms.txt
               </h2>
               {isLlmsDirty ? (
-                <span className="rounded-full bg-beak-amber/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-beak-amber">
+                <span className="rounded-full bg-signal-amber/15 px-2 py-0.5 font-mono text-[10px] font-medium text-signal-amber">
                   Unsaved
                 </span>
               ) : null}
@@ -226,10 +225,10 @@ export default withParrotRankCloudflareWorker(
                 href={hostedUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-xs text-lime-bright hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                className="inline-flex items-center gap-1 font-mono text-xs text-ink hover:underline"
               >
                 Open Live URL
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                <ExternalLink className="h-3 w-3 text-ink-subtle" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -243,7 +242,7 @@ export default withParrotRankCloudflareWorker(
             spellCheck={false}
             value={llmsDraft}
             onChange={(e) => setLlmsDraft(e.target.value)}
-            className="mt-3 w-full flex-1 rounded-lg border border-teal-border bg-teal-deep p-3 font-mono text-xs leading-relaxed text-ivory outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
+            className="mt-3 w-full flex-1 rounded-lg border border-white/[0.09] bg-recessed p-3 font-mono text-xs leading-relaxed text-ink outline-none transition focus:border-white/30"
           />
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -251,7 +250,7 @@ export default withParrotRankCloudflareWorker(
               <button
                 type="submit"
                 disabled={savingLlms || !isLlmsDirty}
-                className="bg-lime-gradient inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold text-teal-deep transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
               >
                 {savingLlms ? (
                   <Loader2
@@ -265,34 +264,33 @@ export default withParrotRankCloudflareWorker(
                 <button
                   type="button"
                   onClick={() => setLlmsDraft(serverLlms)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-teal-border px-3 py-2 text-xs font-medium text-ivory-muted transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] px-3 py-2 text-xs font-medium text-ink-muted transition hover:text-ink"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   Reset
                 </button>
               ) : null}
             </div>
-            <span className="font-mono text-[11px] text-ivory-subtle">
+            <span className="font-mono text-[11px] text-ink-subtle">
               {llmsDraft.split("\n").length} lines · {llmsDraft.length} chars
             </span>
           </div>
         </form>
 
-        {/* GitHub Auto-PR Target + AI Bot Crawl Telemetry */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <form
             onSubmit={handleSaveGithubRepo}
             noValidate
-            className="rounded-xl border border-teal-border bg-teal-surface/75 p-5"
+            className="rounded-xl border border-white/[0.08] bg-surface/75 p-5"
           >
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-ivory">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-ink">
               <GitBranch
-                className="h-4 w-4 text-lime-bright"
+                className="h-4 w-4 text-ink-muted"
                 aria-hidden="true"
               />
               GitHub Auto-PR Target Repository
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-ivory-muted">
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               Approved Comparison Pages and AEO Audit patches open Pull Requests
               against this repository (never auto-merged).
             </p>
@@ -313,16 +311,16 @@ export default withParrotRankCloudflareWorker(
                   if (repoValidationError) setRepoValidationError(null);
                 }}
                 placeholder="owner/repository (e.g. parrotrank/website)"
-                className={`flex-1 rounded-lg border bg-teal-deep px-3 py-2 font-mono text-xs text-ivory placeholder:text-ivory-subtle outline-none transition focus:ring-1 ${
+                className={`flex-1 rounded-lg border bg-recessed px-3 py-2 font-mono text-xs text-ink placeholder:text-ink-subtle outline-none transition ${
                   repoValidationError
-                    ? "border-red-500/70 focus:border-red-400 focus:ring-red-400/50"
-                    : "border-teal-border focus:border-lime-core focus:ring-lime-core/50"
+                    ? "border-signal-red/60 focus:border-signal-red"
+                    : "border-white/[0.09] focus:border-white/30"
                 }`}
               />
               <button
                 type="submit"
                 disabled={savingRepo || !isRepoDirty}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-ivory px-4 py-2 text-xs font-bold text-teal-deep transition hover:bg-lime-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:opacity-50"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
               >
                 {savingRepo ? (
                   <Loader2
@@ -337,19 +335,19 @@ export default withParrotRankCloudflareWorker(
               <p
                 id="github-repo-error"
                 role="alert"
-                className="mt-1.5 text-[11px] text-red-300"
+                className="mt-1.5 text-[11px] text-signal-red"
               >
                 {repoValidationError}
               </p>
             ) : null}
           </form>
 
-          <div className="rounded-xl border border-teal-border bg-teal-surface/75 p-5">
+          <div className="rounded-xl border border-white/[0.08] bg-surface/75 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-ivory">
+              <h2 className="text-sm font-medium text-ink">
                 Live AI Bot Crawl &amp; Referral Analytics
               </h2>
-              <span className="font-mono text-[11px] text-ivory-subtle">
+              <span className="font-mono text-[11px] text-ink-subtle">
                 {recentBotEvents.length}{" "}
                 {recentBotEvents.length === 1 ? "event" : "events"}
               </span>
@@ -359,7 +357,7 @@ export default withParrotRankCloudflareWorker(
                 {botCounts.map(([bot, total]) => (
                   <span
                     key={bot}
-                    className="rounded-full border border-lime-core/40 bg-lime-core/10 px-2.5 py-0.5 font-mono text-[11px] text-lime-bright"
+                    className="rounded-full border border-white/[0.1] bg-recessed px-2.5 py-0.5 font-mono text-[11px] text-ink"
                   >
                     {bot}: {total}
                   </span>
@@ -368,7 +366,7 @@ export default withParrotRankCloudflareWorker(
             ) : null}
             <div
               aria-label="Recent AI bot crawl events"
-              className="mt-3 max-h-56 divide-y divide-teal-border/70 overflow-y-auto"
+              className="mt-3 max-h-56 divide-y divide-white/[0.06] overflow-y-auto"
             >
               {recentBotEvents.length === 0 ? (
                 <EmptyState
@@ -377,7 +375,7 @@ export default withParrotRankCloudflareWorker(
                   description={
                     <>
                       Install{" "}
-                      <code className="font-mono text-lime-bright">
+                      <code className="font-mono text-ink">
                         @parrotrank/edge
                       </code>{" "}
                       below to capture GPTBot, PerplexityBot &amp; ClaudeBot
@@ -391,10 +389,10 @@ export default withParrotRankCloudflareWorker(
                   const status = ev.statusCode ?? 200;
                   const statusColor =
                     status >= 400
-                      ? "text-red-300"
+                      ? "text-signal-red"
                       : status >= 300
-                      ? "text-beak-amber"
-                      : "text-lime-bright";
+                      ? "text-signal-amber"
+                      : "text-signal-emerald";
                   const formattedTime = formatShortTimestamp(ev.createdAt);
                   return (
                     <div
@@ -402,17 +400,17 @@ export default withParrotRankCloudflareWorker(
                       className="flex items-center justify-between gap-3 py-2 text-xs"
                     >
                       <div className="min-w-0 flex-1">
-                        <span className="font-mono font-semibold text-lime-bright">
+                        <span className="font-mono font-medium text-ink">
                           {ev.botOrSource}
                         </span>
                         <span
                           title={ev.path}
-                          className="ml-2 inline-block max-w-full truncate align-bottom font-mono text-ivory-muted"
+                          className="ml-2 inline-block max-w-full truncate align-bottom font-mono text-ink-muted"
                         >
                           {ev.path}
                         </span>
                       </div>
-                      <div className="shrink-0 font-mono text-[11px] text-ivory-subtle">
+                      <div className="shrink-0 font-mono text-[11px] text-ink-subtle">
                         <span>{ev.eventType}</span> ·{" "}
                         <span className={statusColor}>{status}</span>
                         {formattedTime ? (
@@ -431,15 +429,15 @@ export default withParrotRankCloudflareWorker(
       </div>
 
       {/* Zero-Friction Multi-Mode Edge Integration Snippets */}
-      <div className="rounded-xl border border-teal-border bg-teal-surface/75 p-5">
+      <div className="rounded-xl border border-white/[0.08] bg-surface/75 p-5">
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
           <div>
-            <h2 className="text-sm font-semibold text-ivory">
+            <h2 className="text-sm font-medium text-ink">
               Zero-Friction Site Integration (2-Minute Setup)
             </h2>
-            <p className="mt-0.5 text-xs text-ivory-muted">
+            <p className="mt-0.5 text-xs text-ink-muted">
               Serve hosted{" "}
-              <code className="font-mono text-lime-bright">/llms.txt</code> and
+              <code className="font-mono text-ink">/llms.txt</code> and
               log AI crawlers with zero TTFB impact.
             </p>
           </div>
@@ -462,10 +460,10 @@ export default withParrotRankCloudflareWorker(
                     tabIndex={selected ? 0 : -1}
                     onClick={() => setSdkMode(opt.id)}
                     onKeyDown={(e) => handleSdkTabKeyDown(e, index)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70 ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                       selected
-                        ? "bg-lime-gradient text-teal-deep"
-                        : "border border-teal-border bg-teal-deep text-ivory-muted hover:text-ivory"
+                        ? "bg-ink font-semibold text-canvas"
+                        : "border border-white/[0.08] bg-recessed text-ink-muted hover:text-ink"
                     }`}
                   >
                     {opt.label}
@@ -487,7 +485,7 @@ export default withParrotRankCloudflareWorker(
           role="tabpanel"
           aria-labelledby={`edge-sdk-tab-${sdkMode}`}
         >
-          <pre className="mt-4 overflow-x-auto rounded-lg border border-teal-border bg-teal-deep p-4 font-mono text-xs leading-relaxed text-ivory">
+          <pre className="mt-4 overflow-x-auto rounded-lg border border-white/[0.08] bg-recessed p-4 font-mono text-xs leading-relaxed text-ink">
             {activeSnippet}
           </pre>
         </div>

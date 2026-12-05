@@ -20,23 +20,23 @@ export function FaqAccordion({
   defaultOpenIndex = 0,
 }: FaqAccordionProps) {
   return (
-    <div className="divide-y divide-teal-border/80 overflow-hidden rounded-2xl border border-teal-border bg-teal-surface/65">
+    <div className="divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/[0.08] bg-surface/70">
       {items.map((item, idx) => (
         <details
           key={item.question}
           open={idx === defaultOpenIndex}
-          className="group transition-colors open:bg-teal-surface/90"
+          className="group transition-colors open:bg-surface"
         >
-          <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-ivory transition hover:text-lime-bright sm:px-6 sm:py-5 sm:text-base">
+          <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium text-ink transition hover:text-white sm:px-6 sm:py-5 sm:text-[15px]">
             <span>{item.question}</span>
             <span
               aria-hidden="true"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-teal-border bg-teal-deep text-ivory-muted transition-transform duration-200 group-open:rotate-180 group-open:border-lime-core/40 group-open:text-lime-bright"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/[0.08] bg-canvas text-ink-muted transition-transform duration-200 group-open:rotate-180 group-open:border-white/20 group-open:text-ink"
             >
-              <ChevronDown className="h-4 w-4" />
+              <ChevronDown className="h-3.5 w-3.5" />
             </span>
           </summary>
-          <div className="px-5 pb-5 pr-12 text-sm leading-relaxed text-ivory-muted sm:px-6 sm:pb-6">
+          <div className="px-5 pb-5 pr-12 text-sm leading-relaxed text-ink-muted sm:px-6 sm:pb-6">
             {item.answer}
           </div>
         </details>

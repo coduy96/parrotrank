@@ -4,6 +4,7 @@ import { ArrowRight, ChevronRight, Wrench } from "lucide-react";
 import { FREE_TOOLS, TOOLS_HUB_FAQS } from "@/lib/free-tools";
 import { COMPARISONS } from "@/lib/comparisons";
 import { MarketingHeader } from "@/components/marketing-header";
+import { SiteFooter } from "@/components/marketing/site-footer";
 import { escapeJsonLd } from "@/lib/url-safety";
 
 const APP_URL = (
@@ -107,7 +108,7 @@ export default function FreeToolsDirectoryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-teal-canvas bg-teal-radial text-ivory">
+    <div className="flex min-h-screen flex-col bg-canvas bg-obsidian-spotlight text-ink">
       <MarketingHeader />
 
       <script
@@ -115,34 +116,37 @@ export default function FreeToolsDirectoryPage() {
         dangerouslySetInnerHTML={{ __html: escapeJsonLd(structuredData) }}
       />
 
-      <main id="main-content" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-12">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-6xl flex-1 space-y-12 px-4 py-12 sm:px-6 lg:px-8"
+      >
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 text-xs text-ivory-muted"
+          className="flex items-center gap-1.5 text-xs text-ink-muted"
         >
-          <Link href="/" className="hover:text-ivory">
+          <Link href="/" className="hover:text-ink">
             Home
           </Link>
-          <ChevronRight className="h-3.5 w-3.5 text-ivory-subtle" />
-          <span className="font-medium text-lime-bright">Free AEO Tools</span>
+          <ChevronRight className="h-3.5 w-3.5 text-ink-subtle" />
+          <span className="font-medium text-ink">Free AEO Tools</span>
         </nav>
 
         <header className="space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-lime-core/30 bg-lime-core/10 px-3 py-1 text-xs font-semibold text-lime-bright">
-            <Wrench className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-surface px-3 py-1 text-xs font-medium text-ink-muted">
+            <Wrench className="h-3.5 w-3.5 text-ink" />
             100% Free · No Signup Required
           </div>
-          <h1 className="text-3xl font-bold tracking-[-0.035em] text-ivory sm:text-5xl">
+          <h1 className="heading-display text-display-gradient text-3xl font-semibold sm:text-5xl">
             Free AEO &amp; AI Search Optimization Tools
           </h1>
-          <p className="max-w-3xl text-sm leading-relaxed text-ivory-muted sm:text-base">
+          <p className="max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
             Use ParrotRank&apos;s five free diagnostic and generation tools to
             create a standards-compliant{" "}
-            <code className="rounded bg-teal-deep px-1.5 py-0.5 font-mono text-xs text-lime-bright">
+            <code className="rounded border border-white/[0.08] bg-recessed px-1.5 py-0.5 font-mono text-xs text-ink">
               /llms.txt
             </code>
             , verify AI crawler permissions in{" "}
-            <code className="rounded bg-teal-deep px-1.5 py-0.5 font-mono text-xs text-lime-bright">
+            <code className="rounded border border-white/[0.08] bg-recessed px-1.5 py-0.5 font-mono text-xs text-ink">
               robots.txt
             </code>
             , validate SSR JSON-LD entity schemas, score your domain 0–100, and
@@ -159,21 +163,21 @@ export default function FreeToolsDirectoryPage() {
               <Link
                 key={tool.slug}
                 href={`/tools/${tool.slug}`}
-                className="group flex flex-col rounded-2xl border border-teal-border bg-teal-surface/75 p-6 transition hover:border-lime-core/60"
+                className="surface-card group flex flex-col rounded-2xl p-6"
               >
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-teal-deep px-2.5 py-0.5 font-mono text-[11px] text-lime-bright">
+                  <span className="rounded-md border border-white/[0.08] bg-recessed px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
                     {tool.badge}
                   </span>
-                  <ArrowRight className="h-4 w-4 text-ivory-subtle transition group-hover:translate-x-0.5 group-hover:text-lime-bright" />
+                  <ArrowRight className="h-4 w-4 text-ink-subtle transition group-hover:translate-x-0.5 group-hover:text-ink" />
                 </div>
-                <h3 className="mt-4 text-lg font-bold tracking-tight text-ivory group-hover:text-lime-bright">
+                <h3 className="mt-4 text-lg font-semibold tracking-tight text-ink">
                   {tool.name}
                 </h3>
-                <p className="mt-1.5 flex-1 text-xs leading-relaxed text-ivory-muted">
+                <p className="mt-1.5 flex-1 text-xs leading-relaxed text-ink-muted">
                   {tool.description}
                 </p>
-                <div className="mt-4 text-xs font-semibold text-lime-bright">
+                <div className="mt-4 text-xs font-medium text-ink group-hover:underline">
                   Launch tool →
                 </div>
               </Link>
@@ -184,7 +188,7 @@ export default function FreeToolsDirectoryPage() {
         <section aria-labelledby="tools-faq-heading" className="space-y-4">
           <h2
             id="tools-faq-heading"
-            className="text-2xl font-bold tracking-tight text-ivory"
+            className="text-2xl font-semibold tracking-tight text-ink"
           >
             Frequently Asked Questions
           </h2>
@@ -192,12 +196,12 @@ export default function FreeToolsDirectoryPage() {
             {TOOLS_HUB_FAQS.map((faq) => (
               <div
                 key={faq.question}
-                className="rounded-xl border border-teal-border bg-teal-surface/70 p-5"
+                className="rounded-xl border border-white/[0.08] bg-surface/70 p-5"
               >
-                <h3 className="text-base font-semibold text-ivory">
+                <h3 className="text-base font-medium text-ink">
                   {faq.question}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ivory-muted">
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                   {faq.answer}
                 </p>
               </div>
@@ -205,14 +209,14 @@ export default function FreeToolsDirectoryPage() {
           </div>
         </section>
 
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal-border bg-teal-deep p-6">
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-recessed p-6">
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-ivory">
+            <h2 className="text-lg font-semibold text-ink">
               Go from one-off checks to daily AI Search Autopilot
             </h2>
-            <p className="text-xs text-ivory-muted">
+            <p className="text-xs text-ink-muted">
               Explore our{" "}
-              <Link href="/docs" className="text-lime-bright hover:underline">
+              <Link href="/docs" className="text-ink hover:underline">
                 Docker &amp; MCP Docs
               </Link>
               , compare{" "}
@@ -221,14 +225,14 @@ export default function FreeToolsDirectoryPage() {
                   {idx > 0 ? ", " : ""}
                   <Link
                     href={`/vs/${cmp.slug}`}
-                    className="text-lime-bright hover:underline"
+                    className="text-ink hover:underline"
                   >
                     vs. {cmp.competitor}
                   </Link>
                 </span>
               ))}
               , or run the{" "}
-              <Link href="/" className="text-lime-bright hover:underline">
+              <Link href="/" className="text-ink hover:underline">
                 homepage scan
               </Link>
               .
@@ -236,13 +240,15 @@ export default function FreeToolsDirectoryPage() {
           </div>
           <Link
             href="/pricing"
-            className="bg-lime-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-teal-deep transition hover:brightness-110"
+            className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-xs font-semibold text-canvas transition hover:bg-white"
           >
             Start 7-Day Free Trial
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </section>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

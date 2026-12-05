@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Track ChatGPT, Perplexity, Claude & Google AI Overview citations daily, uncover off-site citation gaps, serve dynamic /llms.txt, and ship verified AEO fixes via AI agents.",
     start_url: "/",
     display: "standalone",
-    background_color: "#041E1D",
-    theme_color: "#041E1D",
+    background_color: "#09090B",
+    theme_color: "#09090B",
     categories: ["business", "developer tools", "marketing", "productivity"],
     icons: [
       {

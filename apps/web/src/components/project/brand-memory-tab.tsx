@@ -187,13 +187,13 @@ export function BrandMemoryTab({
     <div className="mt-6 space-y-6">
       <form
         onSubmit={handleSave}
-        className="rounded-xl border border-teal-border bg-teal-surface/75 p-5"
+        className="rounded-xl border border-white/[0.08] bg-surface/75 p-5"
       >
-        <div className="flex items-center gap-2 text-sm font-semibold text-ivory">
-          <Brain className="h-4 w-4 text-lime-bright" aria-hidden="true" />
+        <div className="flex items-center gap-2 text-sm font-medium text-ink">
+          <Brain className="h-4 w-4 text-ink-muted" aria-hidden="true" />
           Add Persistent Brand Memory Rule
         </div>
-        <p className="mt-1 text-xs leading-relaxed text-ivory-muted">
+        <p className="mt-1 text-xs leading-relaxed text-ink-muted">
           Every comparison page, agent prompt, and CLI/MCP draft reads this
           workspace memory automatically — compounding retention over time.
         </p>
@@ -202,7 +202,7 @@ export function BrandMemoryTab({
           <div>
             <label
               htmlFor="memory-category"
-              className="mb-1 block text-[11px] font-medium text-ivory-muted"
+              className="mb-1 block text-[11px] font-medium text-ink-muted"
             >
               Category
             </label>
@@ -213,7 +213,7 @@ export function BrandMemoryTab({
                 setCategory(e.target.value as BrandMemoryRecord["category"])
               }
               aria-describedby="memory-category-hint"
-              className="w-full rounded-lg border border-teal-border bg-teal-deep px-3 py-2 text-xs text-ivory outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
+              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-xs text-ink outline-none transition focus:border-white/30"
             >
               {CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -226,7 +226,7 @@ export function BrandMemoryTab({
           <div className="sm:col-span-2">
             <label
               htmlFor="memory-key"
-              className="mb-1 block text-[11px] font-medium text-ivory-muted"
+              className="mb-1 block text-[11px] font-medium text-ink-muted"
             >
               Rule key
             </label>
@@ -237,14 +237,14 @@ export function BrandMemoryTab({
               value={keyName}
               onChange={(e) => setKeyName(e.target.value)}
               placeholder="e.g. github_stars, pricing_wedge"
-              className="w-full rounded-lg border border-teal-border bg-teal-deep px-3 py-2 font-mono text-xs text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
+              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 font-mono text-xs text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
             />
           </div>
         </div>
 
         <p
           id="memory-category-hint"
-          className="mt-2 font-mono text-[11px] text-ivory-subtle"
+          className="mt-2 font-mono text-[11px] text-ink-subtle"
         >
           {selectedCategoryMeta.label}: {selectedCategoryMeta.hint}
         </p>
@@ -253,11 +253,11 @@ export function BrandMemoryTab({
           <div className="mb-1 flex items-center justify-between gap-2">
             <label
               htmlFor="memory-content"
-              className="text-[11px] font-medium text-ivory-muted"
+              className="text-[11px] font-medium text-ink-muted"
             >
               Rule details
             </label>
-            <span className="font-mono text-[10px] text-ivory-subtle">
+            <span className="font-mono text-[10px] text-ink-subtle">
               {content.length} chars
             </span>
           </div>
@@ -268,14 +268,14 @@ export function BrandMemoryTab({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder={selectedCategoryMeta.placeholder}
-            className="w-full rounded-lg border border-teal-border bg-teal-deep p-3 text-sm text-ivory placeholder:text-ivory-subtle outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
+            className="w-full rounded-lg border border-white/[0.09] bg-recessed p-3 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
           />
         </div>
 
         <button
           type="submit"
           disabled={saving || !keyName.trim() || !content.trim()}
-          className="bg-lime-gradient mt-3 inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold text-teal-deep transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:opacity-50"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
         >
           {saving ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -286,9 +286,9 @@ export function BrandMemoryTab({
         </button>
       </form>
 
-      <div className="rounded-xl border border-teal-border bg-teal-surface/75 p-5">
+      <div className="rounded-xl border border-white/[0.08] bg-surface/75 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-ivory">
+          <h2 className="text-sm font-medium text-ink">
             Stored Brand Memory ({memories.length})
           </h2>
           {memories.length > 0 && filterTabs.length > 2 ? (
@@ -310,10 +310,10 @@ export function BrandMemoryTab({
                     tabIndex={selected ? 0 : -1}
                     onClick={() => setCategoryFilter(tab.id)}
                     onKeyDown={(e) => handleFilterKeyDown(e, index)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70 ${
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                       selected
-                        ? "bg-lime-gradient font-bold text-teal-deep"
-                        : "border border-teal-border bg-teal-deep text-ivory-muted hover:text-ivory"
+                        ? "bg-ink font-semibold text-canvas"
+                        : "border border-white/[0.08] bg-recessed text-ink-muted hover:text-ink"
                     }`}
                   >
                     {tab.label}
@@ -352,7 +352,7 @@ export function BrandMemoryTab({
                   <button
                     type="button"
                     onClick={() => setCategoryFilter("all")}
-                    className="rounded-lg border border-teal-border bg-teal-deep px-3 py-1.5 text-xs font-semibold text-ivory transition hover:border-lime-core/50"
+                    className="rounded-lg border border-white/[0.1] bg-recessed px-3 py-1.5 text-xs font-medium text-ink transition hover:border-white/25"
                   >
                     Show all ({memories.length})
                   </button>
@@ -361,7 +361,7 @@ export function BrandMemoryTab({
               className="py-8"
             />
           ) : (
-            <div className="divide-y divide-teal-border/70">
+            <div className="divide-y divide-white/[0.06]">
               {filteredMemories.map((m) => {
                 const isDeleting = deletingId === m.id;
                 const isConfirming = confirmDeleteId === m.id;
@@ -373,24 +373,24 @@ export function BrandMemoryTab({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                          className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase ${
                             m.category === "do_not_say"
-                              ? "bg-red-500/15 text-red-300"
+                              ? "bg-signal-red/15 text-signal-red"
                               : m.category === "proof_points"
-                              ? "bg-lime-core/15 text-lime-bright"
-                              : "bg-teal-deep text-ivory-muted"
+                              ? "bg-signal-emerald/15 text-signal-emerald"
+                              : "bg-recessed text-ink-muted"
                           }`}
                         >
                           {m.category.replaceAll("_", " ")}
                         </span>
-                        <span className="break-all font-mono text-xs font-semibold text-ivory">
+                        <span className="break-all font-mono text-xs font-semibold text-ink">
                           {m.key}
                         </span>
-                        <span className="font-mono text-[10px] text-ivory-subtle">
+                        <span className="font-mono text-[10px] text-ink-subtle">
                           via {m.source}
                         </span>
                       </div>
-                      <p className="mt-1.5 break-words text-sm leading-relaxed text-ivory-muted">
+                      <p className="mt-1.5 break-words text-sm leading-relaxed text-ink-muted">
                         {m.content}
                       </p>
                     </div>
@@ -401,7 +401,7 @@ export function BrandMemoryTab({
                           type="button"
                           disabled={isDeleting}
                           onClick={() => void handleDelete(m.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-red-500/50 bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-200 transition hover:bg-red-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-signal-red/40 bg-signal-red/15 px-2.5 py-1 text-xs font-medium text-red-200 transition hover:bg-signal-red/25 disabled:opacity-50"
                         >
                           {isDeleting ? (
                             <Loader2
@@ -415,7 +415,7 @@ export function BrandMemoryTab({
                           type="button"
                           disabled={isDeleting}
                           onClick={() => setConfirmDeleteId(null)}
-                          className="rounded-lg border border-teal-border px-2.5 py-1 text-xs text-ivory-muted transition hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                          className="rounded-lg border border-white/[0.1] px-2.5 py-1 text-xs text-ink-muted transition hover:text-ink"
                         >
                           Cancel
                         </button>
@@ -425,7 +425,7 @@ export function BrandMemoryTab({
                         type="button"
                         onClick={() => setConfirmDeleteId(m.id)}
                         aria-label={`Delete brand memory rule ${m.key}`}
-                        className="shrink-0 self-start rounded-lg border border-teal-border p-1.5 text-ivory-subtle transition hover:border-red-500/40 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                        className="shrink-0 self-start rounded-lg border border-white/[0.09] p-1.5 text-ink-subtle transition hover:border-signal-red/40 hover:text-signal-red"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>

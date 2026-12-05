@@ -61,7 +61,6 @@ function ConsentForm() {
       setError(null);
       setVerifiedClient(null);
 
-      // Strictly reject missing or disallowed redirect_uri schemes before any navigation or API call.
       if (
         !clientId.trim() ||
         !rawRedirectUri ||
@@ -81,7 +80,6 @@ function ConsentForm() {
           clientId
         )}&redirect_uri=${encodeURIComponent(rawRedirectUri)}`;
 
-        // Fetch client verification and user workspaces in parallel to avoid a client waterfall.
         const [infoRes, wsRes] = await Promise.all([
           fetch(infoUrl, {
             method: "GET",
@@ -110,7 +108,6 @@ function ConsentForm() {
 
         if (cancelled) return;
 
-        // Always block invalid/unregistered clients BEFORE checking session auth or enabling actions.
         if (
           !infoRes.ok ||
           !infoBody ||
@@ -245,32 +242,32 @@ function ConsentForm() {
   return (
     <main
       id="main-content"
-      className="flex min-h-screen items-center justify-center bg-teal-canvas bg-teal-radial px-4 py-8 text-ivory"
+      className="flex min-h-screen items-center justify-center bg-canvas bg-obsidian-spotlight px-4 py-8 text-ink"
     >
-      <div className="w-full max-w-md rounded-2xl border border-teal-border bg-teal-surface/95 p-6 shadow-2xl sm:p-8">
+      <div className="w-full max-w-md rounded-2xl border border-white/[0.1] bg-surface p-6 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.95)] sm:p-8">
         <BrandLogo size="md" />
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-lime-bright">
-            <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-signal-emerald" aria-hidden="true" />
             OAuth 2.1 Agent Authorization
           </div>
           {codeChallenge ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-lime-core/35 bg-lime-core/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-lime-bright">
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.1] bg-recessed px-2 py-0.5 font-mono text-[10px] font-medium text-ink-muted">
               <Lock className="h-2.5 w-2.5" aria-hidden="true" />
               PKCE S256
             </span>
           ) : null}
         </div>
 
-        <h1 className="mt-2 text-xl font-bold tracking-[-0.03em] text-ivory">
+        <h1 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-ink">
           {verifiedClient
             ? `Authorize ${verifiedClient.clientName}`
             : clientError
             ? "Authorization Blocked"
             : "Verifying OAuth Client"}
         </h1>
-        <p className="mt-1 text-sm text-ivory-muted">
+        <p className="mt-1 text-sm text-ink-muted">
           {verifiedClient
             ? "This verified client is requesting secure OAuth access to your ParrotRank workspace without exposing API keys in LLM context."
             : "Checking client registration and redirect URI safety with ParrotRank."}
@@ -283,10 +280,10 @@ function ConsentForm() {
             <div
               role="alert"
               aria-live="assertive"
-              className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-xs text-red-200"
+              className="flex items-start gap-2.5 rounded-xl border border-signal-red/35 bg-signal-red/10 p-3.5 text-xs text-red-200"
             >
               <ShieldAlert
-                className="mt-0.5 h-4 w-4 shrink-0 text-red-400"
+                className="mt-0.5 h-4 w-4 shrink-0 text-signal-red"
                 aria-hidden="true"
               />
               <div className="min-w-0">
@@ -304,7 +301,7 @@ function ConsentForm() {
               <button
                 type="button"
                 disabled
-                className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-teal-border bg-teal-deep py-2.5 text-xs font-semibold text-ivory-subtle opacity-50"
+                className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] bg-recessed py-2.5 text-xs font-medium text-ink-subtle opacity-50"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 Deny
@@ -312,7 +309,7 @@ function ConsentForm() {
               <button
                 type="button"
                 disabled
-                className="bg-lime-gradient inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold text-teal-deep opacity-40"
+                className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-ink py-2.5 text-xs font-semibold text-canvas opacity-40"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 Approve Access
@@ -322,7 +319,7 @@ function ConsentForm() {
             <div className="text-center">
               <Link
                 href="/app"
-                className="text-xs font-medium text-lime-bright hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+                className="text-xs font-medium text-ink hover:underline"
               >
                 Return safely to Dashboard →
               </Link>
@@ -330,9 +327,9 @@ function ConsentForm() {
           </div>
         ) : (
           <div className="mt-6 space-y-4">
-            <div className="rounded-xl border border-teal-border bg-teal-deep/60 px-3.5 py-2.5 text-[11px] text-ivory-muted">
-              <div className="font-semibold text-ivory">Verified callback</div>
-              <div className="mt-0.5 break-all font-mono text-lime-bright/90">
+            <div className="rounded-xl border border-white/[0.08] bg-recessed px-3.5 py-2.5 text-[11px] text-ink-muted">
+              <div className="font-medium text-ink">Verified callback</div>
+              <div className="mt-0.5 break-all font-mono text-ink-muted">
                 {verifiedClient.redirectUri}
               </div>
             </div>
@@ -340,12 +337,12 @@ function ConsentForm() {
             <div>
               <label
                 htmlFor="oauth-workspace"
-                className="block text-xs font-medium text-ivory-muted"
+                className="block text-xs font-medium text-ink-muted"
               >
                 Workspace Scope
               </label>
               {workspaces.length === 0 ? (
-                <div className="mt-1.5 rounded-lg border border-beak-amber/40 bg-beak-amber/10 px-3 py-2 text-xs text-amber-200">
+                <div className="mt-1.5 rounded-lg border border-signal-amber/35 bg-signal-amber/10 px-3 py-2 text-xs text-amber-200">
                   No workspaces found for your account.{" "}
                   <Link href="/app" className="font-semibold underline">
                     Open Dashboard
@@ -357,7 +354,7 @@ function ConsentForm() {
                   id="oauth-workspace"
                   value={selectedWs}
                   onChange={(e) => setSelectedWs(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-teal-border bg-teal-deep px-3 py-2.5 text-sm text-ivory outline-none transition focus:border-lime-core focus:ring-1 focus:ring-lime-core/50"
+                  className="mt-1.5 w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2.5 text-sm text-ink outline-none transition focus:border-white/30"
                 >
                   {workspaces.map((ws) => (
                     <option key={ws.id} value={ws.id}>
@@ -368,9 +365,9 @@ function ConsentForm() {
               )}
             </div>
 
-            <div className="rounded-xl border border-teal-border bg-teal-deep/80 p-3.5 text-xs text-ivory-muted">
+            <div className="rounded-xl border border-white/[0.08] bg-recessed p-3.5 text-xs text-ink-muted">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-ivory">
+                <span className="font-medium text-ink">
                   Requested permissions
                 </span>
                 {scopes.length > 0 ? (
@@ -378,7 +375,7 @@ function ConsentForm() {
                     {scopes.map((s) => (
                       <span
                         key={s}
-                        className="rounded border border-teal-border bg-teal-surface px-1.5 py-0.5 font-mono text-[10px] text-lime-bright"
+                        className="rounded border border-white/[0.08] bg-surface px-1.5 py-0.5 font-mono text-[10px] text-ink-muted"
                       >
                         {s}
                       </span>
@@ -412,7 +409,7 @@ function ConsentForm() {
                 type="button"
                 disabled={!canAct}
                 onClick={handleDeny}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-teal-border bg-teal-deep py-2.5 text-xs font-semibold text-ivory-muted transition hover:border-ivory-subtle hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70 disabled:opacity-50"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] bg-recessed py-2.5 text-xs font-medium text-ink-muted transition hover:border-white/25 hover:text-ink disabled:opacity-50"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 Deny
@@ -421,7 +418,7 @@ function ConsentForm() {
                 type="button"
                 disabled={!canAct || workspaces.length === 0}
                 onClick={() => void handleApprove()}
-                className="bg-lime-gradient inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold text-teal-deep transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-bright disabled:opacity-50"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-ink py-2.5 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
               >
                 {submitting ? (
                   <Loader2
@@ -447,9 +444,9 @@ export default function OAuthConsentPage() {
       fallback={
         <main
           id="main-content"
-          className="flex min-h-screen items-center justify-center bg-teal-canvas bg-teal-radial px-4 py-8 text-ivory"
+          className="flex min-h-screen items-center justify-center bg-canvas bg-obsidian-spotlight px-4 py-8 text-ink"
         >
-          <div className="w-full max-w-md rounded-2xl border border-teal-border bg-teal-surface/95 p-6 shadow-2xl sm:p-8">
+          <div className="w-full max-w-md rounded-2xl border border-white/[0.1] bg-surface p-6 shadow-2xl sm:p-8">
             <BrandLogo size="md" />
             <OAuthConsentSkeleton />
           </div>

@@ -23,7 +23,7 @@ const APP_URL = (
 ).replace(/\/+$/, "");
 
 export const viewport: Viewport = {
-  themeColor: "#041E1D",
+  themeColor: "#09090B",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -205,10 +205,10 @@ export default function RootLayout({
       lang="en"
       className={`dark ${geistSans.variable} ${geistMono.variable}`}
     >
-      <body className="min-h-screen bg-teal-canvas font-sans text-ivory antialiased selection:bg-lime-core/30 selection:text-lime-bright">
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased selection:bg-white/20 selection:text-white">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-lime-bright focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-teal-deep focus:shadow-lg focus:outline-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-canvas focus:shadow-lg focus:outline-none"
         >
           Skip to main content
         </a>

@@ -13,6 +13,7 @@ import { DOC_PAGES, getDocBySlug } from "@/lib/docs-content";
 import { FREE_TOOLS } from "@/lib/free-tools";
 import { COMPARISONS } from "@/lib/comparisons";
 import { MarketingHeader } from "@/components/marketing-header";
+import { SiteFooter } from "@/components/marketing/site-footer";
 import { escapeJsonLd } from "@/lib/url-safety";
 
 const APP_URL = (
@@ -48,13 +49,11 @@ function parseDocMarkdown(markdown: string): MarkdownBlock[] {
       continue;
     }
 
-    // Skip top-level H1 because the page renders the canonical <h1>
     if (trimmed.startsWith("# ")) {
       i += 1;
       continue;
     }
 
-    // Fenced code blocks
     if (trimmed.startsWith("```")) {
       const lang = trimmed.slice(3).trim() || "text";
       const codeLines: string[] = [];
@@ -63,7 +62,7 @@ function parseDocMarkdown(markdown: string): MarkdownBlock[] {
         codeLines.push(lines[i] ?? "");
         i += 1;
       }
-      i += 1; // skip closing fence
+      i += 1;
       blocks.push({ type: "code", lang, content: codeLines.join("\n") });
       continue;
     }
@@ -82,7 +81,6 @@ function parseDocMarkdown(markdown: string): MarkdownBlock[] {
       continue;
     }
 
-    // Unordered list
     if (trimmed.startsWith("- ")) {
       const items: string[] = [];
       while (i < lines.length && (lines[i] ?? "").trim().startsWith("- ")) {
@@ -93,7 +91,6 @@ function parseDocMarkdown(markdown: string): MarkdownBlock[] {
       continue;
     }
 
-    // Ordered list
     if (/^\d+\.\s+/.test(trimmed)) {
       const items: string[] = [];
       while (i < lines.length && /^\d+\.\s+/.test((lines[i] ?? "").trim())) {
@@ -104,7 +101,6 @@ function parseDocMarkdown(markdown: string): MarkdownBlock[] {
       continue;
     }
 
-    // Paragraph (join contiguous plain lines)
     const paraLines: string[] = [];
     while (
       i < lines.length &&
@@ -131,7 +127,7 @@ function renderInline(text: string): React.ReactNode[] {
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-ivory">
+        <strong key={idx} className="font-semibold text-ink">
           {part.slice(2, -2)}
         </strong>
       );
@@ -140,7 +136,7 @@ function renderInline(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="rounded border border-teal-border bg-teal-deep px-1.5 py-0.5 font-mono text-[12px] text-lime-bright"
+          className="rounded border border-white/[0.08] bg-recessed px-1.5 py-0.5 font-mono text-[12px] text-ink"
         >
           {part.slice(1, -1)}
         </code>
@@ -266,7 +262,7 @@ export default async function DocDetailPage({
   };
 
   return (
-    <div className="min-h-screen bg-teal-canvas text-ivory">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <MarketingHeader />
 
       <script
@@ -274,11 +270,11 @@ export default async function DocDetailPage({
         dangerouslySetInnerHTML={{ __html: escapeJsonLd(structuredData) }}
       />
 
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:px-8 md:grid-cols-[240px_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl flex-1 gap-8 px-4 py-10 sm:px-6 md:grid-cols-[240px_1fr] lg:px-8">
         <aside className="space-y-4">
           <Link
             href="/docs"
-            className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-lime-bright hover:underline"
+            className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-wider text-ink-subtle hover:text-ink"
           >
             <BookOpen className="h-3.5 w-3.5" />
             Documentation
@@ -291,8 +287,8 @@ export default async function DocDetailPage({
                 aria-current={item.slug === doc.slug ? "page" : undefined}
                 className={`block rounded-lg px-3 py-2 text-xs font-medium transition ${
                   item.slug === doc.slug
-                    ? "bg-teal-surface font-semibold text-lime-bright ring-1 ring-teal-border"
-                    : "text-ivory-muted hover:bg-teal-surface/50 hover:text-ivory"
+                    ? "border border-white/[0.12] bg-surface text-ink"
+                    : "text-ink-muted hover:bg-white/[0.04] hover:text-ink"
                 }`}
               >
                 {item.title}
@@ -300,9 +296,9 @@ export default async function DocDetailPage({
             ))}
           </nav>
 
-          <div className="rounded-xl border border-teal-border bg-teal-surface/70 p-3.5 text-xs">
-            <div className="font-semibold text-ivory">AI-Readable Docs</div>
-            <p className="mt-1 text-ivory-muted">
+          <div className="rounded-xl border border-white/[0.08] bg-recessed p-3.5 text-xs">
+            <div className="font-medium text-ink">AI-Readable Docs</div>
+            <p className="mt-1 text-ink-muted">
               Feed directly to Claude Code, Cursor, or ChatGPT:
             </p>
             <div className="mt-2 space-y-1 font-mono text-[11px]">
@@ -310,68 +306,68 @@ export default async function DocDetailPage({
                 href="/docs/llms.txt"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1 text-lime-bright hover:underline"
+                className="flex items-center gap-1 text-ink hover:underline"
               >
-                /docs/llms.txt <ExternalLink className="h-3 w-3" />
+                /docs/llms.txt <ExternalLink className="h-3 w-3 text-ink-subtle" />
               </a>
               <a
                 href="/docs/llms-full.txt"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1 text-lime-bright hover:underline"
+                className="flex items-center gap-1 text-ink hover:underline"
               >
-                /docs/llms-full.txt <ExternalLink className="h-3 w-3" />
+                /docs/llms-full.txt <ExternalLink className="h-3 w-3 text-ink-subtle" />
               </a>
             </div>
           </div>
         </aside>
 
-        <main id="main-content" className="space-y-8">
+        <main id="main-content" className="min-w-0 space-y-8">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-xs text-ivory-muted"
+            className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted"
           >
-            <Link href="/" className="hover:text-ivory">
+            <Link href="/" className="hover:text-ink">
               Home
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-ivory-subtle" />
-            <Link href="/docs" className="hover:text-ivory">
+            <ChevronRight className="h-3.5 w-3.5 text-ink-subtle" />
+            <Link href="/docs" className="hover:text-ink">
               Docs
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-ivory-subtle" />
-            <span className="font-medium text-lime-bright">{doc.title}</span>
+            <ChevronRight className="h-3.5 w-3.5 text-ink-subtle" />
+            <span className="font-medium text-ink">{doc.title}</span>
           </nav>
 
-          <article className="rounded-2xl border border-teal-border bg-teal-surface/65 p-6 sm:p-8">
+          <article className="rounded-2xl border border-white/[0.08] bg-surface/65 p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="font-mono text-lime-bright">{doc.category}</span>
-              <span className="text-ivory-subtle">·</span>
-              <span className="inline-flex items-center gap-1 text-ivory-subtle">
+              <span className="font-mono text-ink-muted">{doc.category}</span>
+              <span className="text-ink-subtle">·</span>
+              <span className="inline-flex items-center gap-1 text-ink-subtle">
                 <Clock className="h-3.5 w-3.5" />
                 {doc.readingTimeMinutes} min read
               </span>
-              <span className="text-ivory-subtle">·</span>
-              <time dateTime={doc.updatedAt} className="text-ivory-subtle">
+              <span className="text-ink-subtle">·</span>
+              <time dateTime={doc.updatedAt} className="text-ink-subtle">
                 Updated {doc.updatedAt}
               </time>
             </div>
 
-            <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-ivory sm:text-4xl">
+            <h1 className="heading-display mt-3 text-3xl font-semibold text-ink sm:text-4xl">
               {doc.title}
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-ivory-muted">
+            <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
               {doc.summary}
             </p>
 
-            {/* Answer-first AEO summary callout */}
+            {/* Answer-first AEO summary */}
             <section
               aria-label="Quick answer"
-              className="mt-6 rounded-xl border border-lime-core/35 bg-teal-deep/80 p-4"
+              className="mt-6 rounded-xl border border-white/[0.08] bg-recessed p-4"
             >
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-lime-bright">
+              <div className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-subtle">
                 Quick Summary
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-ivory">
+              <p className="mt-1.5 text-sm leading-relaxed text-ink">
                 {doc.quickAnswer}
               </p>
             </section>
@@ -384,7 +380,7 @@ export default async function DocDetailPage({
                     <h2
                       key={index}
                       id={block.id}
-                      className="pt-4 text-xl font-bold tracking-tight text-ivory"
+                      className="pt-4 text-xl font-semibold tracking-tight text-ink"
                     >
                       {block.text}
                     </h2>
@@ -395,7 +391,7 @@ export default async function DocDetailPage({
                     <h3
                       key={index}
                       id={block.id}
-                      className="pt-2 text-base font-semibold text-ivory"
+                      className="pt-2 text-base font-medium text-ink"
                     >
                       {block.text}
                     </h3>
@@ -405,7 +401,7 @@ export default async function DocDetailPage({
                   return (
                     <p
                       key={index}
-                      className="text-sm leading-relaxed text-ivory-muted"
+                      className="text-sm leading-relaxed text-ink-muted"
                     >
                       {renderInline(block.text)}
                     </p>
@@ -415,7 +411,7 @@ export default async function DocDetailPage({
                   return (
                     <ul
                       key={index}
-                      className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ivory-muted marker:text-lime-core"
+                      className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-muted marker:text-ink-subtle"
                     >
                       {block.items.map((item, idx) => (
                         <li key={idx}>{renderInline(item)}</li>
@@ -427,7 +423,7 @@ export default async function DocDetailPage({
                   return (
                     <ol
                       key={index}
-                      className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ivory-muted marker:font-mono marker:text-lime-bright"
+                      className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink-muted marker:font-mono marker:text-ink"
                     >
                       {block.items.map((item, idx) => (
                         <li key={idx}>{renderInline(item)}</li>
@@ -438,12 +434,12 @@ export default async function DocDetailPage({
                 return (
                   <div
                     key={index}
-                    className="overflow-hidden rounded-xl border border-teal-border bg-teal-deep"
+                    className="overflow-hidden rounded-xl border border-white/[0.08] bg-recessed"
                   >
-                    <div className="border-b border-teal-border/80 bg-teal-elevated/50 px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-ivory-subtle">
+                    <div className="border-b border-white/[0.07] bg-surface/60 px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
                       {block.lang}
                     </div>
-                    <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-ivory">
+                    <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-ink">
                       <code>{block.content}</code>
                     </pre>
                   </div>
@@ -460,12 +456,12 @@ export default async function DocDetailPage({
             {prevDoc ? (
               <Link
                 href={`/docs/${prevDoc.slug}`}
-                className="rounded-xl border border-teal-border bg-teal-surface/60 p-4 transition hover:border-lime-core/50"
+                className="rounded-xl border border-white/[0.08] bg-surface/60 p-4 transition hover:border-white/20"
               >
-                <div className="inline-flex items-center gap-1 text-[11px] text-ivory-subtle">
+                <div className="inline-flex items-center gap-1 text-[11px] text-ink-subtle">
                   <ArrowLeft className="h-3 w-3" /> Previous
                 </div>
-                <div className="mt-1 text-sm font-semibold text-ivory">
+                <div className="mt-1 text-sm font-medium text-ink">
                   {prevDoc.title}
                 </div>
               </Link>
@@ -475,12 +471,12 @@ export default async function DocDetailPage({
             {nextDoc ? (
               <Link
                 href={`/docs/${nextDoc.slug}`}
-                className="rounded-xl border border-teal-border bg-teal-surface/60 p-4 text-right transition hover:border-lime-core/50"
+                className="rounded-xl border border-white/[0.08] bg-surface/60 p-4 text-right transition hover:border-white/20"
               >
-                <div className="inline-flex items-center gap-1 text-[11px] text-ivory-subtle">
+                <div className="inline-flex items-center gap-1 text-[11px] text-ink-subtle">
                   Next <ArrowRight className="h-3 w-3" />
                 </div>
-                <div className="mt-1 text-sm font-semibold text-ivory">
+                <div className="mt-1 text-sm font-medium text-ink">
                   {nextDoc.title}
                 </div>
               </Link>
@@ -488,21 +484,21 @@ export default async function DocDetailPage({
           </nav>
 
           {/* Internal Links Footer Card */}
-          <section className="rounded-2xl border border-teal-border bg-teal-surface/50 p-6">
-            <h2 className="text-base font-bold text-ivory">
+          <section className="rounded-2xl border border-white/[0.08] bg-surface/50 p-6">
+            <h2 className="text-base font-semibold text-ink">
               Related AEO Resources
             </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-lime-bright">
+                <h3 className="font-mono text-xs font-medium uppercase tracking-wider text-ink-subtle">
                   Free AEO Tools
                 </h3>
-                <ul className="mt-2 space-y-1.5 text-xs text-ivory-muted">
+                <ul className="mt-2 space-y-1.5 text-xs text-ink-muted">
                   {FREE_TOOLS.slice(0, 3).map((tool) => (
                     <li key={tool.slug}>
                       <Link
                         href={`/tools/${tool.slug}`}
-                        className="hover:text-lime-bright hover:underline"
+                        className="hover:text-ink hover:underline"
                       >
                         {tool.name}
                       </Link>
@@ -511,15 +507,15 @@ export default async function DocDetailPage({
                 </ul>
               </div>
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-lime-bright">
+                <h3 className="font-mono text-xs font-medium uppercase tracking-wider text-ink-subtle">
                   Platform Comparisons &amp; Plans
                 </h3>
-                <ul className="mt-2 space-y-1.5 text-xs text-ivory-muted">
+                <ul className="mt-2 space-y-1.5 text-xs text-ink-muted">
                   {COMPARISONS.slice(0, 2).map((cmp) => (
                     <li key={cmp.slug}>
                       <Link
                         href={`/vs/${cmp.slug}`}
-                        className="hover:text-lime-bright hover:underline"
+                        className="hover:text-ink hover:underline"
                       >
                         ParrotRank vs. {cmp.competitor}
                       </Link>
@@ -528,7 +524,7 @@ export default async function DocDetailPage({
                   <li>
                     <Link
                       href="/pricing"
-                      className="hover:text-lime-bright hover:underline"
+                      className="hover:text-ink hover:underline"
                     >
                       ParrotRank Cloud Pricing &amp; Self-Host Comparison
                     </Link>
@@ -539,6 +535,8 @@ export default async function DocDetailPage({
           </section>
         </main>
       </div>
+
+      <SiteFooter />
     </div>
   );
 }

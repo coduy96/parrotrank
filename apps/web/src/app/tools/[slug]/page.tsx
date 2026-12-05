@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight } from "lucide-react"
 import { FREE_TOOLS, getFreeTool } from "@/lib/free-tools";
 import { getDocBySlug } from "@/lib/docs-content";
 import { MarketingHeader } from "@/components/marketing-header";
+import { SiteFooter } from "@/components/marketing/site-footer";
 import { FreeToolWorkbench } from "@/components/tools/free-tool-workbench";
 import { escapeJsonLd } from "@/lib/url-safety";
 
@@ -135,7 +136,7 @@ export default async function FreeToolPage({
   };
 
   return (
-    <div className="min-h-screen bg-teal-canvas bg-teal-radial text-ivory">
+    <div className="flex min-h-screen flex-col bg-canvas bg-obsidian-spotlight text-ink">
       <MarketingHeader />
 
       <script
@@ -143,26 +144,29 @@ export default async function FreeToolPage({
         dangerouslySetInnerHTML={{ __html: escapeJsonLd(structuredData) }}
       />
 
-      <main id="main-content" className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 py-12 sm:px-6 lg:px-8"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-xs text-ivory-muted"
+            className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted"
           >
-            <Link href="/" className="hover:text-ivory">
+            <Link href="/" className="hover:text-ink">
               Home
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-ivory-subtle" />
-            <Link href="/tools" className="hover:text-ivory">
+            <ChevronRight className="h-3.5 w-3.5 text-ink-subtle" />
+            <Link href="/tools" className="hover:text-ink">
               Free AEO Tools
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-ivory-subtle" />
-            <span className="font-medium text-lime-bright">{tool.name}</span>
+            <ChevronRight className="h-3.5 w-3.5 text-ink-subtle" />
+            <span className="font-medium text-ink">{tool.name}</span>
           </nav>
 
           <Link
             href="/tools"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-ivory-muted hover:text-ivory"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             All Free AEO Tools
@@ -170,20 +174,19 @@ export default async function FreeToolPage({
         </div>
 
         <header className="space-y-3">
-          <span className="inline-block rounded-full border border-lime-core/35 bg-lime-core/10 px-2.5 py-0.5 font-mono text-[11px] text-lime-bright">
+          <span className="inline-block rounded-full border border-white/[0.1] bg-surface px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
             {tool.badge}
           </span>
-          <h1 className="text-3xl font-bold tracking-[-0.03em] text-ivory sm:text-4xl">
+          <h1 className="heading-display text-display-gradient text-3xl font-semibold sm:text-4xl">
             {tool.name}
           </h1>
-          <p className="text-sm text-ivory-muted sm:text-base">{tool.tagline}</p>
+          <p className="text-sm text-ink-muted sm:text-base">{tool.tagline}</p>
 
-          {/* Answer-first AEO summary */}
           <section
             aria-label="About this tool"
-            className="rounded-xl border border-teal-border bg-teal-surface/70 p-4"
+            className="rounded-xl border border-white/[0.08] bg-surface/70 p-4"
           >
-            <p className="text-sm leading-relaxed text-ivory">
+            <p className="text-sm leading-relaxed text-ink">
               {tool.quickAnswer}
             </p>
           </section>
@@ -197,33 +200,33 @@ export default async function FreeToolPage({
           aria-labelledby="how-it-works-heading"
           className="grid gap-6 md:grid-cols-2"
         >
-          <div className="rounded-2xl border border-teal-border bg-teal-surface/65 p-6">
+          <div className="rounded-2xl border border-white/[0.08] bg-surface/65 p-6">
             <h2
               id="how-it-works-heading"
-              className="text-lg font-bold tracking-tight text-ivory"
+              className="text-lg font-semibold tracking-tight text-ink"
             >
               How It Works
             </h2>
-            <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-ivory-muted marker:font-mono marker:text-lime-bright">
+            <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-ink-muted marker:font-mono marker:text-ink">
               {tool.howItWorks.map((step) => (
                 <li key={step}>{step}</li>
               ))}
             </ol>
           </div>
 
-          <div className="rounded-2xl border border-teal-border bg-teal-surface/65 p-6">
-            <h2 className="text-lg font-bold tracking-tight text-ivory">
+          <div className="rounded-2xl border border-white/[0.08] bg-surface/65 p-6">
+            <h2 className="text-lg font-semibold tracking-tight text-ink">
               What This Tool Evaluates
             </h2>
             <ul className="mt-4 space-y-3">
               {tool.keyChecks.map((check) => (
                 <li key={check.label} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-core" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-signal-emerald" />
                   <div>
-                    <h3 className="text-sm font-semibold text-ivory">
+                    <h3 className="text-sm font-medium text-ink">
                       {check.label}
                     </h3>
-                    <p className="mt-0.5 text-xs leading-relaxed text-ivory-muted">
+                    <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                       {check.detail}
                     </p>
                   </div>
@@ -236,7 +239,7 @@ export default async function FreeToolPage({
         <section aria-labelledby="tool-faq-heading" className="space-y-4">
           <h2
             id="tool-faq-heading"
-            className="text-2xl font-bold tracking-tight text-ivory"
+            className="text-2xl font-semibold tracking-tight text-ink"
           >
             Frequently Asked Questions
           </h2>
@@ -244,12 +247,12 @@ export default async function FreeToolPage({
             {tool.faqs.map((faq) => (
               <div
                 key={faq.question}
-                className="rounded-xl border border-teal-border bg-teal-surface/70 p-5"
+                className="rounded-xl border border-white/[0.08] bg-surface/70 p-5"
               >
-                <h3 className="text-base font-semibold text-ivory">
+                <h3 className="text-base font-medium text-ink">
                   {faq.question}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ivory-muted">
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                   {faq.answer}
                 </p>
               </div>
@@ -259,11 +262,11 @@ export default async function FreeToolPage({
 
         <section
           aria-labelledby="related-resources-heading"
-          className="rounded-2xl border border-teal-border bg-teal-surface/55 p-6"
+          className="rounded-2xl border border-white/[0.08] bg-surface/55 p-6"
         >
           <h2
             id="related-resources-heading"
-            className="text-base font-bold text-ivory"
+            className="text-base font-semibold text-ink"
           >
             Continue Your AEO Audit
           </h2>
@@ -272,29 +275,29 @@ export default async function FreeToolPage({
               <Link
                 key={rel.slug}
                 href={`/tools/${rel.slug}`}
-                className="group rounded-xl border border-teal-border bg-teal-deep/80 p-4 transition hover:border-lime-core/50"
+                className="group rounded-xl border border-white/[0.08] bg-recessed p-4 transition hover:border-white/25"
               >
-                <div className="font-mono text-[11px] text-lime-bright">
+                <div className="font-mono text-[11px] text-ink-subtle">
                   {rel.badge}
                 </div>
-                <h3 className="mt-1.5 text-sm font-semibold text-ivory group-hover:text-lime-bright">
+                <h3 className="mt-1.5 text-sm font-medium text-ink group-hover:text-white">
                   {rel.name}
                 </h3>
-                <p className="mt-1 text-xs text-ivory-muted">{rel.tagline}</p>
+                <p className="mt-1 text-xs text-ink-muted">{rel.tagline}</p>
               </Link>
             ))}
             {relatedDoc ? (
               <Link
                 href={`/docs/${relatedDoc.slug}`}
-                className="group rounded-xl border border-teal-border bg-teal-deep/80 p-4 transition hover:border-lime-core/50"
+                className="group rounded-xl border border-white/[0.08] bg-recessed p-4 transition hover:border-white/25"
               >
-                <div className="font-mono text-[11px] text-lime-bright">
+                <div className="font-mono text-[11px] text-ink-subtle">
                   Documentation
                 </div>
-                <h3 className="mt-1.5 text-sm font-semibold text-ivory group-hover:text-lime-bright">
+                <h3 className="mt-1.5 text-sm font-medium text-ink group-hover:text-white">
                   {relatedDoc.title}
                 </h3>
-                <p className="mt-1 inline-flex items-center gap-1 text-xs text-lime-bright">
+                <p className="mt-1 inline-flex items-center gap-1 text-xs text-ink-muted group-hover:text-ink">
                   Read guide <ArrowRight className="h-3 w-3" />
                 </p>
               </Link>
@@ -302,6 +305,8 @@ export default async function FreeToolPage({
           </div>
         </section>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

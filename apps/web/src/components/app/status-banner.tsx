@@ -28,27 +28,27 @@ const VARIANT_STYLES: Record<
 > = {
   success: {
     container:
-      "border-lime-core/40 bg-lime-core/10 text-lime-bright",
-    iconColor: "text-lime-bright",
+      "border-signal-emerald/30 bg-signal-emerald/[0.07] text-ink",
+    iconColor: "text-signal-emerald",
     role: "status",
     live: "polite",
   },
   error: {
-    container: "border-red-500/40 bg-red-500/10 text-red-200",
-    iconColor: "text-red-400",
+    container: "border-signal-red/35 bg-signal-red/[0.08] text-red-200",
+    iconColor: "text-signal-red",
     role: "alert",
     live: "assertive",
   },
   warning: {
     container:
-      "border-beak-amber/40 bg-beak-amber/10 text-amber-200",
-    iconColor: "text-beak-amber",
+      "border-signal-amber/35 bg-signal-amber/[0.08] text-amber-200",
+    iconColor: "text-signal-amber",
     role: "status",
     live: "polite",
   },
   info: {
-    container: "border-teal-border bg-teal-elevated/80 text-ivory",
-    iconColor: "text-lime-core",
+    container: "border-white/[0.1] bg-surface text-ink",
+    iconColor: "text-ink-muted",
     role: "status",
     live: "polite",
   },
@@ -99,7 +99,7 @@ export function StatusBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notification"
-          className="shrink-0 rounded-md p-1 opacity-75 transition hover:bg-teal-deep/40 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-core/70"
+          className="shrink-0 rounded-md p-1 opacity-70 transition hover:bg-white/[0.08] hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
