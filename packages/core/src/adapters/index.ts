@@ -4,6 +4,7 @@ import { perplexityVisibilityAdapter } from "./perplexity.js";
 import { anthropicVisibilityAdapter } from "./anthropic.js";
 import {
   googleAioDataForSeoAdapter,
+  googleFirecrawlSearchAdapter,
   googleSerperAdapter,
 } from "./google-aio.js";
 
@@ -27,6 +28,10 @@ export function getAdaptersForEngine(
     case "claude":
       return [anthropicVisibilityAdapter];
     case "google_aio":
-      return [googleAioDataForSeoAdapter, googleSerperAdapter];
+      return [
+        googleAioDataForSeoAdapter,
+        googleSerperAdapter,
+        googleFirecrawlSearchAdapter,
+      ];
   }
 }

@@ -252,3 +252,101 @@ export const googleSerperAdapter: VisibilityProbeAdapter = {
     });
   },
 };
+
+interface FirecrawlSearchItem {
+  url?: string;
+  title?: string;
+  description?: string;
+  snippet?: string;
+}
+
+interface FirecrawlSearchPayload {
+  success?: boolean;
+  error?: string;
+  data?:
+    | FirecrawlSearchItem[]
+    | {
+        web?: FirecrawlSearchItem[];
+        news?: FirecrawlSearchItem[];
+      };
+}
+
+/** Extracts text snippets and deduplicated citations from a Firecrawl v2/v1 search payload. */
+export function parseFirecrawlSearchPayload(payload: FirecrawlSearchPayload): {
+  text: string;
+  citations: ProbeCitation[];
+} {
+  const rawItems = Array.isArray(payload.data)
+    ? payload.data
+    : [...(payload.data?.web ?? []), ...(payload.data?.news ?? [])];
+
+  const textParts: string[] = [];
+  const citations: ProbeCitation[] = [];
+  const seenUrls = new Set<string>();
+
+  for (const item of rawItems) {
+    if (citations.length >= 10) break;
+    const summary = item.description ?? item.snippet;
+    if (item.url && !seenUrls.has(item.url)) {
+      seenUrls.add(item.url);
+      citations.push({
+        url: item.url,
+        title: item.title,
+        snippet: summary,
+      });
+    }
+    if (item.title || summary) {
+      textParts.push(`${item.title ?? ""} — ${summary ?? ""}`.trim());
+    }
+  }
+
+  return { text: textParts.join("\n"), citations };
+}
+
+export const googleFirecrawlSearchAdapter: VisibilityProbeAdapter = {
+  engine: "google_aio",
+  requiredProvider: "firecrawl",
+
+  async probe(input) {
+    const started = Date.now();
+    const res = await fetch("https://api.firecrawl.dev/v2/search", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${input.apiKey.trim()}`,
+      },
+      // Omit scrapeOptions so each 10-result search uses only 2 base credits (~$0.0076 / 800 microcents).
+      body: JSON.stringify({ query: input.prompt, limit: 10 }),
+      signal: AbortSignal.timeout(30_000),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => res.statusText);
+      throw new Error(
+        `Firecrawl Search error (${res.status}): ${sanitizeUpstreamError(errText)}`
+      );
+    }
+
+    const data = (await res.json()) as FirecrawlSearchPayload;
+    if (data.success === false) {
+      throw new Error(
+        `Firecrawl Search error: ${sanitizeUpstreamError(data.error ?? "Search failed")}`
+      );
+    }
+
+    const parsed = parseFirecrawlSearchPayload(data);
+
+    return analyzeProbeAnswer({
+      engine: "google_aio",
+      modelUsed: "google-serp-firecrawl",
+      rawAnswer: parsed.text,
+      citations: parsed.citations,
+      brandName: input.brandName,
+      brandDomain: input.brandDomain,
+      brandAliases: input.brandAliases,
+      competitors: input.competitors,
+      latencyMs: Date.now() - started,
+      costMicrocents: 800,
+    });
+  },
+};

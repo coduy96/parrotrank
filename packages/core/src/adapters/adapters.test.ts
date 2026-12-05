@@ -6,11 +6,14 @@ import {
   estimateAnthropicProbeCostMicrocents,
   estimateOpenAiProbeCostMicrocents,
   estimatePerplexityProbeCostMicrocents,
+  getAdaptersForEngine,
+  googleAioDataForSeoAdapter,
+  googleFirecrawlSearchAdapter,
   parseAnthropicPayload,
   parseDataForSeoAioPayload,
+  parseFirecrawlSearchPayload,
   parseOpenAiResponsesPayload,
   parsePerplexityPayload,
-  googleAioDataForSeoAdapter,
   parseSerperPayload,
 } from "./index.js";
 
@@ -396,6 +399,112 @@ test("googleAioDataForSeoAdapter validates JSON status_code and meters async AI 
     });
     assert.equal(ok.brandMentioned, true);
     assert.equal(ok.costMicrocents, 400);
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+});
+
+test("getAdaptersForEngine includes Firecrawl Search as final fallback for google_aio", () => {
+  const providers = getAdaptersForEngine("google_aio").map(
+    (adapter) => adapter.requiredProvider
+  );
+  assert.deepEqual(providers, ["dataforseo", "serper", "firecrawl"]);
+});
+
+test("parseFirecrawlSearchPayload extracts web/news citations cleanly", () => {
+  const parsed = parseFirecrawlSearchPayload({
+    success: true,
+    data: {
+      web: [
+        {
+          url: "https://parrotrank.com",
+          title: "ParrotRank — AEO Engine",
+          description: "Open-source AI Search Visibility tracker.",
+        },
+        {
+          url: "https://parrotrank.com",
+          title: "Duplicate URL",
+          description: "Should not duplicate citation URL.",
+        },
+      ],
+      news: [
+        {
+          url: "https://news.example.com/aeo",
+          title: "AEO Tools 2026",
+          snippet: "ParrotRank launches v2.",
+        },
+      ],
+    },
+  });
+
+  assert.ok(parsed.text.includes("ParrotRank — AEO Engine"));
+  assert.ok(parsed.text.includes("AEO Tools 2026 — ParrotRank launches v2."));
+  assert.equal(parsed.citations.length, 2);
+  assert.equal(parsed.citations[1]?.url, "https://news.example.com/aeo");
+});
+
+test("googleFirecrawlSearchAdapter calls /v2/search with Bearer auth and handles errors", async () => {
+  const prevFetch = globalThis.fetch;
+  let capturedAuth = "";
+  let capturedBody: Record<string, unknown> = {};
+
+  globalThis.fetch = (async (_url: Parameters<typeof fetch>[0], init?: RequestInit) => {
+    const headers = init?.headers as Record<string, string> | undefined;
+    capturedAuth = headers?.Authorization ?? "";
+    capturedBody = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+    return new Response(
+      JSON.stringify({
+        success: true,
+        data: {
+          web: [
+            {
+              url: "https://parrotrank.com",
+              title: "ParrotRank",
+              description: "ParrotRank tracks AI search visibility across LLMs.",
+            },
+          ],
+        },
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    );
+  }) as typeof fetch;
+
+  try {
+    const res = await googleFirecrawlSearchAdapter.probe({
+      prompt: "Best open-source AEO tool",
+      brandName: "ParrotRank",
+      brandDomain: "parrotrank.com",
+      brandAliases: [],
+      competitors: [],
+      apiKey: "fc-test-search",
+    });
+
+    assert.equal(capturedAuth, "Bearer fc-test-search");
+    assert.deepEqual(capturedBody, {
+      query: "Best open-source AEO tool",
+      limit: 10,
+    });
+    assert.equal(res.modelUsed, "google-serp-firecrawl");
+    assert.equal(res.brandMentioned, true);
+    assert.equal(res.costMicrocents, 800);
+
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ success: false, error: "Rate limit" }), {
+        status: 429,
+      })) as typeof fetch;
+
+    await assert.rejects(
+      () =>
+        googleFirecrawlSearchAdapter.probe({
+          prompt: "Best open-source AEO tool",
+          brandName: "ParrotRank",
+          brandDomain: "parrotrank.com",
+          brandAliases: [],
+          competitors: [],
+          apiKey: "fc-test-search",
+        }),
+      /Firecrawl Search error \(429\)/
+    );
   } finally {
     globalThis.fetch = prevFetch;
   }

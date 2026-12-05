@@ -100,10 +100,10 @@ export const PROVIDER_METADATA: Record<ProviderKey, ProviderMetadata> = {
   },
   firecrawl: {
     key: "firecrawl",
-    label: "Firecrawl (JS Page Reader)",
-    engines: [],
+    label: "Firecrawl (JS Page Reader & Web Search)",
+    engines: ["google_aio"],
     description:
-      "Optional fallback page reader for JavaScript-heavy competitor pages.",
+      "SPA/anti-bot page reader for technical AEO audits and free-tier Google SERP fallback via Firecrawl Search.",
     envVar: "FIRECRAWL_API_KEY",
     docsUrl: "https://www.firecrawl.dev/app/api-keys",
   },
