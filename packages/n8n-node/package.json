@@ -5,13 +5,20 @@
   "homepage": "https://parrotrank.com/docs/n8n",
   "repository": {
     "type": "git",
-    "url": "https://github.com/coduy96/parrotrank.git",
+    "url": "git+https://github.com/coduy96/parrotrank.git",
     "directory": "packages/n8n-node"
   },
   "bugs": {
     "url": "https://github.com/coduy96/parrotrank/issues"
   },
-  "keywords": ["n8n-community-node-package", "aeo", "geo", "seo", "ai-agents", "parrotrank"],
+  "keywords": [
+    "n8n-community-node-package",
+    "aeo",
+    "geo",
+    "seo",
+    "ai-agents",
+    "parrotrank"
+  ],
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",
@@ -25,7 +32,11 @@
       "dist/nodes/ParrotRank/ParrotRankTrigger.node.js"
     ]
   },
-  "files": ["dist", "templates", "README.md"],
+  "files": [
+    "dist",
+    "templates",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",

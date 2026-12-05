@@ -5,13 +5,21 @@
   "homepage": "https://parrotrank.com/docs/edge",
   "repository": {
     "type": "git",
-    "url": "https://github.com/coduy96/parrotrank.git",
+    "url": "git+https://github.com/coduy96/parrotrank.git",
     "directory": "packages/edge"
   },
   "bugs": {
     "url": "https://github.com/coduy96/parrotrank/issues"
   },
-  "keywords": ["parrotrank", "llms-txt", "aeo", "geo", "ai-bot-analytics", "nextjs-middleware", "cloudflare-workers"],
+  "keywords": [
+    "parrotrank",
+    "llms-txt",
+    "aeo",
+    "geo",
+    "ai-bot-analytics",
+    "nextjs-middleware",
+    "cloudflare-workers"
+  ],
   "type": "module",
   "license": "MIT",
   "publishConfig": {
@@ -24,7 +32,10 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",

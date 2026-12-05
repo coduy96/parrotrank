@@ -5,19 +5,33 @@
   "homepage": "https://parrotrank.com/docs/cli",
   "repository": {
     "type": "git",
-    "url": "https://github.com/coduy96/parrotrank.git",
+    "url": "git+https://github.com/coduy96/parrotrank.git",
     "directory": "packages/cli"
   },
   "bugs": {
     "url": "https://github.com/coduy96/parrotrank/issues"
   },
-  "keywords": ["parrotrank", "aeo", "geo", "seo", "ai-search", "llms-txt", "mcp", "cli", "openclaw", "claude-code"],
+  "keywords": [
+    "parrotrank",
+    "aeo",
+    "geo",
+    "seo",
+    "ai-search",
+    "llms-txt",
+    "mcp",
+    "cli",
+    "openclaw",
+    "claude-code"
+  ],
   "type": "module",
   "license": "MIT",
   "bin": {
-    "parrotrank": "./dist/index.js"
+    "parrotrank": "dist/index.js"
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
