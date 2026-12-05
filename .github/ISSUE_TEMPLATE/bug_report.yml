@@ -1,0 +1,38 @@
+name: Bug Report
+description: File a bug report for ParrotRank (self-hosted, cloud, MCP, CLI, or n8n node)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected Surface
+      options:
+        - Web Dashboard / Landing (apps/web)
+        - REST API / OAuth / MCP (apps/api)
+        - Worker / AI Adapters (apps/worker / packages/core)
+        - CLI (packages/cli)
+        - Edge Middleware (packages/edge)
+        - n8n Node (packages/n8n-node)
+        - Docker / Self-Hosting
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. ...
+        2. ...
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Self-hosted Docker / Cloud, Node version, OS"

@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest an AI search engine adapter, agent integration, or capability
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Opportunity
+      description: What workflow or AI visibility need does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the API, UI, MCP tool, or CLI flag you'd like to see.
+    validations:
+      required: true

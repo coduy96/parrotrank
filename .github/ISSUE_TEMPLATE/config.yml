@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live Platform & Free AEO Tools
+    url: https://parrotrank.com/tools
+    about: Try ParrotRank's 5 free no-signup AEO tools or Instant Free AEO Audit
+  - name: Documentation & Agent Guides
+    url: https://parrotrank.com/docs
+    about: Read setup guides for Docker, MCP, CLI, Edge Middleware, and n8n
+  - name: Security Vulnerability Report
+    url: https://github.com/coduy96/parrotrank/blob/main/SECURITY.md
+    about: Please report security issues privately via support@parrotrank.com
