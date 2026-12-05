@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { PolarEmbedCheckout } from "@polar-sh/checkout/embed";
@@ -27,18 +27,27 @@ const TIER_SUMMARIES: Record<"starter" | "growth" | "agency", string> = {
 interface CloudPricingGridProps {
   showRoleSelector?: boolean;
   defaultInterval?: BillingInterval;
+  defaultIcpSegment?: IcpSegment;
   onCheckoutSlugStart?: (slug: string) => void;
 }
 
 export function CloudPricingGrid({
   showRoleSelector = false,
   defaultInterval = "year",
+  defaultIcpSegment = "saas_founder",
 }: CloudPricingGridProps) {
   const router = useRouter();
   const [interval, setInterval] = useState<BillingInterval>(defaultInterval);
-  const [icpSegment, setIcpSegment] = useState<IcpSegment>("saas_founder");
+  const [icpSegment, setIcpSegment] = useState<IcpSegment>(defaultIcpSegment);
+  const [hasCustomizedRole, setHasCustomizedRole] = useState(false);
   const [busySlug, setBusySlug] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!hasCustomizedRole) {
+      setIcpSegment(defaultIcpSegment);
+    }
+  }, [defaultIcpSegment, hasCustomizedRole]);
 
   const cloudTiers = [PLAN_LIMITS.starter, PLAN_LIMITS.growth, PLAN_LIMITS.agency];
 
@@ -136,7 +145,10 @@ export function CloudPricingGrid({
               id="pricing-icp-role"
               aria-label="Your role"
               value={icpSegment}
-              onChange={(e) => setIcpSegment(e.target.value as IcpSegment)}
+              onChange={(e) => {
+                setHasCustomizedRole(true);
+                setIcpSegment(e.target.value as IcpSegment);
+              }}
               className="rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-xs font-medium text-ink outline-none transition hover:border-white/20 focus:border-primary/60"
             >
               <option value="saas_founder">Role: SaaS Founder</option>

@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Settings,
   Sparkles,
+  Terminal,
   X,
 } from "lucide-react";
 import {
@@ -25,6 +26,7 @@ import {
   type ProjectRecord,
   type WorkspaceSummary,
 } from "@/lib/api";
+import { AGENT_INTEGRATIONS } from "@/lib/agents-content";
 import { API_URL, authClient } from "@/lib/auth-client";
 import {
   formatPlanLabel,
@@ -74,6 +76,11 @@ export default function DashboardPage() {
   const [sweepingId, setSweepingId] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [sweepStatus, setSweepStatus] = useState<string | null>(null);
+  const [setupTab, setSetupTab] = useState<"classic" | "agentic">("classic");
+  const [agenticModeRequested, setAgenticModeRequested] = useState(false);
+  const [setupOverrideOpen, setSetupOverrideOpen] = useState<boolean | null>(
+    null
+  );
 
   const loadDashboard = useCallback(
     async (options?: { silent?: boolean }) => {
@@ -118,6 +125,19 @@ export default function DashboardPage() {
   useEffect(() => {
     void loadDashboard();
   }, [loadDashboard]);
+
+  useEffect(() => {
+    const modeParam = new URLSearchParams(window.location.search).get("mode");
+    if (modeParam === "agentic") {
+      setSetupTab("agentic");
+      setAgenticModeRequested(true);
+      setSetupOverrideOpen(true);
+    } else if (modeParam === "classic") {
+      setSetupTab("classic");
+      setAgenticModeRequested(false);
+      setSetupOverrideOpen(true);
+    }
+  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -220,6 +240,14 @@ export default function DashboardPage() {
 
   const isFreePlan = isFreeCloudWorkspace(mode, workspace?.billing);
   const isInactivePlan = isInactiveCloudSubscription(mode, workspace?.billing);
+  const setupExpanded =
+    setupOverrideOpen ?? (projects.length === 0 || agenticModeRequested);
+  const normalizedApiUrl = API_URL.replace(/\/+$/, "");
+  const mcpAddCommand = `claude mcp add --transport http parrotrank ${normalizedApiUrl}/mcp`;
+  const cliAuthCommand =
+    normalizedApiUrl === "https://parrotrank.com"
+      ? "npm install -g parrotrank && parrotrank auth login"
+      : `npm install -g parrotrank && parrotrank auth login --api-url ${normalizedApiUrl}`;
 
   const planSummaryCard = loading ? (
     <WorkspaceBadgeSkeleton />
@@ -579,6 +607,162 @@ export default function DashboardPage() {
               </span>
             </div>
           </form>
+
+          {!loading ? (
+            <section
+              aria-label="Setup mode helper"
+              className="mt-6 min-w-0 rounded-xl border border-white/[0.08] bg-surface/65 p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-subtle">
+                    Setup Mode
+                  </span>
+                  <div
+                    role="tablist"
+                    aria-label="Onboarding setup mode"
+                    className="inline-flex rounded-lg border border-white/[0.08] bg-recessed p-0.5"
+                  >
+                    <button
+                      id="setup-tab-classic"
+                      type="button"
+                      role="tab"
+                      aria-selected={setupTab === "classic"}
+                      aria-controls="setup-panel-classic"
+                      onClick={() => {
+                        setSetupTab("classic");
+                        setSetupOverrideOpen(true);
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                        setupTab === "classic"
+                          ? "bg-primary/15 text-primary"
+                          : "text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      <Globe className="h-3 w-3" aria-hidden="true" />
+                      Classic Web Setup
+                    </button>
+                    <button
+                      id="setup-tab-agentic"
+                      type="button"
+                      role="tab"
+                      aria-selected={setupTab === "agentic"}
+                      aria-controls="setup-panel-agentic"
+                      onClick={() => {
+                        setSetupTab("agentic");
+                        setSetupOverrideOpen(true);
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                        setupTab === "agentic"
+                          ? "bg-primary/15 text-primary"
+                          : "text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      <Terminal className="h-3 w-3" aria-hidden="true" />
+                      Agentic Setup
+                    </button>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSetupOverrideOpen(!setupExpanded)}
+                  aria-expanded={setupExpanded}
+                  className="rounded-md border border-white/[0.08] bg-recessed px-2.5 py-1 font-mono text-[11px] text-ink-muted transition hover:border-white/20 hover:text-ink"
+                >
+                  {setupExpanded ? "Collapse" : "Show guide"}
+                </button>
+              </div>
+
+              {setupExpanded ? (
+                setupTab === "classic" ? (
+                  <div
+                    id="setup-panel-classic"
+                    role="tabpanel"
+                    aria-labelledby="setup-tab-classic"
+                    className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[0.07] bg-recessed px-4 py-3"
+                  >
+                    <p className="text-xs leading-relaxed text-ink-muted">
+                      <span className="font-medium text-ink">
+                        Classic Web Setup:
+                      </span>{" "}
+                      Add a domain above, run Technical AEO Audit &amp; daily
+                      sweeps visually, and review queued comparison page PRs
+                      directly inside each project dashboard.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => nameInputRef.current?.focus()}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.1] bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:border-primary/40 hover:text-primary"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      Focus domain form
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    id="setup-panel-agentic"
+                    role="tabpanel"
+                    aria-labelledby="setup-tab-agentic"
+                    className="mt-3.5 space-y-3 rounded-lg border border-white/[0.07] bg-recessed p-4"
+                  >
+                    <p className="text-xs leading-relaxed text-ink-muted">
+                      Connect Claude Code, ChatGPT, Cursor, OpenClaw, Codex, or
+                      n8n via OAuth 2.1 PKCE (<code className="font-mono text-ink">chmod 600</code> local token store — raw keys never enter LLM context). Any generated PR pauses here in{" "}
+                      <code className="font-mono text-ink">/app</code> for human approval.
+                    </p>
+                    <div className="grid gap-2.5 lg:grid-cols-2">
+                      <div className="min-w-0 rounded-lg border border-white/[0.08] bg-canvas p-3">
+                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
+                            Remote Streamable HTTP MCP
+                          </span>
+                          <CopyButton
+                            text={mcpAddCommand}
+                            label="Copy"
+                            copiedLabel="Copied"
+                            ariaLabel="Copy Remote MCP add command"
+                            size="xs"
+                          />
+                        </div>
+                        <code className="block max-w-full overflow-x-auto whitespace-nowrap font-mono text-[11px] text-ink">
+                          {mcpAddCommand}
+                        </code>
+                      </div>
+                      <div className="min-w-0 rounded-lg border border-white/[0.08] bg-canvas p-3">
+                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
+                            npm CLI + SKILL.md (OAuth PKCE)
+                          </span>
+                          <CopyButton
+                            text={cliAuthCommand}
+                            label="Copy"
+                            copiedLabel="Copied"
+                            ariaLabel="Copy ParrotRank CLI login command"
+                            size="xs"
+                          />
+                        </div>
+                        <code className="block max-w-full overflow-x-auto whitespace-nowrap font-mono text-[11px] text-ink">
+                          {cliAuthCommand}
+                        </code>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
+                      <span className="font-mono text-ink-subtle">Guides:</span>
+                      {AGENT_INTEGRATIONS.map((agent) => (
+                        <Link
+                          key={agent.slug}
+                          href={`/agents/${agent.slug}`}
+                          className="rounded-md border border-white/[0.08] bg-surface px-2.5 py-1 text-ink-muted transition hover:border-primary/40 hover:text-primary"
+                        >
+                          {agent.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )
+              ) : null}
+            </section>
+          ) : null}
 
           <section aria-label="Tracked projects" className="mt-8 space-y-4">
             {loading ? (

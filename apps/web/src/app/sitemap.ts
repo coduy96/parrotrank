@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { AGENT_INTEGRATIONS } from "@/lib/agents-content";
 import { DOC_PAGES } from "@/lib/docs-content";
 import { FREE_TOOLS } from "@/lib/free-tools";
 import { COMPARISONS } from "@/lib/comparisons";
@@ -58,6 +59,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(`${doc.updatedAt}T00:00:00.000Z`),
       changeFrequency: "weekly" as const,
       priority: 0.8,
+    })),
+    {
+      url: `${base}/agents`,
+      lastModified: new Date("2026-12-05T00:00:00.000Z"),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    ...AGENT_INTEGRATIONS.map((agent) => ({
+      url: `${base}/agents/${agent.slug}`,
+      lastModified: new Date(`${agent.updatedAt}T00:00:00.000Z`),
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
     })),
     ...COMPARISONS.map((cmp) => ({
       url: `${base}/vs/${cmp.slug}`,

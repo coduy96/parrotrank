@@ -1,3 +1,4 @@
+import { AGENT_INTEGRATIONS } from "@/lib/agents-content";
 import { DOC_PAGES } from "@/lib/docs-content";
 import { FREE_TOOLS } from "@/lib/free-tools";
 import { COMPARISONS } from "@/lib/comparisons";
@@ -26,9 +27,17 @@ export function GET() {
     `- [Pricing & Plans](${base}/pricing): Compare Open-Source Self-Host ($0 BYOK) vs. ParrotRank Cloud tiers, Burst Credit Packs, and ParrotRank-as-a-Service.`,
     `- [Documentation Hub](${base}/docs): Complete guides for Docker self-hosting, CLI, Remote MCP, @parrotrank/edge, n8n, and REST API v1.`,
     `- [Free AEO Tools Directory](${base}/tools): 5 no-signup AEO diagnostic and generation tools.`,
+    `- [AI Agent Integrations Directory](${base}/agents): 15 verified MCP, CLI, SKILL.md, n8n, and CI/CD integrations.`,
     `- [Complete AI Context (llms-full.txt)](${base}/llms-full.txt): Full product facts, tools, comparisons, and documentation in one Markdown file.`,
     `- [Docs Index (docs/llms.txt)](${base}/docs/llms.txt): Documentation-focused llms.txt index.`,
     `- [XML Sitemap](${base}/sitemap.xml): Full list of canonical public URLs.`,
+    "",
+    "## AI Agent Integrations (15 Platforms)",
+    `- [All 15 AI Agent Integrations](${base}/agents): Browse Chat & Cloud Agents, Coding IDEs, Personal CLI Agents, and CI/CD workflows.`,
+    ...AGENT_INTEGRATIONS.map(
+      (agent) =>
+        `- [${agent.name} (${agent.badge})](${base}/agents/${agent.slug}): ${agent.shortDescription}`
+    ),
     "",
     "## Free AEO Tools (No Signup)",
     ...FREE_TOOLS.map(

@@ -7,7 +7,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           {/* Brand & Machine-Readable AEO Signals */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-4">
             <Link href="/" aria-label="ParrotRank home" className="inline-block">
               <BrandLogo size="sm" />
             </Link>
@@ -56,6 +56,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/agents" className="transition hover:text-ink">
+                  15 AI Agents
+                </Link>
+              </li>
+              <li>
                 <Link href="/app" className="transition hover:text-ink">
                   Dashboard
                 </Link>
@@ -63,6 +68,57 @@ export function SiteFooter() {
               <li>
                 <Link href="/auth" className="transition hover:text-ink">
                   Sign in
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* AI Agents */}
+          <div className="lg:col-span-2">
+            <h2 className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-subtle">
+              AI Agents
+            </h2>
+            <ul className="mt-3.5 space-y-2.5 text-xs text-ink-muted">
+              <li>
+                <Link href="/agents" className="transition hover:text-ink">
+                  All 15 Integrations
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/agents/claude-code"
+                  className="transition hover:text-ink"
+                >
+                  Claude Code
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/agents/chatgpt"
+                  className="transition hover:text-ink"
+                >
+                  ChatGPT
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/agents/cursor"
+                  className="transition hover:text-ink"
+                >
+                  Cursor
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/agents/openclaw"
+                  className="transition hover:text-ink"
+                >
+                  OpenClaw
+                </Link>
+              </li>
+              <li>
+                <Link href="/agents/n8n" className="transition hover:text-ink">
+                  n8n Node
                 </Link>
               </li>
             </ul>
@@ -108,7 +164,7 @@ export function SiteFooter() {
           </div>
 
           {/* Comparisons */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <h2 className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-subtle">
               Compare Alternatives
             </h2>

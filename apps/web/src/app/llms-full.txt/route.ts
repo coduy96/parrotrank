@@ -1,3 +1,4 @@
+import { AGENT_INTEGRATIONS } from "@/lib/agents-content";
 import { DOC_PAGES } from "@/lib/docs-content";
 import { FREE_TOOLS } from "@/lib/free-tools";
 import { COMPARISONS } from "@/lib/comparisons";
@@ -16,6 +17,7 @@ export function GET() {
 - Homepage & Free Scan: ${base}/
 - Pricing & Cloud Plans: ${base}/pricing
 - Free AEO Tools Hub: ${base}/tools
+- AI Agent Integrations Hub: ${base}/agents
 - Documentation Hub: ${base}/docs
 - AI Context Index: ${base}/llms.txt
 - Docs AI Context Index: ${base}/docs/llms.txt
@@ -38,6 +40,10 @@ export function GET() {
 - **Launch Promotion**: Auto-coupon \`LAUNCH20\` applies 20% off the first month on Cloud plans
 - **Burst Credit Packs**: $25 (25 credits) / $75 (90 credits), non-expiring on-demand packs
 - **ParrotRank-as-a-Service**: $499+/mo embedded AEO monitoring & hosted \`/llms.txt\` infrastructure`,
+    `## AI Agent Integrations (${AGENT_INTEGRATIONS.length} Platforms)\n\nDirectory: ${base}/agents\n\n${AGENT_INTEGRATIONS.map(
+      (agent) =>
+        `### ${agent.headline}\n- URL: ${base}/agents/${agent.slug}\n- Category: ${agent.category}\n- Badge: ${agent.badge} (${agent.connectionMethod.toUpperCase()})\n- Quick Answer: ${agent.quickAnswer}\n- Docs: ${base}${agent.docsHref}\n- Safety: ${agent.safetyNote}\n\n\`\`\`\n${agent.setupSnippet}\n\`\`\``
+    ).join("\n\n")}`,
     `## Free AEO Tools (No Signup Required)\n\n${FREE_TOOLS.map(
       (t) =>
         `### ${t.name}\n- URL: ${base}/tools/${t.slug}\n- Summary: ${t.quickAnswer}\n- Details: ${t.description}`
