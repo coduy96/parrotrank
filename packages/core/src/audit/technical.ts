@@ -4,7 +4,10 @@ import {
   SafeFetchError,
   safePublicFetch,
 } from "../security/safe-fetch.js";
-import { escapeJsonLd } from "../security/url-safety.js";
+import {
+  escapeJsonLd,
+  sanitizeUpstreamError,
+} from "../security/url-safety.js";
 
 export interface TechnicalCheckResult {
   key: string;
@@ -27,6 +30,7 @@ export interface TechnicalAuditReport {
   suggestedPatches: TechnicalAuditPatch[];
   discoveredJsonLdTypes: string[];
   blockedAiBots: string[];
+  usedFirecrawl?: boolean;
 }
 
 export interface SiteProbeSnapshot {
@@ -306,9 +310,81 @@ export function evaluateSiteSnapshot(
   };
 }
 
+const FIRECRAWL_SCRAPE_URL = "https://api.firecrawl.dev/v1/scrape";
+export const FIRECRAWL_SCRAPE_COST_MICROCENTS = 400; // ~$0.0038/page on Firecrawl Hobby ($19 / 5,000 credits)
+
+export function needsFirecrawlFallback(homepage: {
+  ok: boolean;
+  html: string;
+}): boolean {
+  if (!homepage.ok || homepage.html.trim().length === 0) {
+    return true;
+  }
+  const hasTitle = /<title[^>]*>[\s\S]*?\S[\s\S]*?<\/title>/i.test(
+    homepage.html
+  );
+  const hasMetaDesc =
+    /<meta[^>]+name\s*=\s*["']description["'][^>]*content\s*=\s*["'][^"']+["']|<meta[^>]+content\s*=\s*["'][^"']+["'][^>]*name\s*=\s*["']description["']/i.test(
+      homepage.html
+    );
+  const hasJsonLd = extractJsonLdTypes(homepage.html).length > 0;
+  return (!hasTitle || !hasMetaDesc) && !hasJsonLd;
+}
+
+export async function scrapeHomepageWithFirecrawl(
+  url: string,
+  apiKey: string
+): Promise<{ html: string | null; creditConsumed: boolean }> {
+  const cleanKey = apiKey.trim();
+  if (!cleanKey) {
+    return { html: null, creditConsumed: false };
+  }
+  try {
+    const res = await fetch(FIRECRAWL_SCRAPE_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${cleanKey}`,
+      },
+      body: JSON.stringify({
+        url,
+        formats: ["html"],
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => res.statusText);
+      console.warn(
+        `[parrotrank/audit] Firecrawl scrape failed (${res.status}): ${sanitizeUpstreamError(errText)}`
+      );
+      return { html: null, creditConsumed: false };
+    }
+
+    const payload = (await res.json()) as {
+      success?: boolean;
+      data?: { html?: string; rawHtml?: string };
+    };
+    if (payload.success === false) {
+      return { html: null, creditConsumed: false };
+    }
+    const html = payload.data?.html ?? payload.data?.rawHtml ?? "";
+    if (html.trim().length === 0) {
+      return { html: null, creditConsumed: false };
+    }
+    return { html, creditConsumed: true };
+  } catch (err) {
+    console.warn(
+      `[parrotrank/audit] Firecrawl scrape error: ${sanitizeUpstreamError(err)}`
+    );
+    return { html: null, creditConsumed: false };
+  }
+}
+
 export async function runTechnicalAeoAudit(input: {
   domain: string;
   brandName: string;
+  firecrawlApiKey?: string | null;
 }): Promise<TechnicalAuditReport> {
   const cleanDomain = input.domain
     .trim()
@@ -334,17 +410,44 @@ export async function runTechnicalAeoAudit(input: {
       fetchPublicText(`${base}/sitemap.xml`),
     ]);
 
-  return evaluateSiteSnapshot({
+  let resolvedHomepage = {
+    ok: homepage.ok,
+    status: homepage.status,
+    html: homepage.body,
+  };
+  let usedFirecrawl = false;
+
+  const firecrawlKey = input.firecrawlApiKey?.trim();
+  if (
+    firecrawlKey &&
+    needsFirecrawlFallback({
+      ok: resolvedHomepage.ok,
+      html: resolvedHomepage.html,
+    })
+  ) {
+    const fallback = await scrapeHomepageWithFirecrawl(base, firecrawlKey);
+    if (fallback.html) {
+      resolvedHomepage = {
+        ok: true,
+        status: 200,
+        html: fallback.html,
+      };
+      usedFirecrawl = fallback.creditConsumed;
+    }
+  }
+
+  const report = evaluateSiteSnapshot({
     domain: cleanDomain,
     brandName: input.brandName,
     llmsTxt,
     llmsFullTxt,
     robotsTxt,
-    homepage: {
-      ok: homepage.ok,
-      status: homepage.status,
-      html: homepage.body,
-    },
+    homepage: resolvedHomepage,
     sitemapXml,
   });
+
+  return {
+    ...report,
+    usedFirecrawl,
+  };
 }

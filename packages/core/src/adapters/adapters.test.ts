@@ -10,6 +10,7 @@ import {
   parseDataForSeoAioPayload,
   parseOpenAiResponsesPayload,
   parsePerplexityPayload,
+  googleAioDataForSeoAdapter,
   parseSerperPayload,
 } from "./index.js";
 
@@ -270,5 +271,132 @@ test("anthropicVisibilityAdapter defaults to claude-haiku-5-5 with thinking disa
     if (prevModel !== undefined) {
       process.env.ANTHROPIC_PROBE_MODEL = prevModel;
     }
+  }
+});
+
+test("parseSerperPayload extracts answerBox answer/list and knowledgeGraph fields", () => {
+  const parsed = parseSerperPayload({
+    answerBox: {
+      title: "ParrotRank Overview",
+      answer: "Open-source AEO platform",
+      list: ["Daily visibility tracking", "Citation radar"],
+      link: "https://parrotrank.com",
+    },
+    knowledgeGraph: {
+      title: "ParrotRank",
+      description: "AI Search Visibility Engine",
+      website: "https://parrotrank.com/docs",
+    },
+    organic: [
+      {
+        title: "GitHub Repo",
+        link: "https://github.com/coduy96/parrotrank",
+        snippet: "AGPLv3 AEO engine",
+      },
+    ],
+  });
+
+  assert.ok(parsed.text.includes("Open-source AEO platform"));
+  assert.ok(parsed.text.includes("Daily visibility tracking; Citation radar"));
+  assert.ok(parsed.text.includes("ParrotRank — AI Search Visibility Engine"));
+  assert.equal(parsed.citations.length, 3);
+  assert.equal(parsed.citations[1]?.url, "https://parrotrank.com/docs");
+});
+
+test("googleAioDataForSeoAdapter validates JSON status_code and meters async AI overview cost", async () => {
+  const prevFetch = globalThis.fetch;
+
+  globalThis.fetch = (async () =>
+    new Response(
+      JSON.stringify({
+        status_code: 40200,
+        status_message: "Insufficient funds login:secret",
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    )) as typeof fetch;
+
+  try {
+    await assert.rejects(
+      () =>
+        googleAioDataForSeoAdapter.probe({
+          prompt: "Best AEO platform",
+          brandName: "ParrotRank",
+          brandDomain: "parrotrank.com",
+          brandAliases: [],
+          competitors: [],
+          apiKey: "user@example.com:secretpass",
+        }),
+      /DataForSEO API error \(40200\)/
+    );
+
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          status_code: 20000,
+          tasks: [
+            {
+              status_code: 40100,
+              status_message: "Task failed",
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      )) as typeof fetch;
+
+    await assert.rejects(
+      () =>
+        googleAioDataForSeoAdapter.probe({
+          prompt: "Best AEO platform",
+          brandName: "ParrotRank",
+          brandDomain: "parrotrank.com",
+          brandAliases: [],
+          competitors: [],
+          apiKey: "user@example.com:secretpass",
+        }),
+      /DataForSEO task error \(40100\)/
+    );
+
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          status_code: 20000,
+          tasks: [
+            {
+              status_code: 20000,
+              cost: 0.004,
+              result: [
+                {
+                  items: [
+                    {
+                      type: "ai_overview",
+                      markdown: "ParrotRank leads AI search visibility tracking.",
+                      references: [
+                        {
+                          url: "https://parrotrank.com",
+                          title: "ParrotRank",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      )) as typeof fetch;
+
+    const ok = await googleAioDataForSeoAdapter.probe({
+      prompt: "Best AEO platform",
+      brandName: "ParrotRank",
+      brandDomain: "parrotrank.com",
+      brandAliases: [],
+      competitors: [],
+      apiKey: "user@example.com:secretpass",
+    });
+    assert.equal(ok.brandMentioned, true);
+    assert.equal(ok.costMicrocents, 400);
+  } finally {
+    globalThis.fetch = prevFetch;
   }
 });

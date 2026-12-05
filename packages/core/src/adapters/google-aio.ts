@@ -3,7 +3,12 @@ import { sanitizeUpstreamError } from "../security/url-safety.js";
 import { analyzeProbeAnswer } from "./analyzer.js";
 
 interface DataForSeoPayload {
+  status_code?: number;
+  status_message?: string;
   tasks?: Array<{
+    status_code?: number;
+    status_message?: string;
+    cost?: number;
     result?: Array<{
       items?: Array<{
         type?: string;
@@ -23,7 +28,19 @@ interface DataForSeoPayload {
 }
 
 interface SerperPayload {
-  answerBox?: { snippet?: string; title?: string; link?: string };
+  answerBox?: {
+    snippet?: string;
+    answer?: string;
+    list?: string[];
+    title?: string;
+    link?: string;
+  };
+  knowledgeGraph?: {
+    title?: string;
+    type?: string;
+    description?: string;
+    website?: string;
+  };
   organic?: Array<{ title?: string; link?: string; snippet?: string }>;
 }
 
@@ -66,13 +83,39 @@ export function parseSerperPayload(payload: SerperPayload): {
   const textParts: string[] = [];
   const citations: ProbeCitation[] = [];
 
-  if (payload.answerBox?.snippet) {
-    textParts.push(payload.answerBox.snippet);
-    if (payload.answerBox.link) {
+  if (payload.answerBox) {
+    const { title, answer, snippet, list, link } = payload.answerBox;
+    const boxLines = [title, answer];
+    if (snippet && snippet !== answer) {
+      boxLines.push(snippet);
+    }
+    if (Array.isArray(list) && list.length > 0) {
+      boxLines.push(list.filter(Boolean).join("; "));
+    }
+    const cleanBox = boxLines.filter(Boolean).join(" — ").trim();
+    if (cleanBox) {
+      textParts.push(cleanBox);
+    }
+    if (link) {
       citations.push({
-        url: payload.answerBox.link,
-        title: payload.answerBox.title,
-        snippet: payload.answerBox.snippet,
+        url: link,
+        title,
+        snippet: snippet ?? answer ?? list?.join("; "),
+      });
+    }
+  }
+
+  if (payload.knowledgeGraph) {
+    const { title, description, website } = payload.knowledgeGraph;
+    const kgSummary = [title, description].filter(Boolean).join(" — ").trim();
+    if (kgSummary) {
+      textParts.push(kgSummary);
+    }
+    if (website) {
+      citations.push({
+        url: website,
+        title,
+        snippet: description,
       });
     }
   }
@@ -129,7 +172,30 @@ export const googleAioDataForSeoAdapter: VisibilityProbeAdapter = {
     }
 
     const data = (await res.json()) as DataForSeoPayload;
+    if (typeof data.status_code === "number" && data.status_code !== 20000) {
+      throw new Error(
+        `DataForSEO API error (${data.status_code}): ${sanitizeUpstreamError(data.status_message ?? "Request rejected")}`
+      );
+    }
+    const firstTask = data.tasks?.[0];
+    if (
+      firstTask &&
+      typeof firstTask.status_code === "number" &&
+      firstTask.status_code !== 20000
+    ) {
+      throw new Error(
+        `DataForSEO task error (${firstTask.status_code}): ${sanitizeUpstreamError(firstTask.status_message ?? "Task rejected")}`
+      );
+    }
+
     const parsed = parseDataForSeoAioPayload(data);
+    const taskCostUsd = firstTask?.cost;
+    const costMicrocents =
+      typeof taskCostUsd === "number" &&
+      Number.isFinite(taskCostUsd) &&
+      taskCostUsd > 0
+        ? Math.max(1, Math.round(taskCostUsd * 100_000))
+        : 400;
 
     return analyzeProbeAnswer({
       engine: "google_aio",
@@ -141,7 +207,7 @@ export const googleAioDataForSeoAdapter: VisibilityProbeAdapter = {
       brandAliases: input.brandAliases,
       competitors: input.competitors,
       latencyMs: Date.now() - started,
-      costMicrocents: 200,
+      costMicrocents,
     });
   },
 };

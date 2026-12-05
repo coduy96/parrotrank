@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  FIRECRAWL_SCRAPE_COST_MICROCENTS,
   getPlanLimits,
   type GeneratedComparisonPage,
   type PlanTier,
@@ -602,6 +603,12 @@ test("audit.technical weekly cron skips free and revoked workspaces in cloud mod
               planTier: "free",
               status: "free",
             }),
+      assertSpendWithinCap: async () => makeSpendCap(),
+      resolveProviderKeyWithMeta: async () => ({
+        apiKey: null,
+        source: "missing",
+      }),
+      recordAiSpendEvent: async () => {},
       runTechnicalAeoAudit: async ({ domain }) => {
         auditedDomains.push(domain);
         return {
@@ -1024,4 +1031,106 @@ test("runMaintenancePrune deletes from public_scans, bot_events, oauth_tokens, a
     oauthTokensDeleted: 7,
     verificationsDeleted: 19,
   });
+});
+
+test("audit.technical resolves Firecrawl cleanly, meters platform fallback spend, and never fails when capped", async () => {
+  const spendEvents: RecordAiSpendEventInput[] = [];
+  const passedFirecrawlKeys: Array<string | null | undefined> = [];
+
+  const result = await executeAuditTechnicalJob(
+    { trigger: "cron" },
+    {
+      isCloudMode: () => true,
+      loadProjects: async () => [
+        {
+          id: "p_platform_spa",
+          workspaceId: "ws_platform",
+          slug: "platform-spa",
+          domain: "spa.example.com",
+          brandName: "SPA",
+        },
+        {
+          id: "p_platform_ssr",
+          workspaceId: "ws_platform",
+          slug: "platform-ssr",
+          domain: "ssr.example.com",
+          brandName: "SSR",
+        },
+        {
+          id: "p_byok_spa",
+          workspaceId: "ws_byok",
+          slug: "byok-spa",
+          domain: "byok.example.com",
+          brandName: "BYOK",
+        },
+        {
+          id: "p_capped",
+          workspaceId: "ws_capped",
+          slug: "capped-site",
+          domain: "capped.example.com",
+          brandName: "Capped",
+        },
+      ],
+      assertCloudEntitlement: async () =>
+        makeEntitlement({ planTier: "growth", status: "active" }),
+      assertSpendWithinCap: async (wsId) =>
+        wsId === "ws_capped"
+          ? makeSpendCap({
+              allowed: false,
+              code: "WORKSPACE_SPEND_CAP_EXCEEDED",
+              workspaceSpend24hMicrocents: 250_000,
+              workspaceCapMicrocents: 200_000,
+            })
+          : makeSpendCap(),
+      resolveProviderKeyWithMeta: async (wsId, provider, options) => {
+        assert.equal(provider, "firecrawl");
+        if (wsId === "ws_byok") {
+          return { apiKey: "fc-byok", source: "byok" };
+        }
+        if (options?.spendCap && !options.spendCap.allowed) {
+          return {
+            apiKey: null,
+            source: "denied",
+            deniedCode: "SPEND_CAP_REACHED",
+          };
+        }
+        return { apiKey: "fc-platform", source: "platform" };
+      },
+      recordAiSpendEvent: async (evt) => {
+        spendEvents.push(evt);
+      },
+      runTechnicalAeoAudit: async ({ domain, firecrawlApiKey }) => {
+        passedFirecrawlKeys.push(firecrawlApiKey);
+        return {
+          domain,
+          score: 85,
+          checks: [],
+          suggestedPatches: [],
+          discoveredJsonLdTypes: [],
+          blockedAiBots: [],
+          usedFirecrawl: domain !== "ssr.example.com" && Boolean(firecrawlApiKey),
+        };
+      },
+      saveAuditAndPatches: async () => {},
+      runDurableStep: noopRunDurableStep,
+      markWorkflowRun: noopMarkWorkflowRun,
+    }
+  );
+
+  assert.equal(result.projectsAudited, 4);
+  assert.deepEqual(passedFirecrawlKeys, [
+    "fc-platform",
+    "fc-platform",
+    "fc-byok",
+    undefined,
+  ]);
+  assert.deepEqual(spendEvents, [
+    {
+      workspaceId: "ws_platform",
+      projectId: "p_platform_spa",
+      provider: "firecrawl",
+      operation: "technical_audit_fallback",
+      costMicrocents: FIRECRAWL_SCRAPE_COST_MICROCENTS,
+    },
+  ]);
 });

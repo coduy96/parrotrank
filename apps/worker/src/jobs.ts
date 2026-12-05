@@ -3,6 +3,7 @@ import {
   AI_ENGINES,
   calculateOpportunityScore,
   classifyCitationSource,
+  FIRECRAWL_SCRAPE_COST_MICROCENTS,
   generateComparisonPage,
   getAdaptersForEngine,
   getGitHubInstallationToken,
@@ -1409,6 +1410,16 @@ export interface AuditTechnicalJobDeps {
     workspaceId: string,
     feature: "ai_probe" | "create_project"
   ) => Promise<CloudEntitlementResult>;
+  assertSpendWithinCap: (
+    workspaceId: string,
+    planTier: PlanTier
+  ) => Promise<SpendCapResult>;
+  resolveProviderKeyWithMeta: (
+    workspaceId: string,
+    provider: ProviderKey,
+    options?: ResolveProviderKeyOptions
+  ) => Promise<ResolvedProviderKeyResult>;
+  recordAiSpendEvent: (input: RecordAiSpendEventInput) => Promise<void>;
   runTechnicalAeoAudit: typeof runTechnicalAeoAudit;
   saveAuditAndPatches: (input: {
     project: AuditProjectRecord;
@@ -1476,6 +1487,10 @@ export async function executeAuditTechnicalJob(
     },
     assertCloudEntitlement: (workspaceId, feature) =>
       assertCloudEntitlement(workspaceId, feature),
+    assertSpendWithinCap: (workspaceId, planTier) =>
+      assertSpendWithinCap(workspaceId, planTier),
+    resolveProviderKeyWithMeta,
+    recordAiSpendEvent: (input) => recordAiSpendEvent(input),
     runTechnicalAeoAudit,
     saveAuditAndPatches: async ({ project: proj, workflowRunId, report }) => {
       const db = getDb();
@@ -1541,12 +1556,13 @@ export async function executeAuditTechnicalJob(
     let latestScore = 0;
 
     for (const proj of targetProjects) {
+      let entitlement: CloudEntitlementResult | undefined;
       if (cloud) {
         // Weekly cron skips free/revoked/expired-trial unpaid workspaces;
         // manual single-project audits allow baseline free + paid while blocking revoked/expired.
         const feature = isScheduledCron ? "ai_probe" : "create_project";
         const cacheKey = `${proj.workspaceId}:${feature}`;
-        let entitlement = entitlementCache.get(cacheKey);
+        entitlement = entitlementCache.get(cacheKey);
         if (!entitlement) {
           entitlement = await deps.assertCloudEntitlement(
             proj.workspaceId,
@@ -1567,6 +1583,35 @@ export async function executeAuditTechnicalJob(
       }
 
       try {
+        let firecrawlApiKey: string | undefined;
+        let firecrawlSource: ResolvedProviderKeyResult["source"] = "missing";
+        try {
+          const spendCap =
+            cloud && entitlement
+              ? await deps.assertSpendWithinCap(
+                  proj.workspaceId,
+                  entitlement.planTier
+                )
+              : undefined;
+          const resolvedFirecrawl = await deps.resolveProviderKeyWithMeta(
+            proj.workspaceId,
+            "firecrawl",
+            {
+              feature: "ai_probe",
+              ...(isScheduledCron && entitlement ? { entitlement } : {}),
+              ...(spendCap ? { spendCap } : {}),
+            }
+          );
+          if (resolvedFirecrawl.apiKey) {
+            firecrawlApiKey = resolvedFirecrawl.apiKey;
+            firecrawlSource = resolvedFirecrawl.source;
+          }
+        } catch (firecrawlErr) {
+          console.warn(
+            `[parrotrank/worker] Skipping optional Firecrawl lookup for project=${proj.id}: ${sanitizeUpstreamError(firecrawlErr)}`
+          );
+        }
+
         const report = await deps.runDurableStep(
           workflowRunId,
           `audit_${proj.slug}`,
@@ -1574,8 +1619,19 @@ export async function executeAuditTechnicalJob(
             deps.runTechnicalAeoAudit({
               domain: proj.domain,
               brandName: proj.brandName,
+              ...(firecrawlApiKey ? { firecrawlApiKey } : {}),
             })
         );
+
+        if (report.usedFirecrawl && firecrawlSource === "platform") {
+          await deps.recordAiSpendEvent({
+            workspaceId: proj.workspaceId,
+            projectId: proj.id,
+            provider: "firecrawl",
+            operation: "technical_audit_fallback",
+            costMicrocents: FIRECRAWL_SCRAPE_COST_MICROCENTS,
+          });
+        }
 
         await deps.saveAuditAndPatches({
           project: proj,
