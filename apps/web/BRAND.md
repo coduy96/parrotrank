@@ -1,12 +1,12 @@
 # ParrotRank Brand Design System
 
-## Core Identity (Obsidian Monochrome — Polar.sh × Resend.com Craft)
+## Core Identity (Obsidian Dark + Parrot Green — Derived from Logo)
 - **Font Family:** Geometric Sans-serif — `Geist` (`--font-geist-sans`) & `Geist Mono` (`--font-geist-mono`) via `next/font/google`.
 - **Wordmark Typography:** Semi-bold / Bold (`font-semibold` / `font-bold`), tight letter-spacing (`tracking-[-0.035em]`).
   - **Parrot:** Crisp White (`#FAFAFA`)
-  - **Rank:** Neutral Silver (`#A1A1AA`)
+  - **Rank:** Parrot Green (`#82E838`, `--color-primary`)
 
-## Color Palette (Obsidian Monochrome + Restrained Semantic Signals)
+## Color Palette (Obsidian Black Mode + Parrot Logo Green Primary)
 - **Canvas Background:** `#09090B` (`--color-canvas`)
 - **Recessed Surface / Inputs / Code / Sidebar:** `#050507` (`--color-recessed`)
 - **Card / Panel Surface:** `#111114` (`--color-surface`)
@@ -16,7 +16,11 @@
 - **Primary Text (Ink):** `#FAFAFA` (`--color-ink`)
 - **Secondary Text (Muted):** `#A1A1AA` (`--color-ink-muted`)
 - **Tertiary / Metadata Text (Subtle):** `#71717A` (`--color-ink-subtle`)
-- **Primary CTA:** High-Contrast White (`#FAFAFA` background, `#09090B` text)
+- **Primary Brand Accent (Parrot Logo Green):**
+  - Base / Primary CTA / Charts / Active States: `#82E838` (`--color-primary`)
+  - Hover Highlight: `#99F254` (`--color-primary-hover`)
+  - Deep Parrot Wing Emerald (gradients/spotlights): `#30C048` (`--color-primary-deep`)
+  - Primary Button Text: `#09090B` (`--color-primary-ink`, ~12.7:1 WCAG AAA contrast)
 - **Semantic Status Only (Low-Saturation, Never Decorative):**
   - Pass / Live: `#34D399` (`--color-signal-emerald`)
   - Pending / Caution: `#FBBF24` (`--color-signal-amber`)

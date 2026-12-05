@@ -242,7 +242,7 @@ export default withParrotRankCloudflareWorker(
             spellCheck={false}
             value={llmsDraft}
             onChange={(e) => setLlmsDraft(e.target.value)}
-            className="mt-3 w-full flex-1 rounded-lg border border-white/[0.09] bg-recessed p-3 font-mono text-xs leading-relaxed text-ink outline-none transition focus:border-white/30"
+            className="mt-3 w-full flex-1 rounded-lg border border-white/[0.09] bg-recessed p-3 font-mono text-xs leading-relaxed text-ink outline-none transition focus:border-primary/60"
           />
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -250,7 +250,7 @@ export default withParrotRankCloudflareWorker(
               <button
                 type="submit"
                 disabled={savingLlms || !isLlmsDirty}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
               >
                 {savingLlms ? (
                   <Loader2
@@ -314,13 +314,13 @@ export default withParrotRankCloudflareWorker(
                 className={`flex-1 rounded-lg border bg-recessed px-3 py-2 font-mono text-xs text-ink placeholder:text-ink-subtle outline-none transition ${
                   repoValidationError
                     ? "border-signal-red/60 focus:border-signal-red"
-                    : "border-white/[0.09] focus:border-white/30"
+                    : "border-white/[0.09] focus:border-primary/60"
                 }`}
               />
               <button
                 type="submit"
                 disabled={savingRepo || !isRepoDirty}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
               >
                 {savingRepo ? (
                   <Loader2
@@ -462,7 +462,7 @@ export default withParrotRankCloudflareWorker(
                     onKeyDown={(e) => handleSdkTabKeyDown(e, index)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                       selected
-                        ? "bg-ink font-semibold text-canvas"
+                        ? "bg-primary font-semibold text-primary-ink"
                         : "border border-white/[0.08] bg-recessed text-ink-muted hover:text-ink"
                     }`}
                   >

@@ -205,10 +205,10 @@ export default function RootLayout({
       lang="en"
       className={`dark ${geistSans.variable} ${geistMono.variable}`}
     >
-      <body className="min-h-screen bg-canvas font-sans text-ink antialiased selection:bg-white/20 selection:text-white">
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased selection:bg-primary/25 selection:text-ink">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-canvas focus:shadow-lg focus:outline-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-ink focus:shadow-lg focus:outline-none"
         >
           Skip to main content
         </a>

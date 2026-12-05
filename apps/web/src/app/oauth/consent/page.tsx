@@ -309,7 +309,7 @@ function ConsentForm() {
               <button
                 type="button"
                 disabled
-                className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-ink py-2.5 text-xs font-semibold text-canvas opacity-40"
+                className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-primary py-2.5 text-xs font-semibold text-primary-ink opacity-40"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 Approve Access
@@ -354,7 +354,7 @@ function ConsentForm() {
                   id="oauth-workspace"
                   value={selectedWs}
                   onChange={(e) => setSelectedWs(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2.5 text-sm text-ink outline-none transition focus:border-white/30"
+                  className="mt-1.5 w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2.5 text-sm text-ink outline-none transition focus:border-primary/60"
                 >
                   {workspaces.map((ws) => (
                     <option key={ws.id} value={ws.id}>
@@ -418,7 +418,7 @@ function ConsentForm() {
                 type="button"
                 disabled={!canAct || workspaces.length === 0}
                 onClick={() => void handleApprove()}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-ink py-2.5 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary py-2.5 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
               >
                 {submitting ? (
                   <Loader2

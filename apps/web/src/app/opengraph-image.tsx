@@ -28,7 +28,7 @@ export default function OpenGraphImage() {
           padding: "56px 64px",
           backgroundColor: "#09090B",
           backgroundImage:
-            "radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08), transparent 55%)",
+            "radial-gradient(circle at 50% 0%, rgba(130, 232, 56, 0.14), transparent 58%)",
           color: "#FAFAFA",
           fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
         }}
@@ -48,7 +48,7 @@ export default function OpenGraphImage() {
                 height: "52px",
                 borderRadius: "12px",
                 backgroundColor: "#111114",
-                border: "1px solid rgba(255, 255, 255, 0.14)",
+                border: "1px solid rgba(130, 232, 56, 0.35)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -63,11 +63,11 @@ export default function OpenGraphImage() {
               >
                 <path
                   d="M8 26C8 14.5 14.5 7 24 7C26.5 7 28.5 8.8 28.5 11.2C28.5 13.8 26.8 15.8 24.4 16.5C21.2 17.4 19 20 19 23.4V29H11.5C9.5 29 8 27.6 8 26Z"
-                  fill="#FAFAFA"
+                  fill="#82E838"
                 />
                 <path
                   d="M24.2 11.4C27.2 11.4 29.8 13 30.8 15.6C28.3 15.9 26.1 15.2 24.4 13.8L24.2 11.4Z"
-                  fill="#A1A1AA"
+                  fill="#FBBF24"
                 />
                 <circle cx="21.2" cy="12.2" r="2.1" fill="#09090B" />
               </svg>
@@ -81,7 +81,7 @@ export default function OpenGraphImage() {
               }}
             >
               <span style={{ color: "#FAFAFA" }}>Parrot</span>
-              <span style={{ color: "#A1A1AA" }}>Rank</span>
+              <span style={{ color: "#82E838" }}>Rank</span>
             </div>
           </div>
 
@@ -90,12 +90,12 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               borderRadius: "999px",
-              border: "1px solid rgba(255, 255, 255, 0.14)",
-              backgroundColor: "rgba(255, 255, 255, 0.04)",
+              border: "1px solid rgba(130, 232, 56, 0.35)",
+              backgroundColor: "rgba(130, 232, 56, 0.1)",
               padding: "9px 18px",
               fontSize: "16px",
               fontWeight: 600,
-              color: "#D4D4D8",
+              color: "#82E838",
               letterSpacing: "0.02em",
             }}
           >
@@ -177,7 +177,7 @@ export default function OpenGraphImage() {
               display: "flex",
               fontSize: "20px",
               fontWeight: 600,
-              color: "#FAFAFA",
+              color: "#82E838",
             }}
           >
             parrotrank.com

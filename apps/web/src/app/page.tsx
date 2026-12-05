@@ -155,7 +155,7 @@ export default function HomePage() {
             <div className="mx-auto max-w-3xl">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-surface/90 px-3.5 py-1 text-[11px] font-medium text-ink-muted">
                 <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-signal-emerald"
+                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
                   aria-hidden="true"
                 />
                 <span>
@@ -180,7 +180,7 @@ export default function HomePage() {
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
                 <Link
                   href="/pricing"
-                  className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold tracking-tight text-canvas transition hover:bg-white"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover"
                 >
                   <span>
                     {mode === "cloud"
@@ -318,7 +318,7 @@ export default function HomePage() {
                 </Link>
                 <Link
                   href="/pricing"
-                  className="font-medium text-ink transition hover:text-white"
+                  className="font-medium text-primary transition hover:text-primary-hover"
                 >
                   Full feature matrix &amp; Burst Packs →
                 </Link>
@@ -368,7 +368,7 @@ export default function HomePage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/pricing"
-                className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-canvas transition hover:bg-white"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-ink transition hover:bg-primary-hover"
               >
                 <span>Start 7-Day Free Trial</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -99,7 +99,7 @@ export function StatusBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notification"
-          className="shrink-0 rounded-md p-1 opacity-70 transition hover:bg-white/[0.08] hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="shrink-0 rounded-md p-1 opacity-70 transition hover:bg-white/[0.08] hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/75"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

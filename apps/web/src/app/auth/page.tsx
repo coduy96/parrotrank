@@ -231,12 +231,12 @@ export default function AuthPage() {
               type="button"
               disabled={isBusy || (providers.loaded && !providers.google)}
               onClick={() => void handleSocialSignIn("google")}
-              className="flex w-full items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-sm font-semibold tracking-tight text-canvas transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-55"
+              className="flex w-full items-center justify-between gap-3 rounded-xl bg-primary px-4 py-3 text-sm font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-55"
             >
               <span className="flex items-center gap-3">
                 {loadingProvider === "google" ? (
                   <Loader2
-                    className="h-5 w-5 animate-spin text-canvas"
+                    className="h-5 w-5 animate-spin text-primary-ink"
                     aria-hidden="true"
                   />
                 ) : (
@@ -249,12 +249,12 @@ export default function AuthPage() {
                 </span>
               </span>
               {providers.loaded && !providers.google ? (
-                <span className="rounded-full bg-canvas/10 px-2 py-0.5 font-mono text-[10px] font-medium text-canvas/75">
+                <span className="rounded-full bg-primary-ink/10 px-2 py-0.5 font-mono text-[10px] font-medium text-primary-ink/80">
                   Not configured
                 </span>
               ) : (
                 <ArrowRight
-                  className="h-4 w-4 text-canvas/70"
+                  className="h-4 w-4 text-primary-ink/80"
                   aria-hidden="true"
                 />
               )}

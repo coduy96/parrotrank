@@ -110,7 +110,7 @@ export function CloudPricingGrid({
             onClick={() => setInterval("year")}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 font-medium transition ${
               interval === "year"
-                ? "bg-ink text-canvas font-semibold"
+                ? "bg-primary text-primary-ink font-semibold"
                 : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -118,7 +118,7 @@ export function CloudPricingGrid({
             <span
               className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
                 interval === "year"
-                  ? "bg-canvas/10 text-canvas"
+                  ? "bg-primary-ink/15 text-primary-ink"
                   : "border border-white/[0.08] bg-surface text-ink-muted"
               }`}
             >
@@ -137,7 +137,7 @@ export function CloudPricingGrid({
               aria-label="Your role"
               value={icpSegment}
               onChange={(e) => setIcpSegment(e.target.value as IcpSegment)}
-              className="rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-xs font-medium text-ink outline-none transition hover:border-white/20 focus:border-white/30"
+              className="rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-xs font-medium text-ink outline-none transition hover:border-white/20 focus:border-primary/60"
             >
               <option value="saas_founder">Role: SaaS Founder</option>
               <option value="ai_agent_builder">
@@ -180,7 +180,7 @@ export function CloudPricingGrid({
               key={tier.tier}
               className={`relative flex flex-col rounded-2xl border p-6 transition sm:p-7 ${
                 isPopular
-                  ? "border-white/25 bg-surface shadow-[0_24px_80px_-28px_rgba(0,0,0,0.95)]"
+                  ? "border-primary/45 bg-surface shadow-[0_24px_80px_-28px_rgba(130,232,56,0.14)]"
                   : "border-white/[0.08] bg-recessed/90 hover:border-white/[0.16]"
               }`}
             >
@@ -194,7 +194,7 @@ export function CloudPricingGrid({
                   </p>
                 </div>
                 {isPopular ? (
-                  <span className="shrink-0 rounded-full border border-white/20 bg-white/[0.07] px-2.5 py-0.5 font-mono text-[10px] font-medium text-ink">
+                  <span className="shrink-0 rounded-full border border-primary/35 bg-primary/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-primary">
                     Recommended
                   </span>
                 ) : null}
@@ -233,7 +233,9 @@ export function CloudPricingGrid({
               <ul className="mt-5 flex-1 space-y-2.5 text-xs text-ink-muted sm:text-[13px]">
                 <li className="flex items-start gap-2.5">
                   <Check
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink"
+                    className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                      isPopular ? "text-primary" : "text-ink"
+                    }`}
                     aria-hidden="true"
                   />
                   <span>
@@ -243,7 +245,9 @@ export function CloudPricingGrid({
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink"
+                    className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                      isPopular ? "text-primary" : "text-ink"
+                    }`}
                     aria-hidden="true"
                   />
                   <span>
@@ -255,7 +259,9 @@ export function CloudPricingGrid({
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink"
+                    className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                      isPopular ? "text-primary" : "text-ink"
+                    }`}
                     aria-hidden="true"
                   />
                   <span>
@@ -267,14 +273,18 @@ export function CloudPricingGrid({
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink"
+                    className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                      isPopular ? "text-primary" : "text-ink"
+                    }`}
                     aria-hidden="true"
                   />
                   <span>npm CLI + Remote OAuth 2.1 MCP + n8n Node</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink"
+                    className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                      isPopular ? "text-primary" : "text-ink"
+                    }`}
                     aria-hidden="true"
                   />
                   <span>Hosted Dynamic /llms.txt &amp; @parrotrank/edge</span>
@@ -282,7 +292,11 @@ export function CloudPricingGrid({
                 <li className="flex items-start gap-2.5">
                   <Check
                     className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                      tier.offsiteCitationRadar ? "text-ink" : "text-ink-subtle/50"
+                      tier.offsiteCitationRadar
+                        ? isPopular
+                          ? "text-primary"
+                          : "text-ink"
+                        : "text-ink-subtle/50"
                     }`}
                     aria-hidden="true"
                   />
@@ -300,7 +314,11 @@ export function CloudPricingGrid({
                 <li className="flex items-start gap-2.5">
                   <Check
                     className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                      tier.whiteLabelReports ? "text-ink" : "text-ink-subtle/50"
+                      tier.whiteLabelReports
+                        ? isPopular
+                          ? "text-primary"
+                          : "text-ink"
+                        : "text-ink-subtle/50"
                     }`}
                     aria-hidden="true"
                   />
@@ -323,8 +341,8 @@ export function CloudPricingGrid({
                 onClick={() => void startPolarCheckout(slug)}
                 className={`mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold tracking-tight transition disabled:opacity-50 sm:text-sm ${
                   isPopular
-                    ? "bg-ink text-canvas hover:bg-white"
-                    : "border border-white/[0.1] bg-surface text-ink hover:border-white/25 hover:bg-elevated"
+                    ? "bg-primary text-primary-ink hover:bg-primary-hover"
+                    : "border border-white/[0.1] bg-surface text-ink hover:border-primary/40 hover:bg-elevated"
                 }`}
               >
                 <span>

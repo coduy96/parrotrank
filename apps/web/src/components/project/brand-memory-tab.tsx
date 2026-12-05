@@ -213,7 +213,7 @@ export function BrandMemoryTab({
                 setCategory(e.target.value as BrandMemoryRecord["category"])
               }
               aria-describedby="memory-category-hint"
-              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-xs text-ink outline-none transition focus:border-white/30"
+              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-xs text-ink outline-none transition focus:border-primary/60"
             >
               {CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -237,7 +237,7 @@ export function BrandMemoryTab({
               value={keyName}
               onChange={(e) => setKeyName(e.target.value)}
               placeholder="e.g. github_stars, pricing_wedge"
-              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 font-mono text-xs text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 font-mono text-xs text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
             />
           </div>
         </div>
@@ -268,14 +268,14 @@ export function BrandMemoryTab({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder={selectedCategoryMeta.placeholder}
-            className="w-full rounded-lg border border-white/[0.09] bg-recessed p-3 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+            className="w-full rounded-lg border border-white/[0.09] bg-recessed p-3 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
           />
         </div>
 
         <button
           type="submit"
           disabled={saving || !keyName.trim() || !content.trim()}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
         >
           {saving ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -312,7 +312,7 @@ export function BrandMemoryTab({
                     onKeyDown={(e) => handleFilterKeyDown(e, index)}
                     className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                       selected
-                        ? "bg-ink font-semibold text-canvas"
+                        ? "bg-primary font-semibold text-primary-ink"
                         : "border border-white/[0.08] bg-recessed text-ink-muted hover:text-ink"
                     }`}
                   >

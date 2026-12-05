@@ -543,7 +543,7 @@ export default function SettingsPage() {
                               [p.key]: e.target.value,
                             }))
                           }
-                          className="w-full rounded-lg border border-white/[0.09] bg-recessed py-2 pl-3 pr-9 font-mono text-xs text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+                          className="w-full rounded-lg border border-white/[0.09] bg-recessed py-2 pl-3 pr-9 font-mono text-xs text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
                         />
                         <button
                           type="button"
@@ -570,7 +570,7 @@ export default function SettingsPage() {
                       <button
                         type="submit"
                         disabled={isSaving || !draftValue.trim()}
-                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isSaving ? (
                           <Loader2
@@ -627,12 +627,12 @@ export default function SettingsPage() {
                   value={newKeyName}
                   onChange={(e) => setNewKeyName(e.target.value)}
                   placeholder="Key label (e.g. GitHub Actions CI)"
-                  className="flex-1 rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+                  className="flex-1 rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
                 />
                 <button
                   type="submit"
                   disabled={creatingKey || !newKeyName.trim()}
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white disabled:opacity-50"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
                 >
                   {creatingKey ? (
                     <Loader2
@@ -755,7 +755,7 @@ export default function SettingsPage() {
                 <div className="flex flex-wrap gap-2">
                   <Link
                     href="/pricing"
-                    className="rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white"
+                    className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover"
                   >
                     {isFreePlan
                       ? "Upgrade to Cloud Plan"
@@ -802,7 +802,7 @@ export default function SettingsPage() {
                       type="button"
                       disabled={savingOffer}
                       onClick={() => void handleAcceptSaveOffer()}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
                     >
                       {savingOffer ? (
                         <Loader2

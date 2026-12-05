@@ -62,7 +62,7 @@ export function PricingClient() {
         className="mx-auto max-w-3xl text-center"
       >
         <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/[0.1] bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-muted">
-          <Tag className="h-3.5 w-3.5 shrink-0 text-ink" aria-hidden="true" />
+          <Tag className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
           <span>
             Auto-Coupon Applied: 20% Off Month 1 (
             <code className="font-mono font-semibold text-ink">LAUNCH20</code>) ·
@@ -126,10 +126,10 @@ export function PricingClient() {
           </div>
           <Link
             href="/docs/quickstart"
-            className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-ink transition hover:text-white"
+            className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-primary transition hover:text-primary-hover"
           >
             Deploy with Docker Compose
-            <ArrowRight className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
@@ -165,9 +165,9 @@ export function PricingClient() {
               type="button"
               disabled={busySlug === "burst-75"}
               onClick={() => void startBurstCheckout("burst-75")}
-              className="relative rounded-xl border border-white/20 bg-recessed px-3 py-2.5 text-center transition hover:border-white/40 disabled:opacity-50"
+              className="relative rounded-xl border border-primary/40 bg-recessed px-3 py-2.5 text-center transition hover:border-primary/70 disabled:opacity-50"
             >
-              <span className="absolute -top-2 right-2 rounded-full border border-white/15 bg-surface px-1.5 py-0.5 font-mono text-[9px] font-medium text-ink">
+              <span className="absolute -top-2 right-2 rounded-full border border-primary/35 bg-surface px-1.5 py-0.5 font-mono text-[9px] font-medium text-primary">
                 Best value
               </span>
               <div className="tabular-nums-metric text-sm font-semibold text-ink">
@@ -204,10 +204,10 @@ export function PricingClient() {
           </div>
           <Link
             href="/docs/api"
-            className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-ink transition hover:text-white"
+            className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-primary transition hover:text-primary-hover"
           >
             Read Embedded API Docs
-            <ArrowRight className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
       </section>

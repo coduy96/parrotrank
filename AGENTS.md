@@ -35,12 +35,13 @@ description: ParrotRank 2.0 monorepo architecture, locked product decisions, bra
 - `launch/` — `gtm-launch-kit.md`, `mcp-directory.json`, `clawhub.json`, `polar-production-catalog.json`, `polar-sandbox-catalog.json`.
 
 ## 3. Brand Identity & Design System (see `apps/web/BRAND.md`)
-- **Aesthetic**: Polar.sh × Resend.com **Obsidian Monochrome Dark** — zero bright teal backgrounds, zero neon gradients, high-contrast white primary CTAs (`bg-ink text-canvas`), and subtle 1px hairline borders.
+- **Aesthetic**: **Obsidian Black Mode + Parrot Logo Green Primary** (`#09090B` obsidian canvas with `#82E838` parrot-green primary CTAs `bg-primary text-primary-ink hover:bg-primary-hover`, charts, active highlights, focus rings, and subtle 1px hairline borders).
 - **Typography**: `Geist` (`--font-geist-sans`) & `Geist_Mono` (`--font-geist-mono`) via `next/font/google`, Semi-bold/Bold with tight tracking (`-0.035em`) and `.text-display-gradient` (`#FFFFFF` → `#A1A1AA`) on hero/section headings.
-- **Wordmark**: `Parrot` Crisp White (`#FAFAFA`), `Rank` Neutral Silver (`#A1A1AA`).
+- **Wordmark**: `Parrot` Crisp White (`#FAFAFA`), `Rank` Parrot Green (`#82E838`, `text-primary`).
 - **Palette** (defined in `apps/web/src/app/globals.css` — always use these exact Tailwind tokens!):
   - `bg-canvas` (`#09090B`), `bg-recessed` (`#050507`), `bg-surface` (`#111114`), `bg-elevated` (`#18181C`), `border-border` (`#232329`), `border-border-strong` (`#32323A`)
   - `text-ink` (`#FAFAFA`), `text-ink-muted` (`#A1A1AA`), `text-ink-subtle` (`#71717A`)
+  - `bg-primary` / `text-primary` (`#82E838`), `bg-primary-hover` (`#99F254`), `bg-primary-deep` (`#30C048`), `text-primary-ink` (`#09090B`)
   - Semantic status only (never decorative): `text-signal-emerald` (`#34D399`), `text-signal-amber` (`#FBBF24`), `text-signal-red` (`#F87171`).
 - **Logo & Favicon Assets**: `apps/web/public/brand/logo-mark.png`, `logo-full.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`; App Router icons `apps/web/src/app/favicon.ico` (16/32/48px full-bleed transparent parrot), `icon.png` (192×192 full-bleed transparent parrot), `apple-icon.png` (180×180). Do NOT hardcode `metadata.icons` in `layout.tsx` so Next.js auto-serves all three file-based icons cleanly.
 

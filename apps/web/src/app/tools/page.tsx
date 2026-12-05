@@ -133,7 +133,7 @@ export default function FreeToolsDirectoryPage() {
 
         <header className="space-y-4">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-surface px-3 py-1 text-xs font-medium text-ink-muted">
-            <Wrench className="h-3.5 w-3.5 text-ink" />
+            <Wrench className="h-3.5 w-3.5 text-primary" />
             100% Free · No Signup Required
           </div>
           <h1 className="heading-display text-display-gradient text-3xl font-semibold sm:text-5xl">
@@ -177,7 +177,7 @@ export default function FreeToolsDirectoryPage() {
                 <p className="mt-1.5 flex-1 text-xs leading-relaxed text-ink-muted">
                   {tool.description}
                 </p>
-                <div className="mt-4 text-xs font-medium text-ink group-hover:underline">
+                <div className="mt-4 text-xs font-medium text-primary group-hover:underline">
                   Launch tool →
                 </div>
               </Link>
@@ -240,7 +240,7 @@ export default function FreeToolsDirectoryPage() {
           </div>
           <Link
             href="/pricing"
-            className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-xs font-semibold text-canvas transition hover:bg-white"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover"
           >
             Start 7-Day Free Trial
             <ArrowRight className="h-3.5 w-3.5" />

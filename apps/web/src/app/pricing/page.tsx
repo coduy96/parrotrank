@@ -194,7 +194,7 @@ function renderMatrixCell(val: string | boolean, highlight = false) {
     return val ? (
       <span className="inline-flex items-center justify-center">
         <Check
-          className={`h-4 w-4 ${highlight ? "text-ink" : "text-ink-muted"}`}
+          className={`h-4 w-4 ${highlight ? "text-primary" : "text-ink-muted"}`}
           aria-label="Included"
         />
       </span>
@@ -282,7 +282,7 @@ export default function PricingPage() {
                   </th>
                   <th
                     scope="col"
-                    className="bg-white/[0.04] px-4 py-4 text-center font-semibold text-ink"
+                    className="bg-primary/[0.06] px-4 py-4 text-center font-semibold text-primary"
                   >
                     Growth
                     <span className="mt-0.5 block font-mono text-[10px] font-normal text-ink-muted">
@@ -318,7 +318,7 @@ export default function PricingPage() {
                     <td className="px-4 py-3.5 text-center">
                       {renderMatrixCell(row.starter)}
                     </td>
-                    <td className="bg-white/[0.03] px-4 py-3.5 text-center">
+                    <td className="bg-primary/[0.04] px-4 py-3.5 text-center">
                       {renderMatrixCell(row.growth, true)}
                     </td>
                     <td className="px-4 py-3.5 text-center">

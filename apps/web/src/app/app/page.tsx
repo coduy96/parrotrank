@@ -305,9 +305,9 @@ export default function DashboardPage() {
                 href="/app"
                 aria-current="page"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2.5 rounded-lg border border-white/[0.1] bg-surface px-3 py-2 font-medium tracking-tight text-ink"
+                className="flex items-center gap-2.5 rounded-lg border border-primary/35 bg-primary/[0.08] px-3 py-2 font-medium tracking-tight text-ink"
               >
-                <Activity className="h-4 w-4 text-ink" aria-hidden="true" />
+                <Activity className="h-4 w-4 text-primary" aria-hidden="true" />
                 Projects &amp; Visibility
               </Link>
               <Link
@@ -353,9 +353,9 @@ export default function DashboardPage() {
           <Link
             href="/app"
             aria-current="page"
-            className="flex items-center gap-2.5 rounded-lg border border-white/[0.1] bg-surface px-3 py-2 font-medium tracking-tight text-ink"
+            className="flex items-center gap-2.5 rounded-lg border border-primary/35 bg-primary/[0.08] px-3 py-2 font-medium tracking-tight text-ink"
           >
-            <Activity className="h-4 w-4 text-ink" aria-hidden="true" />
+            <Activity className="h-4 w-4 text-primary" aria-hidden="true" />
             Projects &amp; Visibility
           </Link>
           <Link
@@ -448,7 +448,7 @@ export default function DashboardPage() {
               </div>
               <Link
                 href="/pricing"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover"
               >
                 Upgrade Plan
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -504,7 +504,7 @@ export default function DashboardPage() {
                   placeholder="e.g. Acme Cloud"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+                  className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
                 />
               </div>
               <div>
@@ -530,7 +530,7 @@ export default function DashboardPage() {
                   className={`w-full rounded-lg border bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition ${
                     domainError
                       ? "border-signal-red/60 focus:border-signal-red"
-                      : "border-white/[0.09] focus:border-white/30"
+                      : "border-white/[0.09] focus:border-primary/60"
                   }`}
                 />
                 {domainError ? (
@@ -557,7 +557,7 @@ export default function DashboardPage() {
                   placeholder="Defaults to project name"
                   value={brandName}
                   onChange={(e) => setBrandName(e.target.value)}
-                  className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+                  className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
                 />
               </div>
             </div>
@@ -565,7 +565,7 @@ export default function DashboardPage() {
               <button
                 type="submit"
                 disabled={creating || loading || !workspace}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
               >
                 {creating ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -600,7 +600,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => nameInputRef.current?.focus()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     Add your first domain
@@ -655,7 +655,7 @@ export default function DashboardPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/app/projects/${proj.id}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover"
                         >
                           Visibility &amp; Radar
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

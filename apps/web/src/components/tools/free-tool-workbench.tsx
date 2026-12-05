@@ -311,7 +311,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
               placeholder="e.g. example.com"
-              className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+              className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
             />
           </div>
 
@@ -337,7 +337,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                 value={brandName}
                 onChange={(e) => setBrandName(e.target.value)}
                 placeholder="e.g. Acme Cloud"
-                className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
               />
             </div>
           ) : null}
@@ -357,7 +357,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                 value={competitorName}
                 onChange={(e) => setCompetitorName(e.target.value)}
                 placeholder="e.g. Ahrefs, Profound, or RankSpot"
-                className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
               />
             </div>
           ) : null}
@@ -383,7 +383,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
                     ? "Open-source agent-first AI search visibility platform."
                     : '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Acme"}'
                 }
-                className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed p-3 font-mono text-xs text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.09] bg-recessed p-3 font-mono text-xs text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
               />
             </div>
           ) : null}
@@ -402,7 +402,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold tracking-tight text-canvas transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -504,7 +504,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
               <button
                 type="button"
                 onClick={() => handleDownload(outputText)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-canvas transition hover:bg-white"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover"
               >
                 {downloaded ? (
                   <>
@@ -735,7 +735,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
 
           <div className="h-1.5 overflow-hidden rounded-full bg-recessed">
             <div
-              className="h-full rounded-full bg-ink transition-all duration-500"
+              className="h-full rounded-full bg-primary transition-all duration-500"
               style={{
                 width: `${Math.max(4, Math.min(100, scanResult.score))}%`,
               }}
@@ -826,7 +826,7 @@ export function FreeToolWorkbench({ tool }: { tool: FreeToolDefinition }) {
         </div>
         <Link
           href="/pricing"
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:bg-white"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover"
         >
           <span>Start 7-Day Free Trial</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

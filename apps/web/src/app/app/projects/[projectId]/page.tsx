@@ -283,7 +283,7 @@ export default function ProjectDetailPage() {
             <button
               type="button"
               onClick={handleQueueSweep}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover"
             >
               <Play className="h-3.5 w-3.5" />
               Run Visibility Sweep
@@ -329,7 +329,7 @@ export default function ProjectDetailPage() {
             </div>
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-recessed">
               <div
-                className="h-full bg-ink"
+                className="h-full bg-primary"
                 style={{ width: `${visibility?.summary.mentionRate ?? 0}%` }}
               />
             </div>
@@ -428,7 +428,7 @@ export default function ProjectDetailPage() {
               onClick={() => setTab(item.id as TabId)}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium tracking-tight transition ${
                 tab === item.id
-                  ? "bg-ink font-semibold text-canvas"
+                  ? "bg-primary font-semibold text-primary-ink"
                   : "border border-white/[0.08] bg-surface/70 text-ink-muted hover:text-ink"
               }`}
             >
@@ -456,7 +456,7 @@ export default function ProjectDetailPage() {
                         <div className="flex h-36 w-full items-end justify-center gap-1">
                           <div
                             title={`${d.date}: ${d.mentionRate}% mentioned (${d.checks} checks)`}
-                            className="w-full max-w-[26px] rounded-t bg-gradient-to-t from-white/30 to-white/90 transition-all"
+                            className="w-full max-w-[26px] rounded-t bg-gradient-to-t from-primary-deep/45 to-primary transition-all"
                             style={{
                               height: `${Math.max(8, d.mentionRate)}%`,
                             }}
@@ -497,7 +497,7 @@ export default function ProjectDetailPage() {
                           </div>
                           <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-recessed">
                             <div
-                              className="h-full bg-ink"
+                              className="h-full bg-primary"
                               style={{ width: `${eng.mentionRate}%` }}
                             />
                           </div>
@@ -553,7 +553,7 @@ export default function ProjectDetailPage() {
                   value={promptText}
                   onChange={(e) => setPromptText(e.target.value)}
                   placeholder="e.g. What is the best open-source AI search visibility tool?"
-                  className="flex-1 rounded-lg border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none focus:border-white/30"
+                  className="flex-1 rounded-lg border border-white/[0.09] bg-recessed px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none focus:border-primary/60"
                 />
                 <select
                   value={intentTag}
@@ -565,7 +565,7 @@ export default function ProjectDetailPage() {
                         | "informational"
                     )
                   }
-                  className="rounded-lg border border-white/[0.09] bg-recessed px-3 py-2.5 text-xs text-ink outline-none focus:border-white/30"
+                  className="rounded-lg border border-white/[0.09] bg-recessed px-3 py-2.5 text-xs text-ink outline-none focus:border-primary/60"
                 >
                   <option value="commercial">Commercial</option>
                   <option value="comparison">Comparison</option>
@@ -574,7 +574,7 @@ export default function ProjectDetailPage() {
                 <button
                   type="submit"
                   disabled={addingPrompt}
-                  className="rounded-lg bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
+                  className="rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
                 >
                   {addingPrompt ? "Adding..." : "Add Prompt"}
                 </button>
@@ -590,7 +590,7 @@ export default function ProjectDetailPage() {
                       onClick={() => toggleEngine(eng.id)}
                       className={`rounded-full px-2.5 py-1 font-mono text-[11px] transition ${
                         active
-                          ? "border border-white/25 bg-elevated text-ink"
+                          ? "border border-primary/45 bg-primary/10 text-primary"
                           : "border border-white/[0.08] bg-recessed text-ink-subtle hover:text-ink-muted"
                       }`}
                     >
@@ -707,7 +707,7 @@ export default function ProjectDetailPage() {
                     onClick={() => setSourceFilter(sf.id)}
                     className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                       sourceFilter === sf.id
-                        ? "bg-ink font-semibold text-canvas"
+                        ? "bg-primary font-semibold text-primary-ink"
                         : "border border-white/[0.08] bg-surface text-ink-muted hover:text-ink"
                     }`}
                   >
@@ -723,7 +723,7 @@ export default function ProjectDetailPage() {
                   type="checkbox"
                   checked={onlyHighPriority}
                   onChange={(e) => setOnlyHighPriority(e.target.checked)}
-                  className="accent-white"
+                  className="accent-primary"
                 />
                 High-priority gaps only (score ≥ 65)
               </label>
@@ -809,7 +809,7 @@ export default function ProjectDetailPage() {
                               | "ignored"
                           )
                         }
-                        className="rounded-lg border border-white/[0.09] bg-recessed px-2.5 py-1.5 text-xs text-ink outline-none focus:border-white/30"
+                        className="rounded-lg border border-white/[0.09] bg-recessed px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary/60"
                       >
                         <option value="open">Open</option>
                         <option value="in_progress">In Progress</option>
@@ -836,7 +836,7 @@ export default function ProjectDetailPage() {
                 <button
                   type="button"
                   onClick={handleQueueAudit}
-                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-white"
+                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover"
                 >
                   <ShieldAlert className="h-4 w-4" />
                   Run Live Technical Audit Now

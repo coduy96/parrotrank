@@ -258,7 +258,7 @@ export function ApprovalQueueTab({
               value={competitorName}
               onChange={(e) => setCompetitorName(e.target.value)}
               placeholder="e.g. RankSpot"
-              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
             />
           </div>
           <div>
@@ -275,7 +275,7 @@ export function ApprovalQueueTab({
               value={competitorDomain}
               onChange={(e) => setCompetitorDomain(e.target.value)}
               placeholder="e.g. rankspot.ai"
-              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-white/30"
+              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-primary/60"
             />
           </div>
           <div>
@@ -291,7 +291,7 @@ export function ApprovalQueueTab({
               onChange={(e) =>
                 setPageType(e.target.value as "comparison" | "alternative")
               }
-              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-xs text-ink outline-none transition focus:border-white/30"
+              className="w-full rounded-lg border border-white/[0.09] bg-recessed px-3 py-2 text-xs text-ink outline-none transition focus:border-primary/60"
             >
               <option value="comparison">Brand vs Competitor (.mdx)</option>
               <option value="alternative">
@@ -303,7 +303,7 @@ export function ApprovalQueueTab({
             <button
               type="submit"
               disabled={generating || !competitorName.trim()}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold tracking-tight text-canvas transition hover:bg-white disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
             >
               {generating ? (
                 <Loader2
@@ -329,7 +329,7 @@ export function ApprovalQueueTab({
                 }}
                 className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition ${
                   competitorName === comp.name
-                    ? "border-white/25 bg-elevated text-ink"
+                    ? "border-primary/45 bg-primary/10 text-primary"
                     : "border-white/[0.08] bg-recessed text-ink-muted hover:border-white/20 hover:text-ink"
                 }`}
               >
@@ -361,7 +361,7 @@ export function ApprovalQueueTab({
               onKeyDown={(e) => handleFilterKeyDown(e, index)}
               className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 selected
-                  ? "bg-ink font-semibold text-canvas"
+                  ? "bg-primary font-semibold text-primary-ink"
                   : "border border-white/[0.08] bg-surface text-ink-muted hover:text-ink"
               }`}
             >
@@ -529,7 +529,7 @@ export function ApprovalQueueTab({
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleApprove(action.id)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-canvas transition hover:bg-white disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover disabled:opacity-50"
                           >
                             {isBusy && busyAction?.kind === "approve" ? (
                               <Loader2

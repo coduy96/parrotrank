@@ -129,7 +129,7 @@ export function AgentWorkflowTabs() {
                 onClick={() => setSelected(item.id)}
                 className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
                   active
-                    ? "border-white/25 bg-surface text-ink"
+                    ? "border-primary/45 bg-surface text-ink"
                     : "border-white/[0.06] bg-transparent text-ink-muted hover:border-white/[0.12] hover:text-ink"
                 }`}
               >
@@ -139,7 +139,13 @@ export function AgentWorkflowTabs() {
                     {item.description}
                   </div>
                 </div>
-                <span className="ml-3 shrink-0 rounded-md border border-white/[0.08] bg-recessed px-2 py-0.5 font-mono text-[10px] text-ink-muted">
+                <span
+                  className={`ml-3 shrink-0 rounded-md border px-2 py-0.5 font-mono text-[10px] ${
+                    active
+                      ? "border-primary/35 bg-primary/10 text-primary"
+                      : "border-white/[0.08] bg-recessed text-ink-muted"
+                  }`}
+                >
                   {item.label}
                 </span>
               </button>
@@ -181,10 +187,10 @@ export function AgentWorkflowTabs() {
             </span>
             <Link
               href={current.docHref}
-              className="inline-flex items-center gap-1.5 font-medium text-ink transition hover:text-white"
+              className="inline-flex items-center gap-1.5 font-medium text-primary transition hover:text-primary-hover"
             >
               <span>{current.docLabel}</span>
-              <ArrowRight className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>

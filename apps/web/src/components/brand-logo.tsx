@@ -32,14 +32,14 @@ export function BrandLogo({
         sizes={`${dims.icon}px`}
         priority={priority}
         decoding="async"
-        className="shrink-0 object-contain grayscale-[20%] brightness-95"
+        className="shrink-0 object-contain"
       />
       {showWordmark ? (
         <span
           className={`${dims.text} font-semibold tracking-[-0.035em] leading-none`}
         >
           <span className="text-ink">Parrot</span>
-          <span className="text-ink-muted">Rank</span>
+          <span className="text-primary">Rank</span>
         </span>
       ) : null}
     </span>

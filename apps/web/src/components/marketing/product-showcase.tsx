@@ -81,10 +81,10 @@ export function ProductShowcase() {
 
         <Link
           href="/pricing"
-          className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-ink transition hover:text-white"
+          className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-primary transition hover:text-primary-hover"
         >
           <span>Start 7-day free trial</span>
-          <ArrowRight className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
 
@@ -105,7 +105,7 @@ export function ProductShowcase() {
               onClick={() => setActiveTab(t.id)}
               className={`rounded-xl border p-4 text-left transition ${
                 active
-                  ? "border-white/25 bg-surface"
+                  ? "border-primary/45 bg-surface"
                   : "border-white/[0.07] bg-recessed/70 hover:border-white/[0.14] hover:bg-surface/60"
               }`}
             >
@@ -113,7 +113,7 @@ export function ProductShowcase() {
                 <span className="inline-flex items-center gap-2 text-xs font-medium text-ink">
                   <t.icon
                     className={`h-3.5 w-3.5 ${
-                      active ? "text-ink" : "text-ink-subtle"
+                      active ? "text-primary" : "text-ink-subtle"
                     }`}
                     aria-hidden="true"
                   />
@@ -192,10 +192,10 @@ export function ProductShowcase() {
                   {SAMPLE_TREND.map((pct, i) => (
                     <div
                       key={i}
-                      className="flex flex-1 flex-col items-center gap-1"
+                      className="flex h-full flex-1 flex-col items-center justify-end gap-1"
                     >
                       <div
-                        className="w-full rounded-t bg-gradient-to-t from-white/30 to-white/90"
+                        className="w-full rounded-t bg-gradient-to-t from-primary-deep/45 to-primary"
                         style={{ height: `${pct}%` }}
                       />
                     </div>
@@ -238,7 +238,7 @@ export function ProductShowcase() {
                       </div>
                       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-canvas">
                         <div
-                          className="h-full rounded-full bg-ink/85"
+                          className="h-full rounded-full bg-primary"
                           style={{ width: `${eng.pct}%` }}
                         />
                       </div>
@@ -393,7 +393,7 @@ export const config = {
                   <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.1] bg-surface px-2.5 py-1 text-ink-muted">
                     Reject
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-md bg-ink px-3 py-1 font-semibold text-canvas">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1 font-semibold text-primary-ink">
                     <Check className="h-3 w-3" aria-hidden="true" />
                     Approve &amp; Open PR
                   </span>

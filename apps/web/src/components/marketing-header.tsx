@@ -123,7 +123,7 @@ export function MarketingHeader() {
           </Link>
           <Link
             href="/app"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3.5 py-1.5 text-[13px] font-medium tracking-tight text-canvas transition hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-[13px] font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover"
           >
             Dashboard
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -134,7 +134,7 @@ export function MarketingHeader() {
         <div className="flex shrink-0 items-center gap-2 md:hidden">
           <Link
             href="/app"
-            className="inline-flex items-center gap-1 rounded-lg bg-ink px-3 py-1.5 text-xs font-medium tracking-tight text-canvas transition hover:bg-white"
+            className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold tracking-tight text-primary-ink transition hover:bg-primary-hover"
           >
             Dashboard
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

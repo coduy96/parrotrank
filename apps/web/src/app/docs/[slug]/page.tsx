@@ -287,7 +287,7 @@ export default async function DocDetailPage({
                 aria-current={item.slug === doc.slug ? "page" : undefined}
                 className={`block rounded-lg px-3 py-2 text-xs font-medium transition ${
                   item.slug === doc.slug
-                    ? "border border-white/[0.12] bg-surface text-ink"
+                    ? "border border-primary/35 bg-primary/[0.08] text-ink"
                     : "text-ink-muted hover:bg-white/[0.04] hover:text-ink"
                 }`}
               >
