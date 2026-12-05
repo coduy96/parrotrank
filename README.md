@@ -109,7 +109,7 @@ cp .env.example .env
 # 1. Set BETTER_AUTH_SECRET and ENCRYPTION_KEY (openssl rand -hex 32)
 # 2. Set Google and/or GitHub OAuth client ID + secret for passwordless sign-in
 # 3. Optional: add OPENAI_API_KEY / PERPLEXITY_API_KEY / ANTHROPIC_API_KEY (or configure BYOK in UI)
-docker compose -f docker/docker-compose.yml up -d
+docker compose --env-file .env -f docker/docker-compose.yml up -d
 ```
 
 - **Web Dashboard &amp; Free AEO Tools:** `http://localhost:3000`

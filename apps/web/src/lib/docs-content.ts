@@ -34,11 +34,11 @@ ParrotRank is an open-source (AGPLv3), agent-first AI Search Visibility (AEO/GEO
 ## Option A — Self-Host with Docker Compose (2 Containers, <512MB RAM)
 
 \`\`\`bash
-git clone https://github.com/parrotrank/parrotrank.git
+git clone https://github.com/coduy96/parrotrank.git
 cd parrotrank
 cp .env.example .env
 # Set BETTER_AUTH_SECRET, ENCRYPTION_KEY, Google/GitHub OAuth credentials, and at least 1 AI API key (or add BYOK keys in UI)
-docker compose -f docker/docker-compose.yml up -d
+docker compose --env-file .env -f docker/docker-compose.yml up -d
 \`\`\`
 
 - Web Dashboard: \`http://localhost:3000\`
@@ -98,7 +98,7 @@ parrotrank audit run --project <slug> --json
 parrotrank audit apply-local --project <slug> --target . --dry-run --json
 
 # Save Brand Memory & queue a Comparison MDX page in Approval Queue
-parrotrank memory set --project <slug> --category proof_points --key stars "5K GitHub stars"
+parrotrank memory set --project <slug> --category proof_points --key stars --content "5K GitHub stars" --json
 parrotrank page generate --project <slug> --competitor "RankSpot" --type comparison --json
 parrotrank actions list --project <slug> --status pending_approval --json
 \`\`\`
@@ -138,7 +138,7 @@ ParrotRank ships a Streamable HTTP MCP server (\`2025-03-26\`) with full OAuth 2
 ## Connect from Claude Code
 
 \`\`\`bash
-claude mcp add --transport http parrotrank https://api.parrotrank.com/mcp
+claude mcp add --transport http parrotrank https://parrotrank.com/mcp
 \`\`\`
 
 ## Available 8 MCP Tools
@@ -150,7 +150,7 @@ claude mcp add --transport http parrotrank https://api.parrotrank.com/mcp
 5. \`run_technical_aeo_audit\` — Audit \`/llms.txt\`, AI bots in \`robots.txt\`, JSON-LD, SSR metadata, and comparison coverage.
 6. \`manage_brand_memory\` — Read or save persistent Brand Memory rules.
 7. \`generate_comparison_page\` — Draft high-citation comparison MDX paused in Approval Queue.
-8. \`review_action_queue\` — List, approve (requires \`confirm: true\`), or reject queued actions.`,
+8. \`review_action_queue\` — List or reject queued actions (Human-in-the-Loop policy: PR approval is performed by a human inside the web dashboard \`/app\`).`,
   },
   {
     slug: "edge",
@@ -201,7 +201,7 @@ export default withParrotRankCloudflareWorker(
 ## Webflow / WordPress / Framer (No-Code)
 
 \`\`\`html
-<script defer src="https://api.parrotrank.com/p.js" data-project="your-project-slug"></script>
+<script defer src="https://parrotrank.com/p.js" data-project="your-project-slug"></script>
 \`\`\``,
   },
   {
@@ -226,7 +226,7 @@ Install \`n8n-nodes-parrotrank\` in your self-hosted or cloud n8n instance.
 
 ## Credentials
 
-- **Base URL:** \`https://api.parrotrank.com\` (or your self-hosted Docker API URL)
+- **Base URL:** \`https://parrotrank.com\` (or your self-hosted Docker API URL)
 - **API Key:** Workspace key \`pr_live_...\` from Settings -> BYOK & Agent Keys
 
 ## Included Nodes

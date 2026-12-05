@@ -30,6 +30,7 @@ function buildContentSecurityPolicy(): string {
     "https://cdn.jsdelivr.net",
     "https://polar.sh",
     "https://*.polar.sh",
+    "https://static.cloudflareinsights.com",
   ];
 
   const connectSrc = [
@@ -40,6 +41,7 @@ function buildContentSecurityPolicy(): string {
     "https://polar.sh",
     "https://sandbox.polar.sh",
     "https://datafa.st",
+    "https://cloudflareinsights.com",
   ];
 
   const frameSrc = [

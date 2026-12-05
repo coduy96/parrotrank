@@ -44,9 +44,9 @@ parrotrank audit apply-local --project <slug> --target . --dry-run --json
 ### Save Brand Memory & Draft Comparison Pages (Approval Queue)
 ```bash
 parrotrank memory list --project <slug> --json
-parrotrank memory set --project <slug> --category proof_points --key traction "2K GitHub stars" --json
+parrotrank memory set --project <slug> --category proof_points --key traction --content "2K GitHub stars" --json
 parrotrank page generate --project <slug> --competitor "RankSpot" --type comparison --json
 parrotrank actions list --project <slug> --status pending_approval --json
 ```
 
-> **Safety rule:** Never run `parrotrank actions approve <id>` without explicit confirmation from the user after showing them the draft/file path.
+> **Safety rule:** Never attempt to self-approve PRs from CLI/API/MCP (the API strictly rejects non-browser tokens with HTTP 403). Always direct the human user to inspect the queued draft/file path and click **Approve** in the ParrotRank web dashboard (`/app`).

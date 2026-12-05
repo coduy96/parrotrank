@@ -2,7 +2,16 @@
   "name": "n8n-nodes-parrotrank",
   "version": "0.1.0",
   "description": "Official n8n community node for ParrotRank — automate AI Search Visibility monitoring, Off-Site Citation Radar alerts, and AEO comparison drafts",
-  "keywords": ["n8n-community-node-package", "aeo", "seo", "ai-agents", "parrotrank"],
+  "homepage": "https://parrotrank.com/docs/n8n",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/coduy96/parrotrank.git",
+    "directory": "packages/n8n-node"
+  },
+  "bugs": {
+    "url": "https://github.com/coduy96/parrotrank/issues"
+  },
+  "keywords": ["n8n-community-node-package", "aeo", "geo", "seo", "ai-agents", "parrotrank"],
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",

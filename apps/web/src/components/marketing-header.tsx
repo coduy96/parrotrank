@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { getParrotRankMode } from "@parrotrank/core/config";
 import { AGENT_INTEGRATIONS } from "@/lib/agents-content";
+import { GitHubIcon } from "./auth/social-icons";
 import { BrandLogo } from "./brand-logo";
 
 const FEATURED_AGENTS = AGENT_INTEGRATIONS.filter((a) => a.featuredInNav);
@@ -276,6 +277,16 @@ export function MarketingHeader() {
 
         {/* Desktop actions */}
         <div className="hidden shrink-0 items-center gap-2.5 md:flex">
+          <a
+            href="https://github.com/coduy96/parrotrank"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="ParrotRank open-source repository on GitHub"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.08] bg-surface/60 px-2.5 text-[12px] font-medium text-ink-muted transition hover:border-white/20 hover:text-ink"
+          >
+            <GitHubIcon className="h-3.5 w-3.5" />
+            <span>GitHub</span>
+          </a>
           <Link
             href="/auth"
             aria-current={isRouteActive(pathname, "/auth") ? "page" : undefined}
@@ -420,6 +431,16 @@ export function MarketingHeader() {
           </nav>
 
           <div className="mt-4 flex flex-col gap-2.5 border-t border-white/[0.07] pt-4">
+            <a
+              href="https://github.com/coduy96/parrotrank"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/[0.1] bg-recessed px-4 py-2.5 text-sm font-medium text-ink-muted transition hover:border-white/20 hover:text-ink"
+            >
+              <GitHubIcon className="h-4 w-4" />
+              <span>GitHub (AGPLv3)</span>
+            </a>
             <Link
               href="/auth"
               onClick={() => setMobileOpen(false)}

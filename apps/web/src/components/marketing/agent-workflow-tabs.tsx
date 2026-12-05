@@ -27,11 +27,11 @@ const DEFAULT_INTERFACE: InterfaceSpec = {
   docLabel: "Read MCP documentation",
   filename: "claude-code.sh",
   code: `# Connect ParrotRank Remote MCP over Streamable HTTP
-claude mcp add --transport http parrotrank https://api.parrotrank.com/mcp
+claude mcp add --transport http parrotrank https://parrotrank.com/mcp
 
 # Authorize safely in your browser via OAuth 2.1 PKCE S256
-# Available tools: get_visibility, list_citation_gaps, run_audit,
-# get_brand_memory, queue_comparison_draft, update_llms_txt...`,
+# Tools: list_projects, get_visibility_report, run_visibility_check,
+# get_offsite_citation_gaps, run_technical_aeo_audit, manage_brand_memory...`,
 };
 
 const INTERFACES: readonly InterfaceSpec[] = [
@@ -50,7 +50,7 @@ parrotrank auth login
 
 # Run a grounded audit & surface high-priority Reddit/GitHub gaps
 parrotrank audit run --project acme --json
-parrotrank gaps list --project acme --min-score 70`,
+parrotrank citations gaps --project acme --min-score 70 --json`,
   },
   {
     id: "n8n",
@@ -77,12 +77,11 @@ parrotrank gaps list --project acme --min-score 70`,
     docHref: "/docs/quickstart",
     docLabel: "Read Docker Compose guide",
     filename: "docker-compose.sh",
-    code: `git clone https://github.com/coduy96/parrotrank.git
-cd parrotrank/docker
+    code: `git clone https://github.com/coduy96/parrotrank.git && cd parrotrank
 cp .env.example .env
 
 # Boots PostgreSQL 16 + ParrotRank Web, API, Worker & pg-boss
-docker compose up -d`,
+docker compose --env-file .env -f docker/docker-compose.yml up -d`,
   },
 ];
 

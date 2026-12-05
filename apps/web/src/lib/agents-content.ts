@@ -87,9 +87,9 @@ export const AGENT_INTEGRATIONS: AgentIntegrationSpec[] = [
     headline:
       "ParrotRank for Claude Desktop & Cowork: Remote MCP & Connectors",
     summary:
-      "Connect Claude Desktop and Cowork to ParrotRank via Custom Connectors (https://api.parrotrank.com/mcp) with OAuth 2.1 DCR + PKCE S256 or claude_desktop_config.json via mcp-remote.",
+      "Connect Claude Desktop and Cowork to ParrotRank via Custom Connectors (https://parrotrank.com/mcp) with OAuth 2.1 DCR + PKCE S256 or claude_desktop_config.json via mcp-remote.",
     quickAnswer:
-      "Add https://api.parrotrank.com/mcp as a Custom Connector in Claude Desktop or Cowork to authenticate automatically with OAuth 2.1 DCR + PKCE S256, or configure mcp-remote inside claude_desktop_config.json to access all 8 ParrotRank AEO tools without putting API keys into chats.",
+      "Add https://parrotrank.com/mcp as a Custom Connector in Claude Desktop or Cowork to authenticate automatically with OAuth 2.1 DCR + PKCE S256, or configure mcp-remote inside claude_desktop_config.json to access all 8 ParrotRank AEO tools without putting API keys into chats.",
     updatedAt: "2026-12-05",
     keywords: [
       "Claude Desktop MCP SEO",
@@ -107,18 +107,18 @@ export const AGENT_INTEGRATIONS: AgentIntegrationSpec[] = [
   "mcpServers": {
     "parrotrank": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://api.parrotrank.com/mcp"]
+      "args": ["-y", "mcp-remote", "https://parrotrank.com/mcp"]
     }
   }
 }
 
 # Or add directly as a Native Remote Connector in Claude Settings / Cowork:
-# Server URL: https://api.parrotrank.com/mcp (OAuth 2.1 DCR + PKCE S256)`,
+# Server URL: https://parrotrank.com/mcp (OAuth 2.1 DCR + PKCE S256)`,
     setupSteps: [
       {
         title: "Add Remote Connector or update claude_desktop_config.json",
         description:
-          "On Claude Connectors or Cowork, paste https://api.parrotrank.com/mcp directly. For local stdio bridge in Claude Desktop, add mcp-remote to claude_desktop_config.json.",
+          "On Claude Connectors or Cowork, paste https://parrotrank.com/mcp directly. For local stdio bridge in Claude Desktop, add mcp-remote to claude_desktop_config.json.",
       },
       {
         title: "Approve workspace access on /oauth/consent",
@@ -167,7 +167,7 @@ export const AGENT_INTEGRATIONS: AgentIntegrationSpec[] = [
     summary:
       "Connect ChatGPT Connectors directly to ParrotRank's Streamable HTTP MCP server using RFC 9728 / RFC 8414 discovery and OAuth 2.1 Dynamic Client Registration with zero manual token pasting.",
     quickAnswer:
-      "ChatGPT connects natively to ParrotRank's Streamable HTTP MCP server at https://api.parrotrank.com/mcp. ChatGPT automatically completes RFC 9728 Protected Resource discovery, RFC 7591 Dynamic Client Registration (POST /oauth/register), and OAuth 2.1 PKCE S256 consent on /oauth/consent to query all 8 AEO tools safely.",
+      "ChatGPT connects natively to ParrotRank's Streamable HTTP MCP server at https://parrotrank.com/mcp. ChatGPT automatically completes RFC 9728 Protected Resource discovery, RFC 7591 Dynamic Client Registration (POST /oauth/register), and OAuth 2.1 PKCE S256 consent on /oauth/consent to query all 8 AEO tools safely.",
     updatedAt: "2026-12-05",
     keywords: [
       "ChatGPT MCP Connector",
@@ -181,17 +181,17 @@ export const AGENT_INTEGRATIONS: AgentIntegrationSpec[] = [
     docsLabel: "Read OAuth 2.1 MCP Docs",
     setupTitle: "Connect ChatGPT via OAuth 2.1 Dynamic Client Registration",
     setupFilename: "chatgpt-mcp-connector.txt",
-    setupSnippet: `MCP Endpoint: https://api.parrotrank.com/mcp
+    setupSnippet: `MCP Endpoint: https://parrotrank.com/mcp
 Transport: Streamable HTTP (protocol 2025-03-26)
-OAuth Discovery (RFC 9728): https://api.parrotrank.com/.well-known/oauth-protected-resource
-Auth Server Metadata (RFC 8414): https://api.parrotrank.com/.well-known/oauth-authorization-server
-Registration (RFC 7591): POST https://api.parrotrank.com/oauth/register
+OAuth Discovery (RFC 9728): https://parrotrank.com/.well-known/oauth-protected-resource
+Auth Server Metadata (RFC 8414): https://parrotrank.com/.well-known/oauth-authorization-server
+Registration (RFC 7591): POST https://parrotrank.com/oauth/register
 Scopes: read write mcp`,
     setupSteps: [
       {
         title: "Add a custom MCP Connector in ChatGPT",
         description:
-          "Enter https://api.parrotrank.com/mcp as your Remote MCP server URL. ChatGPT uses Streamable HTTP (2025-03-26) with zero local proxy required.",
+          "Enter https://parrotrank.com/mcp as your Remote MCP server URL. ChatGPT uses Streamable HTTP (2025-03-26) with zero local proxy required.",
       },
       {
         title: "Automatic OAuth 2.1 DCR & PKCE handshake",
@@ -240,7 +240,7 @@ Scopes: read write mcp`,
     summary:
       "Connect Manus to ParrotRank's Streamable HTTP MCP server (/mcp) using OAuth 2.1 Dynamic Client Registration so Manus can audit domains, research citation gaps, and queue fact-checked comparison drafts.",
     quickAnswer:
-      "Add https://api.parrotrank.com/mcp inside Manus MCP Connectors to grant OAuth 2.1 PKCE S256 access to ParrotRank's 8 MCP tools. Manus can inspect live Share-of-Voice reports, prioritize off-site Reddit and G2 citation gaps, and stage comparison MDX pages in the Human-in-the-Loop Approval Queue.",
+      "Add https://parrotrank.com/mcp inside Manus MCP Connectors to grant OAuth 2.1 PKCE S256 access to ParrotRank's 8 MCP tools. Manus can inspect live Share-of-Voice reports, prioritize off-site Reddit and G2 citation gaps, and stage comparison MDX pages in the Human-in-the-Loop Approval Queue.",
     updatedAt: "2026-12-05",
     keywords: [
       "Manus MCP connector",
@@ -254,16 +254,16 @@ Scopes: read write mcp`,
     docsLabel: "Read Remote MCP Docs",
     setupTitle: "Connect Manus to ParrotRank Streamable HTTP MCP",
     setupFilename: "manus-mcp-connector.txt",
-    setupSnippet: `MCP Server URL: https://api.parrotrank.com/mcp
+    setupSnippet: `MCP Server URL: https://parrotrank.com/mcp
 Protocol: Streamable HTTP (2025-03-26)
-OAuth Discovery: https://api.parrotrank.com/.well-known/oauth-protected-resource
-Dynamic Client Registration: POST https://api.parrotrank.com/oauth/register
+OAuth Discovery: https://parrotrank.com/.well-known/oauth-protected-resource
+Dynamic Client Registration: POST https://parrotrank.com/oauth/register
 Scopes: read write mcp`,
     setupSteps: [
       {
         title: "Add ParrotRank MCP inside Manus",
         description:
-          "Register https://api.parrotrank.com/mcp as a custom Streamable HTTP MCP integration in your Manus workspace.",
+          "Register https://parrotrank.com/mcp as a custom Streamable HTTP MCP integration in your Manus workspace.",
       },
       {
         title: "Complete OAuth 2.1 PKCE consent",
@@ -311,9 +311,9 @@ Scopes: read write mcp`,
     headline:
       "ParrotRank for Perplexity Computer: Citation Telemetry & Gap Radar",
     summary:
-      "Connect Perplexity Computer to ParrotRank at https://api.parrotrank.com/mcp via OAuth 2.1 DCR + PKCE S256 to analyze Sonar vs. ChatGPT/Claude citations and queue AEO remediation.",
+      "Connect Perplexity Computer to ParrotRank at https://parrotrank.com/mcp via OAuth 2.1 DCR + PKCE S256 to analyze Sonar vs. ChatGPT/Claude citations and queue AEO remediation.",
     quickAnswer:
-      "Register https://api.parrotrank.com/mcp in Perplexity Computer MCP Connectors (OAuth 2.1 DCR + PKCE S256) to inspect multi-engine Share-of-Voice history, uncover Reddit, GitHub, and G2 threads driving Perplexity Sonar citations, and stage comparison page PRs for human review.",
+      "Register https://parrotrank.com/mcp in Perplexity Computer MCP Connectors (OAuth 2.1 DCR + PKCE S256) to inspect multi-engine Share-of-Voice history, uncover Reddit, GitHub, and G2 threads driving Perplexity Sonar citations, and stage comparison page PRs for human review.",
     updatedAt: "2026-12-05",
     keywords: [
       "Perplexity Computer MCP",
@@ -327,16 +327,16 @@ Scopes: read write mcp`,
     docsLabel: "Read Remote MCP Docs",
     setupTitle: "Connect Perplexity Computer via Remote MCP",
     setupFilename: "perplexity-mcp-connector.txt",
-    setupSnippet: `MCP Endpoint: https://api.parrotrank.com/mcp
+    setupSnippet: `MCP Endpoint: https://parrotrank.com/mcp
 Transport: Streamable HTTP (2025-03-26)
-OAuth Discovery: https://api.parrotrank.com/.well-known/oauth-protected-resource
-Registration: POST https://api.parrotrank.com/oauth/register
+OAuth Discovery: https://parrotrank.com/.well-known/oauth-protected-resource
+Registration: POST https://parrotrank.com/oauth/register
 Scopes: read write mcp`,
     setupSteps: [
       {
         title: "Configure Remote MCP URL",
         description:
-          "Point Perplexity Computer's MCP connector at https://api.parrotrank.com/mcp using Streamable HTTP transport.",
+          "Point Perplexity Computer's MCP connector at https://parrotrank.com/mcp using Streamable HTTP transport.",
       },
       {
         title: "Authorize workspace via OAuth 2.1 PKCE",
@@ -386,7 +386,7 @@ Scopes: read write mcp`,
     summary:
       "Connect Claude Code to ParrotRank over Streamable HTTP MCP (/mcp) with OAuth 2.1 DCR + PKCE S256 or the parrotrank npm CLI to audit AI visibility, surface Reddit/GitHub gaps, and queue comparison page PRs.",
     quickAnswer:
-      "Connect Claude Code to ParrotRank in one command using claude mcp add --transport http parrotrank https://api.parrotrank.com/mcp with OAuth 2.1 Dynamic Client Registration + PKCE S256, or install parrotrank globally with skills/parrotrank/SKILL.md to preview and apply local /llms.txt and JSON-LD patches without putting API keys into prompt context.",
+      "Connect Claude Code to ParrotRank in one command using claude mcp add --transport http parrotrank https://parrotrank.com/mcp with OAuth 2.1 Dynamic Client Registration + PKCE S256, or install parrotrank globally with skills/parrotrank/SKILL.md to preview and apply local /llms.txt and JSON-LD patches without putting API keys into prompt context.",
     updatedAt: "2026-12-05",
     keywords: [
       "Claude Code MCP SEO",
@@ -401,7 +401,7 @@ Scopes: read write mcp`,
     setupTitle: "Connect Claude Code in 60 seconds",
     setupFilename: "claude-code-setup.sh",
     setupSnippet: `# 1. Add ParrotRank Remote Streamable HTTP MCP (OAuth 2.1 DCR + PKCE S256)
-claude mcp add --transport http parrotrank https://api.parrotrank.com/mcp
+claude mcp add --transport http parrotrank https://parrotrank.com/mcp
 
 # 2. Optional: Install official CLI & SKILL.md for local repo patches
 npm install -g parrotrank && parrotrank auth login`,
@@ -411,7 +411,7 @@ npm install -g parrotrank && parrotrank auth login`,
         description:
           "Add the Streamable HTTP MCP endpoint (2025-03-26) so Claude Code discovers OAuth 2.1 metadata automatically via /.well-known/oauth-protected-resource and POST /oauth/register.",
         command:
-          "claude mcp add --transport http parrotrank https://api.parrotrank.com/mcp",
+          "claude mcp add --transport http parrotrank https://parrotrank.com/mcp",
       },
       {
         title: "Authorize once via OAuth 2.1 PKCE S256",
@@ -462,7 +462,7 @@ npm install -g parrotrank && parrotrank auth login`,
     summary:
       "Add ParrotRank to Cursor via .cursor/mcp.json and the parrotrank CLI so Composer can audit your live site, apply /llms.txt and JSON-LD patches locally, and draft competitor MDX pages.",
     quickAnswer:
-      "Wire Cursor to ParrotRank by adding https://api.parrotrank.com/mcp to .cursor/mcp.json (OAuth 2.1 DCR + PKCE S256) and running npm install -g parrotrank && parrotrank auth login for local --dry-run codebase fixes guided by skills/parrotrank/SKILL.md.",
+      "Wire Cursor to ParrotRank by adding https://parrotrank.com/mcp to .cursor/mcp.json (OAuth 2.1 DCR + PKCE S256) and running npm install -g parrotrank && parrotrank auth login for local --dry-run codebase fixes guided by skills/parrotrank/SKILL.md.",
     updatedAt: "2026-12-05",
     keywords: [
       "Cursor MCP AEO",
@@ -479,7 +479,7 @@ npm install -g parrotrank && parrotrank auth login`,
     setupSnippet: `{
   "mcpServers": {
     "parrotrank": {
-      "url": "https://api.parrotrank.com/mcp"
+      "url": "https://parrotrank.com/mcp"
     }
   }
 }`,
@@ -487,7 +487,7 @@ npm install -g parrotrank && parrotrank auth login`,
       {
         title: "Add ParrotRank to .cursor/mcp.json",
         description:
-          "Configure the Remote Streamable HTTP MCP server (https://api.parrotrank.com/mcp) in project or global Cursor settings.",
+          "Configure the Remote Streamable HTTP MCP server (https://parrotrank.com/mcp) in project or global Cursor settings.",
       },
       {
         title: "Authenticate via OAuth 2.1 PKCE S256",
@@ -535,9 +535,9 @@ npm install -g parrotrank && parrotrank auth login`,
       "Configure ~/.gemini/config/mcp_config.json + .agents/skills/parrotrank/SKILL.md.",
     headline: "ParrotRank for Antigravity: Streamable HTTP MCP & Agent Skills",
     summary:
-      "Connect Google Antigravity IDE and agy agents to ParrotRank via ~/.gemini/config/mcp_config.json (url: https://api.parrotrank.com/mcp) and .agents/skills/parrotrank/SKILL.md for safe AEO audits and PR drafts.",
+      "Connect Google Antigravity IDE and agy agents to ParrotRank via ~/.gemini/config/mcp_config.json (url: https://parrotrank.com/mcp) and .agents/skills/parrotrank/SKILL.md for safe AEO audits and PR drafts.",
     quickAnswer:
-      "Add ParrotRank under mcpServers in ~/.gemini/config/mcp_config.json (or ~/.gemini/antigravity/mcp_config.json) with url set to https://api.parrotrank.com/mcp so Antigravity connects over Streamable HTTP MCP (OAuth 2.1 DCR + PKCE S256). Mount skills/parrotrank/SKILL.md under .agents/skills/parrotrank/SKILL.md and install the parrotrank CLI for --dry-run local /llms.txt and JSON-LD diffs.",
+      "Add ParrotRank under mcpServers in ~/.gemini/config/mcp_config.json (or ~/.gemini/antigravity/mcp_config.json) with url set to https://parrotrank.com/mcp so Antigravity connects over Streamable HTTP MCP (OAuth 2.1 DCR + PKCE S256). Mount skills/parrotrank/SKILL.md under .agents/skills/parrotrank/SKILL.md and install the parrotrank CLI for --dry-run local /llms.txt and JSON-LD diffs.",
     updatedAt: "2026-12-05",
     keywords: [
       "Antigravity MCP AEO",
@@ -554,7 +554,7 @@ npm install -g parrotrank && parrotrank auth login`,
     setupSnippet: `{
   "mcpServers": {
     "parrotrank": {
-      "url": "https://api.parrotrank.com/mcp"
+      "url": "https://parrotrank.com/mcp"
     }
   }
 }
@@ -566,7 +566,7 @@ npm install -g parrotrank && parrotrank auth login`,
       {
         title: "Add url in ~/.gemini/config/mcp_config.json",
         description:
-          "Register ParrotRank under mcpServers using Streamable HTTP transport (url: https://api.parrotrank.com/mcp; global config or ~/.gemini/antigravity/mcp_config.json) and verify under Additional Options (...) -> MCP Servers.",
+          "Register ParrotRank under mcpServers using Streamable HTTP transport (url: https://parrotrank.com/mcp; global config or ~/.gemini/antigravity/mcp_config.json) and verify under Additional Options (...) -> MCP Servers.",
       },
       {
         title: "Authorize via OAuth 2.1 DCR + PKCE S256",
@@ -616,9 +616,9 @@ npm install -g parrotrank && parrotrank auth login`,
     headline:
       "ParrotRank for VS Code & Copilot: .vscode/mcp.json & Local Diffs",
     summary:
-      "Add ParrotRank to .vscode/mcp.json in VS Code Copilot Agent mode using type: http (https://api.parrotrank.com/mcp) and pair with parrotrank CLI --dry-run patch diffing.",
+      "Add ParrotRank to .vscode/mcp.json in VS Code Copilot Agent mode using type: http (https://parrotrank.com/mcp) and pair with parrotrank CLI --dry-run patch diffing.",
     quickAnswer:
-      "Configure VS Code and GitHub Copilot Agent Mode by adding ParrotRank to .vscode/mcp.json with type set to http and url set to https://api.parrotrank.com/mcp. VS Code handles OAuth 2.1 DCR + PKCE S256 automatically, and parrotrank audit apply-local --dry-run lets you inspect local diffs cleanly.",
+      "Configure VS Code and GitHub Copilot Agent Mode by adding ParrotRank to .vscode/mcp.json with type set to http and url set to https://parrotrank.com/mcp. VS Code handles OAuth 2.1 DCR + PKCE S256 automatically, and parrotrank audit apply-local --dry-run lets you inspect local diffs cleanly.",
     updatedAt: "2026-12-05",
     keywords: [
       "VS Code MCP config",
@@ -636,7 +636,7 @@ npm install -g parrotrank && parrotrank auth login`,
   "servers": {
     "parrotrank": {
       "type": "http",
-      "url": "https://api.parrotrank.com/mcp"
+      "url": "https://parrotrank.com/mcp"
     }
   }
 }`,
@@ -644,7 +644,7 @@ npm install -g parrotrank && parrotrank auth login`,
       {
         title: "Create or update .vscode/mcp.json",
         description:
-          "Declare parrotrank under servers using VS Code's http type and https://api.parrotrank.com/mcp endpoint.",
+          "Declare parrotrank under servers using VS Code's http type and https://parrotrank.com/mcp endpoint.",
       },
       {
         title: "Complete OAuth 2.1 PKCE sign-in",
@@ -693,9 +693,9 @@ npm install -g parrotrank && parrotrank auth login`,
     headline:
       "ParrotRank for Cline & Roo Code: Streamable HTTP MCP & CLI --json",
     summary:
-      "Connect Cline or Roo Code to ParrotRank via cline_mcp_settings.json (type: streamableHttp, url: https://api.parrotrank.com/mcp) plus parrotrank --json CLI commands.",
+      "Connect Cline or Roo Code to ParrotRank via cline_mcp_settings.json (type: streamableHttp, url: https://parrotrank.com/mcp) plus parrotrank --json CLI commands.",
     quickAnswer:
-      "Add ParrotRank to cline_mcp_settings.json using type streamableHttp and url https://api.parrotrank.com/mcp (OAuth 2.1 DCR + PKCE S256), or run deterministic parrotrank --json terminal commands guided by skills/parrotrank/SKILL.md inside Cline and Roo Code.",
+      "Add ParrotRank to cline_mcp_settings.json using type streamableHttp and url https://parrotrank.com/mcp (OAuth 2.1 DCR + PKCE S256), or run deterministic parrotrank --json terminal commands guided by skills/parrotrank/SKILL.md inside Cline and Roo Code.",
     updatedAt: "2026-12-05",
     keywords: [
       "Cline MCP server",
@@ -713,7 +713,7 @@ npm install -g parrotrank && parrotrank auth login`,
   "mcpServers": {
     "parrotrank": {
       "type": "streamableHttp",
-      "url": "https://api.parrotrank.com/mcp"
+      "url": "https://parrotrank.com/mcp"
     }
   }
 }
@@ -724,7 +724,7 @@ npm install -g parrotrank && parrotrank auth login`,
       {
         title: "Add ParrotRank to cline_mcp_settings.json",
         description:
-          "Set type to streamableHttp and url to https://api.parrotrank.com/mcp in Cline or Roo Code's MCP server settings.",
+          "Set type to streamableHttp and url to https://parrotrank.com/mcp in Cline or Roo Code's MCP server settings.",
       },
       {
         title: "Authorize workspace via OAuth 2.1 PKCE",
@@ -773,9 +773,9 @@ npm install -g parrotrank && parrotrank auth login`,
     headline:
       "ParrotRank for Gemini CLI: settings.json MCP & SKILL.md",
     summary:
-      "Connect Gemini CLI to ParrotRank via ~/.gemini/settings.json (httpUrl: https://api.parrotrank.com/mcp) and skills/parrotrank/SKILL.md for automated AEO audits and PR drafts.",
+      "Connect Gemini CLI to ParrotRank via ~/.gemini/settings.json (httpUrl: https://parrotrank.com/mcp) and skills/parrotrank/SKILL.md for automated AEO audits and PR drafts.",
     quickAnswer:
-      "Add ParrotRank under mcpServers in ~/.gemini/settings.json using httpUrl set to https://api.parrotrank.com/mcp (OAuth 2.1 DCR + PKCE S256) and load skills/parrotrank/SKILL.md with the parrotrank CLI for deterministic --json terminal workflows and safe local diffs.",
+      "Add ParrotRank under mcpServers in ~/.gemini/settings.json using httpUrl set to https://parrotrank.com/mcp (OAuth 2.1 DCR + PKCE S256) and load skills/parrotrank/SKILL.md with the parrotrank CLI for deterministic --json terminal workflows and safe local diffs.",
     updatedAt: "2026-12-05",
     keywords: [
       "Gemini CLI MCP",
@@ -792,7 +792,7 @@ npm install -g parrotrank && parrotrank auth login`,
     setupSnippet: `{
   "mcpServers": {
     "parrotrank": {
-      "httpUrl": "https://api.parrotrank.com/mcp"
+      "httpUrl": "https://parrotrank.com/mcp"
     }
   }
 }
@@ -803,7 +803,7 @@ npm install -g parrotrank && parrotrank auth login`,
       {
         title: "Add httpUrl in ~/.gemini/settings.json",
         description:
-          "Register ParrotRank under mcpServers with httpUrl pointing to https://api.parrotrank.com/mcp for Streamable HTTP transport.",
+          "Register ParrotRank under mcpServers with httpUrl pointing to https://parrotrank.com/mcp for Streamable HTTP transport.",
       },
       {
         title: "Authorize once via OAuth 2.1 PKCE S256",
@@ -965,7 +965,7 @@ parrotrank projects list --json
       {
         title: "Reference skills/parrotrank/SKILL.md (or Remote MCP)",
         description:
-          "Include skills/parrotrank/SKILL.md in agent instructions for --dry-run safety, or connect MCP-capable Codex setups to https://api.parrotrank.com/mcp.",
+          "Include skills/parrotrank/SKILL.md in agent instructions for --dry-run safety, or connect MCP-capable Codex setups to https://parrotrank.com/mcp.",
       },
     ],
     examplePrompts: [
@@ -1097,7 +1097,7 @@ parrotrank auth status --json
 npm install n8n-nodes-parrotrank
 
 # Included Nodes:
-# - ParrotRank Trigger (events: citation_gap, pending_approval)
+# - ParrotRank Trigger (events: citation_gap, pending_action)
 # - ParrotRank Action  (summary, sweep, gaps, auditRun, generatePage, listActions)
 # Ready-to-import workflow JSON:
 # packages/n8n-node/templates/autopilot-aeo-workflow.json`,
@@ -1111,7 +1111,7 @@ npm install n8n-nodes-parrotrank
       {
         title: "Create ParrotRank API credentials",
         description:
-          "Set Base URL to https://api.parrotrank.com (or your self-hosted API URL) and paste a workspace key (pr_live_...) generated inside /app/settings.",
+          "Set Base URL to https://parrotrank.com (or your self-hosted API URL) and paste a workspace key (pr_live_...) generated inside /app/settings.",
       },
       {
         title: "Import autopilot-aeo-workflow.json",

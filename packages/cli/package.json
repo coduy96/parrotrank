@@ -2,6 +2,16 @@
   "name": "parrotrank",
   "version": "0.1.0",
   "description": "Official ParrotRank CLI for AI agents (OpenClaw, Claude Code, Cursor, Hermes) and developers",
+  "homepage": "https://parrotrank.com/docs/cli",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/coduy96/parrotrank.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/coduy96/parrotrank/issues"
+  },
+  "keywords": ["parrotrank", "aeo", "geo", "seo", "ai-search", "llms-txt", "mcp", "cli", "openclaw", "claude-code"],
   "type": "module",
   "license": "MIT",
   "bin": {

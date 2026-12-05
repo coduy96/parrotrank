@@ -3,10 +3,12 @@
   "name": "ParrotRank AEO & AI Search Growth",
   "version": "0.1.0",
   "description": "Audit AI search readiness, track ChatGPT/Perplexity/Claude citations, uncover Reddit/GitHub citation gaps, and queue fact-checked comparison page PRs without exposing API keys in prompt context.",
+  "homepage": "https://parrotrank.com",
+  "repository": "https://github.com/coduy96/parrotrank",
   "skillFile": "skills/parrotrank/SKILL.md",
   "cliPackage": "parrotrank",
   "installCommand": "npm i -g parrotrank && parrotrank auth login",
-  "mcpEndpoint": "https://api.parrotrank.com/mcp",
-  "docsUrl": "https://parrotrank.com/docs/mcp-cli",
+  "mcpEndpoint": "https://parrotrank.com/mcp",
+  "docsUrl": "https://parrotrank.com/docs/cli",
   "tags": ["aeo", "geo", "seo", "ai-search", "llms-txt", "mcp", "marketing", "growth"]
 }

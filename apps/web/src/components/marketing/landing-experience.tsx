@@ -165,7 +165,7 @@ const AGENT_BENTO_CARDS: readonly AgentBentoCard[] = [
     previewStatus: "8 MCP tools",
     previewLines: [
       {
-        label: "$ claude mcp add --transport http parrotrank https://api.parrotrank.com/mcp",
+        label: "$ claude mcp add --transport http parrotrank https://parrotrank.com/mcp",
         tone: "ink",
       },
       {
@@ -280,7 +280,7 @@ const AGENT_BENTO_CARDS: readonly AgentBentoCard[] = [
     previewStatus: "Human gate",
     previewLines: [
       {
-        label: '$ parrotrank page generate --competitor "RankSpot" --json',
+        label: '$ parrotrank page generate --project acme --competitor "RankSpot" --json',
         tone: "ink",
       },
       {
@@ -862,7 +862,7 @@ export function LandingExperience({ mode, faqs }: LandingExperienceProps) {
                   <p className="min-w-0 text-xs leading-relaxed text-ink-muted">
                     Works across the wider ecosystem via open Remote MCP (
                     <code className="break-all font-mono text-[11px] text-ink">
-                      https://api.parrotrank.com/mcp
+                      https://parrotrank.com/mcp
                     </code>
                     ) &amp;{" "}
                     <code className="font-mono text-[11px] text-ink">

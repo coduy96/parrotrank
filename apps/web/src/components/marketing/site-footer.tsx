@@ -198,12 +198,26 @@ export function SiteFooter() {
             <p>
               © {new Date().getFullYear()} ParrotRank · Open-Source AGPLv3 License.
             </p>
+            <a
+              href="https://github.com/coduy96/parrotrank"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition hover:text-ink"
+            >
+              GitHub
+            </a>
             <Link href="/privacy" className="transition hover:text-ink">
               Privacy Policy
             </Link>
             <Link href="/terms" className="transition hover:text-ink">
               Terms of Service
             </Link>
+            <a
+              href="mailto:support@parrotrank.com"
+              className="transition hover:text-ink"
+            >
+              Support
+            </a>
           </div>
           <p className="inline-flex items-center gap-2 font-mono">
             <span

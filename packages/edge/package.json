@@ -2,8 +2,21 @@
   "name": "@parrotrank/edge",
   "version": "0.1.0",
   "description": "Zero-latency Edge middleware for hosted /llms.txt and real-time AI Bot Analytics (Next.js & Cloudflare Workers)",
+  "homepage": "https://parrotrank.com/docs/edge",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/coduy96/parrotrank.git",
+    "directory": "packages/edge"
+  },
+  "bugs": {
+    "url": "https://github.com/coduy96/parrotrank/issues"
+  },
+  "keywords": ["parrotrank", "llms-txt", "aeo", "geo", "ai-bot-analytics", "nextjs-middleware", "cloudflare-workers"],
   "type": "module",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

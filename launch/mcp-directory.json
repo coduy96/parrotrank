@@ -3,31 +3,31 @@
   "displayName": "ParrotRank — AI Search Visibility (AEO) & SEO Engine",
   "version": "0.1.0",
   "homepage": "https://parrotrank.com",
-  "documentation": "https://parrotrank.com/docs/mcp-cli",
+  "documentation": "https://parrotrank.com/docs/mcp",
   "llmsTxt": "https://parrotrank.com/llms.txt",
-  "repository": "https://github.com/parrotrank/parrotrank",
+  "repository": "https://github.com/coduy96/parrotrank",
   "license": "AGPL-3.0-only",
   "transport": {
     "type": "streamable-http",
-    "endpoint": "https://api.parrotrank.com/mcp"
+    "endpoint": "https://parrotrank.com/mcp"
   },
   "authentication": {
     "type": "oauth2",
     "dynamicClientRegistration": true,
     "pkce": "S256",
-    "protectedResourceMetadata": "https://api.parrotrank.com/.well-known/oauth-protected-resource",
-    "authorizationServerMetadata": "https://api.parrotrank.com/.well-known/oauth-authorization-server",
-    "scopes": ["read:projects", "read:analytics", "write:actions"]
+    "protectedResourceMetadata": "https://parrotrank.com/.well-known/oauth-protected-resource",
+    "authorizationServerMetadata": "https://parrotrank.com/.well-known/oauth-authorization-server",
+    "scopes": ["read", "write", "mcp"]
   },
   "tools": [
     "list_projects",
-    "get_visibility_summary",
+    "get_visibility_report",
+    "run_visibility_check",
     "get_offsite_citation_gaps",
-    "run_technical_audit",
-    "trigger_visibility_sweep",
-    "get_brand_memory",
-    "draft_comparison_page",
-    "list_approval_queue"
+    "run_technical_aeo_audit",
+    "manage_brand_memory",
+    "generate_comparison_page",
+    "review_action_queue"
   ],
   "categories": ["SEO", "Marketing", "Analytics", "Developer Tools", "AI Search"]
 }

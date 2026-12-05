@@ -28,9 +28,9 @@ description: ParrotRank 2.0 monorepo architecture, locked product decisions, bra
 - `apps/worker` — `pg-boss` v12 PostgreSQL-native durable worker & daily visibility scheduler (zero Redis/RabbitMQ/Temporal).
 - `packages/db` — Drizzle ORM 0.45 schema (25 Postgres tables, including `ai_spend_events`), migrations (`packages/db/drizzle/`), AES-256-GCM BYOK secret encryption with AAD binding.
 - `packages/core` — Plan limits & browser-safe config (`@parrotrank/core/config`), runtime env validator (`env.ts`), SSRF-hardened `safePublicFetch`, 4 grounded AI/SERP adapters, Technical AEO Auditor, Comparison Page Generator, GitHub App RS256 client.
-- `packages/edge` — `@parrotrank/edge` Next.js Middleware + Cloudflare Worker (0ms latency `/llms.txt` proxy + async AI bot logger).
-- `packages/cli` — `parrotrank` CLI (`auth`, `projects`, `audit`, `gaps`, `sweep`, `actions`).
-- `packages/n8n-node` — `n8n-nodes-parrotrank` action + trigger nodes.
+- `packages/edge` — `@parrotrank/edge` Next.js Middleware + Cloudflare Worker (0ms latency `/llms.txt` proxy + async AI bot logger) with npm `README.md`.
+- `packages/cli` — `parrotrank` CLI (`auth`, `projects`, `visibility`, `citations`, `audit`, `memory`, `page`, `actions`) with npm `README.md`.
+- `packages/n8n-node` — `n8n-nodes-parrotrank` action + trigger nodes + workflow template + npm `README.md`.
 - `docker/` — `Dockerfile.all-in-one`, split `Dockerfile.{web,api,worker}`, `docker-compose.yml`, `docker-compose.prod.yml`, and 1-click templates (`coolify.yaml`, `railway.json`, `elestio.json`).
 - `launch/` — `gtm-launch-kit.md`, `mcp-directory.json`, `clawhub.json`, `polar-production-catalog.json`, `polar-sandbox-catalog.json`.
 
@@ -61,7 +61,8 @@ description: ParrotRank 2.0 monorepo architecture, locked product decisions, bra
   - When routing API paths to `:4000` and Web to `:3000`, NEVER proxy `/oauth/*` wholesale — `/oauth/consent` is a Next.js page on `:3000`. Route only `/oauth/client-info`, `/oauth/register`, `/oauth/authorize`, `/oauth/approve`, `/oauth/token`, `/oauth/revoke` to `:4000`.
   - API `getClientIp()` only trusts `CF-Connecting-IP` when `TRUST_CLOUDFLARE=1` is set. When exposed directly (no Cloudflare), Caddy `reverse_proxy` blocks MUST strip spoofable `CF-Connecting-IP` (`header_up -CF-Connecting-IP`) and forward `header_up X-Real-IP {remote_host}`. When behind Cloudflare Proxy with the origin firewall locked to Cloudflare IPs, set `TRUST_CLOUDFLARE=1` and omit `header_up -CF-Connecting-IP` so `CF-Connecting-IP` reaches the API.
 - **Tailwind CSS v4**: Avoid passing `hidden` into components whose root class already includes `inline-flex` (specificity/order collision).
-- **Icons**: `lucide-react@1.87.0` does not export `Github`; use `GitBranch`.
+- **Icons**: `lucide-react@1.87.0` does not export `Github`; use `GitBranch` or `GitHubIcon` from `apps/web/src/components/auth/social-icons.tsx`.
+- **Canonical Production Endpoints & CSP**: Production runs single-origin on `https://parrotrank.com` (including `/mcp`, `/p.js`, `/oauth/*`, and `/webhooks/polar`; `api.parrotrank.com` is unused) and open-source repo is `https://github.com/coduy96/parrotrank`. `apps/web/next.config.ts` CSP includes `static.cloudflareinsights.com` and `cloudflareinsights.com` for Cloudflare Web Analytics alongside DataFast (`datafa.st`) and Polar checkout.
 
 ## 5. Auto-Sync Persistent Context (Always Automatic)
 - **Never wait for the user to ask**: At the end of any turn that introduces meaningful changes to architecture, locked product decisions, build/engineering gotchas, live infrastructure/deployments, DNS, billing, CI/CD, or milestones, **automatically update**:

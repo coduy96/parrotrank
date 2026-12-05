@@ -108,7 +108,7 @@ const STRUCTURED_DATA = {
       },
       description:
         "Open-source (AGPLv3), agent-first AI Search Visibility (AEO/GEO) & SEO Growth Engine.",
-      sameAs: ["https://github.com/parrotrank/parrotrank"],
+      sameAs: ["https://github.com/coduy96/parrotrank"],
       knowsAbout: [
         "Answer Engine Optimization (AEO)",
         "Generative Engine Optimization (GEO)",
