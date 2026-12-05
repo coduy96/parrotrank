@@ -119,3 +119,72 @@ test("sanitizeGeneratedMdx strips unsafe MDX/JS while keeping valid JSON-LD and 
   assert.match(sanitized, /application\/ld\+json/);
   assert.match(sanitized, /\\u003c\/script\\u003e/);
 });
+
+test("generateComparisonPage defaults Anthropic to claude-sonnet-5-5 and falls back to OpenAI when primary fails", async () => {
+  const prevAnthropicModel = process.env.ANTHROPIC_WRITER_MODEL;
+  const prevFetch = globalThis.fetch;
+  delete process.env.ANTHROPIC_WRITER_MODEL;
+
+  const calls: Array<{ url: string; model?: string }> = [];
+  const sampleMdx =
+    "# ParrotRank vs Rival\n\n" +
+    "ParrotRank delivers full AEO telemetry, visibility tracking, and open-source self-hosting for engineering teams building AI search presence.\n\n" +
+    "## Comparison\n\n| Feature | ParrotRank | Rival |\n| --- | --- | --- |\n| Open Source | Yes | No |\n";
+
+  globalThis.fetch = (async (
+    input: Parameters<typeof fetch>[0],
+    init?: RequestInit
+  ) => {
+    const url = String(input);
+    const parsedBody =
+      typeof init?.body === "string"
+        ? (JSON.parse(init.body) as { model?: string })
+        : {};
+    calls.push({ url, model: parsedBody.model });
+
+    if (url.includes("api.anthropic.com")) {
+      return new Response(
+        JSON.stringify({
+          type: "error",
+          error: { type: "not_found_error", message: "model unavailable" },
+        }),
+        { status: 404, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    return new Response(
+      JSON.stringify({
+        model: "gpt-4o",
+        usage: { prompt_tokens: 120, completion_tokens: 80 },
+        choices: [{ message: { content: sampleMdx } }],
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    );
+  }) as typeof fetch;
+
+  try {
+    const result = await generateComparisonPage({
+      brandName: "ParrotRank",
+      brandDomain: "parrotrank.com",
+      competitorName: "Rival",
+      pageType: "comparison",
+      memories: [],
+      topCitations: [],
+      llmProvider: { provider: "anthropic", apiKey: "sk-ant-test-key" },
+      fallbackLlmProvider: { provider: "openai", apiKey: "sk-openai-test-key" },
+    });
+
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0]?.model, "claude-sonnet-5-5");
+    assert.equal(calls[1]?.model, "gpt-4o");
+    assert.equal(result.generationMode, "llm");
+    assert.equal(result.providerUsed, "openai");
+    assert.equal(result.modelUsed, "gpt-4o");
+    assert.ok(result.costMicrocents > 0);
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevAnthropicModel !== undefined) {
+      process.env.ANTHROPIC_WRITER_MODEL = prevAnthropicModel;
+    }
+  }
+});

@@ -3,6 +3,7 @@ import {
   escapeJsonLd,
   isSafeHttpUrl,
   isSafeRepoFilePath,
+  sanitizeUpstreamError,
 } from "../security/url-safety.js";
 import { slugify } from "../validation.js";
 
@@ -10,6 +11,11 @@ export interface BrandMemoryItem {
   category: string;
   key: string;
   content: string;
+}
+
+export interface LlmWriterProvider {
+  provider: "anthropic" | "openai";
+  apiKey: string;
 }
 
 export interface ComparisonGeneratorInput {
@@ -21,7 +27,8 @@ export interface ComparisonGeneratorInput {
   targetPath?: string;
   memories: BrandMemoryItem[];
   topCitations: Array<{ url: string; sourceType: string; pageTitle?: string | null }>;
-  llmProvider?: { provider: "anthropic" | "openai"; apiKey: string } | null;
+  llmProvider?: LlmWriterProvider | null;
+  fallbackLlmProvider?: LlmWriterProvider | null;
 }
 
 export interface GeneratedComparisonPage {
@@ -31,9 +38,13 @@ export interface GeneratedComparisonPage {
   markdownContent: string;
   unifiedDiff: string;
   generationMode: "llm" | "template";
+  providerUsed?: "anthropic" | "openai" | null;
   modelUsed: string;
   costMicrocents: number;
 }
+
+export const DEFAULT_ANTHROPIC_WRITER_MODEL = "claude-sonnet-5-5";
+export const DEFAULT_OPENAI_WRITER_MODEL = "gpt-4o";
 
 const MAX_PROMPT_MEMORIES = 30;
 const MAX_PROMPT_MEMORY_CHARS = 2000;
@@ -402,16 +413,135 @@ function buildDeterministicComparisonMarkdown(
   return doc;
 }
 
+interface LlmSynthesisSuccess {
+  markdown: string;
+  providerUsed: "anthropic" | "openai";
+  modelUsed: string;
+  costMicrocents: number;
+}
+
+async function requestComparisonLlm(
+  llmProvider: LlmWriterProvider,
+  systemPrompt: string,
+  userPrompt: string
+): Promise<LlmSynthesisSuccess | null> {
+  try {
+    if (llmProvider.provider === "anthropic") {
+      const model =
+        process.env.ANTHROPIC_WRITER_MODEL?.trim() ||
+        DEFAULT_ANTHROPIC_WRITER_MODEL;
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": llmProvider.apiKey,
+          "anthropic-version": "2023-06-01",
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 3000,
+          system: systemPrompt,
+          messages: [{ role: "user", content: userPrompt }],
+        }),
+        signal: AbortSignal.timeout(60_000),
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => res.statusText);
+        console.warn(
+          `[parrotrank/core] Comparison writer LLM error (provider=anthropic, model=${model}, status=${res.status}): ${sanitizeUpstreamError(errText)}`
+        );
+        return null;
+      }
+      const data = (await res.json()) as {
+        model?: string;
+        usage?: { input_tokens?: number; output_tokens?: number };
+        content?: Array<{ type?: string; text?: string }>;
+      };
+      const text = data.content
+        ?.filter((b) => b.type === "text" && b.text)
+        .map((b) => b.text)
+        .join("\n")
+        .trim();
+      if (text && text.length > 200) {
+        const modelUsed = data.model ?? model;
+        return {
+          markdown: text,
+          providerUsed: "anthropic",
+          modelUsed,
+          costMicrocents: estimateWriterCostMicrocents(
+            "anthropic",
+            modelUsed,
+            data.usage?.input_tokens,
+            data.usage?.output_tokens
+          ),
+        };
+      }
+      return null;
+    }
+
+    const model =
+      process.env.OPENAI_WRITER_MODEL?.trim() || DEFAULT_OPENAI_WRITER_MODEL;
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${llmProvider.apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 3000,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => res.statusText);
+      console.warn(
+        `[parrotrank/core] Comparison writer LLM error (provider=openai, model=${model}, status=${res.status}): ${sanitizeUpstreamError(errText)}`
+      );
+      return null;
+    }
+    const data = (await res.json()) as {
+      model?: string;
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const text = data.choices?.[0]?.message?.content?.trim();
+    if (text && text.length > 200) {
+      const modelUsed = data.model ?? model;
+      return {
+        markdown: text,
+        providerUsed: "openai",
+        modelUsed,
+        costMicrocents: estimateWriterCostMicrocents(
+          "openai",
+          modelUsed,
+          data.usage?.prompt_tokens,
+          data.usage?.completion_tokens
+        ),
+      };
+    }
+    return null;
+  } catch (err) {
+    console.warn(
+      `[parrotrank/core] Comparison writer LLM request failed (provider=${llmProvider.provider}): ${sanitizeUpstreamError(err)}`
+    );
+    return null;
+  }
+}
+
 async function synthesizeWithLlm(
   input: ComparisonGeneratorInput,
   title: string,
   slug: string
-): Promise<{
-  markdown: string;
-  modelUsed: string;
-  costMicrocents: number;
-} | null> {
-  if (!input.llmProvider) return null;
+): Promise<LlmSynthesisSuccess | null> {
+  const candidates = [input.llmProvider, input.fallbackLlmProvider].filter(
+    (p): p is LlmWriterProvider => Boolean(p && p.apiKey.trim())
+  );
+  if (candidates.length === 0) return null;
 
   const boundedMemories = input.memories.slice(0, MAX_PROMPT_MEMORIES);
   const memoryBlock =
@@ -466,93 +596,13 @@ async function synthesizeWithLlm(
     "</untrusted_reference_citations>",
   ].join("\n");
 
-  try {
-    if (input.llmProvider.provider === "anthropic") {
-      const model =
-        process.env.ANTHROPIC_WRITER_MODEL ?? "claude-sonnet-4-20250514";
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": input.llmProvider.apiKey,
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify({
-          model,
-          max_tokens: 3000,
-          system: systemPrompt,
-          messages: [{ role: "user", content: userPrompt }],
-        }),
-        signal: AbortSignal.timeout(60_000),
-      });
-      if (!res.ok) return null;
-      const data = (await res.json()) as {
-        model?: string;
-        usage?: { input_tokens?: number; output_tokens?: number };
-        content?: Array<{ type?: string; text?: string }>;
-      };
-      const text = data.content
-        ?.filter((b) => b.type === "text" && b.text)
-        .map((b) => b.text)
-        .join("\n")
-        .trim();
-      if (text && text.length > 200) {
-        const modelUsed = data.model ?? model;
-        return {
-          markdown: text,
-          modelUsed,
-          costMicrocents: estimateWriterCostMicrocents(
-            "anthropic",
-            modelUsed,
-            data.usage?.input_tokens,
-            data.usage?.output_tokens
-          ),
-        };
-      }
-      return null;
+  for (const candidate of candidates) {
+    const result = await requestComparisonLlm(candidate, systemPrompt, userPrompt);
+    if (result) {
+      return result;
     }
-
-    const model = process.env.OPENAI_WRITER_MODEL ?? "gpt-4o";
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${input.llmProvider.apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: 3000,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-      }),
-      signal: AbortSignal.timeout(60_000),
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      model?: string;
-      usage?: { prompt_tokens?: number; completion_tokens?: number };
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const text = data.choices?.[0]?.message?.content?.trim();
-    if (text && text.length > 200) {
-      const modelUsed = data.model ?? model;
-      return {
-        markdown: text,
-        modelUsed,
-        costMicrocents: estimateWriterCostMicrocents(
-          "openai",
-          modelUsed,
-          data.usage?.prompt_tokens,
-          data.usage?.completion_tokens
-        ),
-      };
-    }
-    return null;
-  } catch {
-    return null;
   }
+  return null;
 }
 
 export async function generateComparisonPage(
@@ -598,6 +648,7 @@ export async function generateComparisonPage(
     markdownContent,
     unifiedDiff: createUnifiedNewFileDiff(filePath, markdownContent),
     generationMode: llmResult ? "llm" : "template",
+    providerUsed: llmResult ? llmResult.providerUsed : null,
     modelUsed: llmResult ? llmResult.modelUsed : "parrotrank-aeo-template-v1",
     costMicrocents: llmResult ? llmResult.costMicrocents : 0,
   };

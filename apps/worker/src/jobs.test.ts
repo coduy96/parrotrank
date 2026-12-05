@@ -492,7 +492,7 @@ test("content.comparison blocks unpaid/spend-capped workspaces, caps brand memor
           markdownContent: "# ParrotRank vs RivalCo",
           unifiedDiff: "+# ParrotRank vs RivalCo",
           generationMode: "llm",
-          modelUsed: "claude-sonnet-4-20250514",
+          modelUsed: "claude-sonnet-5-5",
           costMicrocents: 6_800,
         };
       },
@@ -510,6 +510,53 @@ test("content.comparison blocks unpaid/spend-capped workspaces, caps brand memor
     operation: "content_comparison",
     costMicrocents: 6_800,
   });
+
+  // D. Passes fallback OpenAI provider and records spend against actual fallback provider used
+  const fallbackSpendEvents: Array<{ provider: string; costMicrocents: number }> = [];
+  let passedFallbackProvider: string | null = null;
+  await executeComparisonJob(
+    {
+      workflowRunId: "run_4",
+      projectId: "proj_1",
+      competitorName: "RivalCo",
+      pageType: "comparison",
+      targetPath: "content/compare/parrotrank-vs-rivalco.mdx",
+    },
+    {
+      ...baseDeps,
+      assertCloudEntitlement: async () => makeEntitlement({ planTier: "growth" }),
+      assertSpendWithinCap: async () => makeSpendCap(),
+      resolveProviderKeyWithMeta: async (_ws, provider) =>
+        provider === "anthropic"
+          ? { apiKey: "sk-ant-byok", source: "byok" }
+          : { apiKey: "sk-openai-platform", source: "platform" },
+      recordAiSpendEvent: async (ev) => {
+        fallbackSpendEvents.push({
+          provider: ev.provider,
+          costMicrocents: ev.costMicrocents,
+        });
+      },
+      generateComparisonPage: async (input): Promise<GeneratedComparisonPage> => {
+        passedFallbackProvider = input.fallbackLlmProvider?.provider ?? null;
+        return {
+          title: "ParrotRank vs RivalCo",
+          slug: "parrotrank-vs-rivalco",
+          filePath: "content/compare/parrotrank-vs-rivalco.mdx",
+          markdownContent: "# ParrotRank vs RivalCo",
+          unifiedDiff: "+# ParrotRank vs RivalCo",
+          generationMode: "llm",
+          providerUsed: "openai",
+          modelUsed: "gpt-4o",
+          costMicrocents: 4_200,
+        };
+      },
+    }
+  );
+
+  assert.equal(passedFallbackProvider, "openai");
+  assert.deepEqual(fallbackSpendEvents, [
+    { provider: "openai", costMicrocents: 4_200 },
+  ]);
 });
 
 // ============================================================================

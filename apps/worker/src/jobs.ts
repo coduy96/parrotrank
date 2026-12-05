@@ -1001,19 +1001,25 @@ export async function executeComparisonJob(
         }),
       ]);
 
-    const selectedLlm = anthropicResolved.apiKey
-      ? {
-          provider: "anthropic" as const,
-          apiKey: anthropicResolved.apiKey,
-          source: anthropicResolved.source,
-        }
-      : openaiResolved.apiKey
+    const llmCandidates = [
+      anthropicResolved.apiKey
+        ? {
+            provider: "anthropic" as const,
+            apiKey: anthropicResolved.apiKey,
+            source: anthropicResolved.source,
+          }
+        : null,
+      openaiResolved.apiKey
         ? {
             provider: "openai" as const,
             apiKey: openaiResolved.apiKey,
             source: openaiResolved.source,
           }
-        : null;
+        : null,
+    ].filter((c): c is NonNullable<typeof c> => c !== null);
+
+    const selectedLlm = llmCandidates[0] ?? null;
+    const fallbackLlm = llmCandidates[1] ?? null;
 
     if (cloud && !selectedLlm && spendCap && !spendCap.allowed) {
       throw new WorkerPolicyError(
@@ -1046,19 +1052,27 @@ export async function executeComparisonJob(
           llmProvider: selectedLlm
             ? { provider: selectedLlm.provider, apiKey: selectedLlm.apiKey }
             : null,
+          fallbackLlmProvider: fallbackLlm
+            ? { provider: fallbackLlm.provider, apiKey: fallbackLlm.apiKey }
+            : null,
         })
     );
 
+    const actualLlm =
+      (generated.providerUsed
+        ? llmCandidates.find((c) => c.provider === generated.providerUsed)
+        : selectedLlm) ?? selectedLlm;
+
     if (
       cloud &&
-      selectedLlm &&
-      selectedLlm.source === "platform" &&
+      actualLlm &&
+      actualLlm.source === "platform" &&
       generated.generationMode === "llm"
     ) {
       await deps.recordAiSpendEvent({
         workspaceId: project.workspaceId,
         projectId: project.id,
-        provider: selectedLlm.provider,
+        provider: actualLlm.provider,
         operation: "content_comparison",
         costMicrocents: generated.costMicrocents,
       });
